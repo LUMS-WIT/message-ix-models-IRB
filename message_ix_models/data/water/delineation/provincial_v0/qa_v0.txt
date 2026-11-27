@@ -1,0 +1,28 @@
+nodes: 42 total, 31 Pakistani (22 river-basin, 4 canal-fed, 1 city, 4 closed-basin)
+province purity: min 0.966, nodes <0.98: PAK_11_GB=0.97, PAK_1_PB=0.97, PAK_2_PB=0.97
+province coverage %: PK-BA=99.9, PK-GB=99.5, PK-IS=100.0, PK-JK=93.1, PK-KP=98.7, PK-PB=99.9, PK-SD=100.0
+two-way river links: 0
+nodes where <80% of CWatM outflow follows DOWN (review): PAK_1_JK->PAK_1_PB (0.76), PAK_1_PB->PAK_3_PB (0.48), PAK_10_PB->PAK_5_PB (0.64), PAK_12_BA->PAK_12_KP (0.68), PAK_12_PB->PAK_5_PB (0.0), PAK_5_SD->PAK_4_SD (0.0), PAK_6_SD->PAK_4_SD (0.27), PAK_7_KP->PAK_12_KP (0.01), PAK_8_GB->PAK_8_KP (0.57), PAK_8_KP->PAK_12_KP (0.0), PAK_9_PB->PAK_3_PB (0.58), AFG_1->PAK_12_KP (0.53), IND_2->PAK_2_PB (0.76)
+population 2025 SSP2 by province (M, uniform-in-district): PK-BA=14.7, PK-GB=1.3, PK-IS=3.9, PK-JK=4.2, PK-KP=41.0, PK-PB=126.4, PK-SD=54.9
+
+log:
+sliver merged: PAK_1 PK-GB 612 km2 -> PAK_1 PK-PB
+sliver merged: PAK_11 PK-JK 158 km2 -> PAK_11 PK-GB
+sliver merged: PAK_2 PK-JK 696 km2 -> PAK_2 PK-PB
+sliver merged: PAK_4 PK-BA 81 km2 -> PAK_4 PK-SD
+sliver merged: PAK_7 PK-GB 110 km2 -> PAK_7 PK-KP
+sliver merged: PAK_8 PK-JK 59 km2 -> PAK_8 PK-GB
+sliver merged: PAK_8 PK-PB 456 km2 -> PAK_8 PK-GB
+outside area merged into PAK_12_BA: Zhob (PK-BA) 459 km2
+outside area merged into PAK_6_BA: Karachi (PK-BA) 0 km2
+outside area merged into PAK_6_BA: Jamshoro (PK-BA) 0 km2
+outside area merged into PAK_13_GB: Shigar (PK-GB) 400 km2
+outside area merged into PAK_13_GB: Ghanche (PK-GB) 104 km2
+outside area merged into PAK_8_GB: Shigar (PK-GB) 164 km2
+outside area merged into PAK_8_GB: Shigar (PK-GB) 40 km2
+outside area merged into PAK_8_GB: Hunza (PK-GB) 2085 km2
+outside area merged into PAK_8_GB: Hunza (PK-GB) 78 km2
+outside area merged into PAK_5_PB: Ghotki (PK-PB) 0 km2
+outside area merged into PAK_5_PB: Kashmore (PK-PB) 0 km2
+outside area merged into PAK_5_PB: Rajanpur (PK-PB) 0 km2
+outside area merged into PAK_5_PB: Muzaffargarh (PK-PB) 3 km2

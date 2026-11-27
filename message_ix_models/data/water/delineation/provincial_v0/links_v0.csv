@@ -1,0 +1,63 @@
+from_node,to_node,link_type,name,capacity_m3_per_sec,length_km
+PAK_1_JK,PAK_1_PB,river,"DOWN (CWatM LDD, tree)",,
+PAK_1_KP,PAK_1_PB,river,"DOWN (CWatM LDD, tree)",,
+PAK_1_PB,PAK_3_PB,river,"DOWN (CWatM LDD, tree)",,
+PAK_10_PB,PAK_5_PB,river,"DOWN (CWatM LDD, tree)",,
+PAK_11_GB,PAK_8_GB,river,"DOWN (CWatM LDD, tree)",,
+PAK_12_BA,PAK_12_KP,river,"DOWN (CWatM LDD, tree)",,
+PAK_12_IS,PAK_12_PB,river,"DOWN (CWatM LDD, tree)",,
+PAK_12_KP,PAK_12_PB,river,"DOWN (CWatM LDD, tree)",,
+PAK_12_PB,PAK_5_PB,river,"DOWN (CWatM LDD, tree)",,
+PAK_13_GB,PAK_8_GB,river,"DOWN (CWatM LDD, tree)",,
+PAK_2_PB,PAK_3_PB,river,"DOWN (CWatM LDD, tree)",,
+PAK_3_PB,PAK_10_PB,river,"DOWN (CWatM LDD, tree)",,
+PAK_4_SD,,river,"DOWN (CWatM LDD, tree)",,
+PAK_5_BA,PAK_5_PB,river,"DOWN (CWatM LDD, tree)",,
+PAK_5_PB,PAK_5_SD,river,"DOWN (CWatM LDD, tree)",,
+PAK_5_SD,PAK_4_SD,river,"DOWN (CWatM LDD, tree)",,
+PAK_6_BA,PAK_6_SD,river,"DOWN (CWatM LDD, tree)",,
+PAK_6_SD,PAK_4_SD,river,"DOWN (CWatM LDD, tree)",,
+PAK_7_KP,PAK_12_KP,river,"DOWN (CWatM LDD, tree)",,
+PAK_8_GB,PAK_8_KP,river,"DOWN (CWatM LDD, tree)",,
+PAK_8_KP,PAK_12_KP,river,"DOWN (CWatM LDD, tree)",,
+PAK_9_PB,PAK_3_PB,river,"DOWN (CWatM LDD, tree)",,
+BA_HingolHub,,river,"DOWN (CWatM LDD, tree)",,
+BA_KharanChagai,,river,"DOWN (CWatM LDD, tree)",,
+BA_Makran,,river,"DOWN (CWatM LDD, tree)",,
+BA_PishinLora,,river,"DOWN (CWatM LDD, tree)",,
+PB_SutlejPanjnadLB,,river,"DOWN (CWatM LDD, tree)",,
+SD_GudduSukkurLB,,river,"DOWN (CWatM LDD, tree)",,
+SD_Karachi,,river,"DOWN (CWatM LDD, tree)",,
+SD_KotriLB,,river,"DOWN (CWatM LDD, tree)",,
+SD_Thar,,river,"DOWN (CWatM LDD, tree)",,
+AFG_1,PAK_12_KP,river,"DOWN (CWatM LDD, tree)",,
+AFG_2,PAK_7_KP,river,"DOWN (CWatM LDD, tree)",,
+CHN_1,IND_4,river,"DOWN (CWatM LDD, tree)",,
+CHN_2,IND_5,river,"DOWN (CWatM LDD, tree)",,
+CHN_3,IND_6,river,"DOWN (CWatM LDD, tree)",,
+IND_1,PAK_1_JK,river,"DOWN (CWatM LDD, tree)",,
+IND_2,PAK_2_PB,river,"DOWN (CWatM LDD, tree)",,
+IND_3,PAK_9_PB,river,"DOWN (CWatM LDD, tree)",,
+IND_4,PAK_10_PB,river,"DOWN (CWatM LDD, tree)",,
+IND_5,PAK_13_GB,river,"DOWN (CWatM LDD, tree)",,
+IND_6,PAK_11_GB,river,"DOWN (CWatM LDD, tree)",,
+PAK_5_SD,SD_GudduSukkurLB,canal_conv,"Guddu+Sukkur left bank (Ghotki feeder, Rohri, Nara, Khairpur feeders)",,
+PAK_5_SD,SD_Thar,canal_conv,"Nara canal tail (Thar, Umerkot)",,
+PAK_4_SD,SD_KotriLB,canal_conv,"Kotri left bank (Fuleli, Pinyari, Akram Wah)",,
+PAK_4_SD,SD_Karachi,municipal_conv,KB feeder / Keenjhar to Karachi,,
+PAK_10_PB,PB_SutlejPanjnadLB,canal_conv,Sutlej Valley + Panjnad/Abbasia canals,,
+BA_HingolHub,SD_Karachi,municipal_conv,Hub dam to Karachi,,
+PAK_12_PB,PAK_6_BA,canal_conv,Kachhi canal (Taunsa -> Dera Bugti/Kachhi),,
+PAK_5_SD,PAK_6_BA,canal_conv,Pat Feeder + Desert canal (Guddu -> Nasirabad/Jafarabad),,
+PAK_5_SD,PAK_6_BA,canal_conv,Kirthar canal (Sukkur -> Jhal Magsi/Usta Muhammad),,
+PAK_12_PB,PAK_12_KP,canal_conv,Chashma Right Bank canal (Chashma -> D.I. Khan),,
+PAK_1_PB,PAK_2_PB,canal_conv,link canal: Rasul-Qadirabad,538.0,44.0
+PAK_2_PB,PAK_9_PB,canal_conv,link canal: Qadirabad-Bulloki,527.0,129.0
+PAK_9_PB,PAK_10_PB,canal_conv,link canal: Balloki-Sulemanki,524.0,87.0
+PAK_3_PB,PAK_9_PB,canal_conv,link canal: Trimmu-Sidhnai,312.0,64.0
+PAK_9_PB,PAK_10_PB,canal_conv,link canal: Sidhnai-Mailsi,283.0,94.0
+PAK_12_PB,PAK_1_PB,canal_conv,link canal: Chashma-Jhelum,615.0,135.0
+PAK_12_PB,PAK_3_PB,canal_conv,link canal: Taunsa-Panjnad,340.0,72.0
+PAK_2_PB,PAK_9_PB,canal_conv,link canal: Marala-Ravi,622.0,97.0
+PAK_9_PB,PAK_10_PB,canal_conv,link canal: Ravi-Bedian,142.0,82.0
+PAK_2_PB,PAK_9_PB,canal_conv,link canal: Chenab-Bambanwala,453.0,28.0
