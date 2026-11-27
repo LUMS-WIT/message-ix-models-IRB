@@ -376,6 +376,11 @@ def get_spec(context: Context) -> Mapping[str, ScenarioInfo]:
             # The historical-withdrawal demand-pull relation (see
             # irrigation_tech.py module docstring) -- one per basin.
             add.set["relation"].extend(irrigation_relation_names(context))
+            # Cropland limit per basin and month (R model's crop_land
+            # balance) -- see crops/land_limit.py.
+            from .data.crops.land_limit import land_limit_relation_names
+
+            add.set["relation"].extend(land_limit_relation_names(context))
 
         # food_import_<crop>: the backstop that keeps add_crop_demand()'s
         # hard demand from being able to break the solve outright -- see

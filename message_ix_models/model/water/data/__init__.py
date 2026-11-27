@@ -16,6 +16,7 @@ from .crops.food_demand import add_crop_demand
 from .crops.irrigation_tech import add_irrigation_techs
 from .crops.irrigation_source import add_irrigation_source_techs
 from .crops.land import add_crop_land_techs
+from .crops.land_limit import add_land_limit
 from .crops.rainfed import add_rainfed_techs
 from .fossil_groundwater import add_fossil_groundwater
 from .demands import add_irrigation_demand, add_sectoral_demands, add_water_availability
@@ -71,6 +72,7 @@ DATA_FUNCTIONS_COUNTRY: list[DataFunc] = [
     add_crop_land_techs,
     add_rainfed_techs,
     add_irrigation_techs,
+    add_land_limit,  # cropland per basin and month <= 1.2 x available land (R crop_land balance)
     add_irrigation_source_techs,  # ON by default (context.irrigation_source_layer): R irrigation
     # sw/gw diversion layer -- see crops/irrigation_source.py's module docstring.
     add_crop_demand,  # Real, population-driven crop food demand (indus_demands_new.csv port)

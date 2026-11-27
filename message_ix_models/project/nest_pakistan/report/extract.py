@@ -295,12 +295,40 @@ def land(scen, f: Flows) -> pd.DataFrame:
     a["method"] = a["technology"].map(irrigation_method)
     a = a.dropna(subset=["method"])
     a["crop"] = a["technology"].str.extract(rf"_({CROPS})$")[0]
-    return pd.concat([
+    parts = [
         _rows(a.assign(indicator="Crop area: " + a["method"]), "node_loc", "year_act", "land", "indicator",
               "Mha", "lvl"),
         _rows(a.assign(indicator="Crop area by crop: " + a["crop"]), "node_loc", "year_act", "land",
               "indicator", "Mha", "lvl"),
-    ], ignore_index=True)
+    ]
+    # Crop production (kt) by crop and by source: rainfed, irrigated, or
+    # food_import_<crop> (the backstop when crop_demand_enabled is on).
+    out = f.get("output")
+    y = out[out["level"] == "crop_yield"].copy()
+    if not y.empty:
+        y["crop"] = y["commodity"].str.replace("_yield", "", regex=False)
+        y["source"] = np.select([y["technology"].str.startswith("food_import_"),
+                                 y["technology"].str.startswith("rainfed_")], ["imported", "rainfed"], "irrigated")
+        prod = y[y["source"] != "imported"]
+        parts += [
+            _rows(prod.assign(indicator="Crop production by crop: " + prod["crop"]), "node_loc", "year_act", "land",
+                  "indicator", "kt", "flow"),
+            _rows(prod.assign(indicator="Crop production: " + prod["source"]), "node_loc", "year_act", "land",
+                  "indicator", "kt", "flow"),
+        ]
+        imp = y[y["source"] == "imported"]
+        parts += [
+            _rows(imp, "node_loc", "year_act", "land", "Food imports", "kt", "flow"),
+            _rows(imp.assign(indicator="Food imports by crop: " + imp["crop"]), "node_loc", "year_act", "land",
+                  "indicator", "kt", "flow"),
+        ]
+    dem = scen.par("demand", filters={"level": ["crop_yield"], "year": f.years})
+    if not dem.empty:
+        dem["crop"] = dem["commodity"].str.replace("_yield", "", regex=False)
+        parts += [_rows(dem, "node", "year", "land", "Food demand", "kt"),
+                  _rows(dem.assign(indicator="Food demand by crop: " + dem["crop"]), "node", "year", "land",
+                        "indicator", "kt")]
+    return pd.concat(parts, ignore_index=True)
 
 
 def investment_and_costs(scen, f: Flows) -> pd.DataFrame:

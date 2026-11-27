@@ -58,7 +58,11 @@ from message_ix import make_df
 from message_ix_models import Context
 
 from .common import read_bottom_up_crop_water_demand
-from .irrigation_tech import _sanitize, add_irrigation_techs
+from .irrigation_source import IRRIGATION_WATER
+from .irrigation_tech import _sanitize, add_irrigation_techs, irrigation_floor_mode
+
+#: Water commodities a crop technology withdraws (source layer on / off).
+WATER_COMMODITIES = [IRRIGATION_WATER[0], "surfacewater_basin"]
 
 log = logging.getLogger(__name__)
 
@@ -68,11 +72,32 @@ log = logging.getLogger(__name__)
 RELATION_PREFIX = "bottom_up_crop_water_"
 
 
+def bottom_up_enabled(context: "Context") -> bool:
+    """On with ``bottom_up_water_demand_enabled`` (alongside the historical
+    floor) or ``irrigation_floor = "bottom_up"`` (instead of it)."""
+    return bool(getattr(context, "bottom_up_water_demand_enabled", False)) or (
+        irrigation_floor_mode(context) == "bottom_up")
+
+
+def _withdrawal_coefficients(irr_results: dict) -> pd.DataFrame:
+    """relation_activity rows = each crop technology's water withdrawal per
+    Mha, taken from its own water ``input`` (farm-gate ``irrigation_water``
+    with the source layer on, ``surfacewater_basin`` with it off)."""
+    inp = irr_results.get("input")
+    if inp is None or inp.empty:
+        return pd.DataFrame()
+    w = inp[inp["commodity"].isin(WATER_COMMODITIES)]
+    w = w.drop_duplicates(subset=["node_loc", "technology", "year_act", "mode"])
+    return make_df("relation_activity", node_rel=w["node_loc"], year_rel=w["year_act"], node_loc=w["node_loc"],
+                   technology=w["technology"], year_act=w["year_act"], mode=w["mode"], value=w["value"],
+                   unit="MCM")
+
+
 def bottom_up_relation_names(context: "Context") -> list[str]:
     """One ``bottom_up_crop_water_<basin>`` relation per basin with real
     bottom-up demand data -- empty list entirely if the mechanism is
     disabled (the default), so build.py registers nothing for it."""
-    if not getattr(context, "bottom_up_water_demand_enabled", False):
+    if not bottom_up_enabled(context):
         return []
     demand = read_bottom_up_crop_water_demand(context)
     if demand.empty:
@@ -89,7 +114,7 @@ def add_bottom_up_crop_water_demand(context: "Context") -> dict[str, pd.DataFram
     no relation_activity to reuse (e.g. no real historical-withdrawal data
     either, in which case there's nothing to attach a withdrawal rate to).
     """
-    if not getattr(context, "bottom_up_water_demand_enabled", False):
+    if not bottom_up_enabled(context):
         return {}
     if not getattr(context, "valid_basins", None):
         return {}
@@ -103,6 +128,10 @@ def add_bottom_up_crop_water_demand(context: "Context") -> dict[str, pd.DataFram
     irr_results = add_irrigation_techs(context)
     base_relation_activity = irr_results.get("relation_activity")
     if base_relation_activity is None or base_relation_activity.empty:
+        # Source layer on: the historical floor's coefficients sit on the
+        # diversions, so take the crop technologies' own water input.
+        base_relation_activity = _withdrawal_coefficients(irr_results)
+    if base_relation_activity.empty:
         return {}
 
     rel_act_frames, rel_lo_frames = [], []

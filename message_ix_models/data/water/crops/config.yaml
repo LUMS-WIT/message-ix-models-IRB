@@ -67,6 +67,36 @@ field_efficiency_conv: 0.4675
 # year. true: it grows with the index (Pakistan x1.47 by 2030, x2.49 by 2050).
 irrigation_floor_growth: false
 
+# Observed irrigation withdrawals the historical floor is scaled to, per
+# country (MCM/yr). historical_irrigation_withdrawals_IRB.csv is modelled in
+# the R model (crop water requirement x 2010 irrigated area / efficiencies,
+# crop_yields.r ~line 805) and comes out at ~70% of observed for Pakistan
+# (98.3 sw + 37.6 gw = 136 km3), because the irrigated area is ~11 Mha
+# against ~18 Mha. Each basin's sw / gw value is scaled by the country's
+# target / file total, keeping the split between basins and months.
+# Pakistan: Cheema et al. (2014), the source the R model cites: 181-189 km3
+# of irrigation supplies in the Indus Basin, 122 km3 canal + 67 km3
+# groundwater (farm gate). Countries not listed keep the file values.
+# null: no scaling. Overridable per run: --set nexus.context.irrigation_floor_target=...
+irrigation_floor_target:
+  PAKISTAN: {irrigation_sw_diversion: 122000, irrigation_gw_diversion: 67000}
+
+# Annual crop yield = GAEZ yield (crop_input_data *_yield) x the sum of the
+# crop coefficients over the growing months (crop_tech_data crop_coef > 0).
+# This is what the R model's monthly output adds up to: yield x ccf in each
+# growing month, summed to the annual <crop>_yield demand
+# (basin_msggdx_technologies.r, ~line 12575 and 12815). The food demand
+# (indus_demands_new.csv) is calibrated to it. false: GAEZ yield unscaled.
+annual_yield_from_crop_coef: true
+
+# Cropland limit (R model: crop_land is a full balance at level 'area' equal
+# to land_availability_map.csv x 1.2, with fallow_crop taking the rest;
+# basin_msggdx_load_inputs.r ~line 108 and 335). Here: in every calendar
+# month, the area of all crops growing that month <= land_limit_factor x
+# land_availability_IRB.csv (crop_land_<basin>_m<month> relations).
+# null: no cropland limit.
+land_limit_factor: 1.2
+
 # On-farm machinery energy intensity (R model: Rao et al. 2018 average).
 # NOT currently wired into any technology -- dropped from scope (see
 # crops/land.py module docstring) since nothing in this model produces or
