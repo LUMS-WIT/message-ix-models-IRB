@@ -238,6 +238,7 @@ from .common import (
     CONFIG,
     CROPS,
     IRRIGATION_METHODS,
+    annual_yield_factor,
     basins_with_crop_data,
     country_group_of,
     crop_land_commodity,
@@ -290,6 +291,21 @@ def irrigation_commodity_names() -> list[str]:
     return [GENERIC_LAND_COMMODITY] + [crop_yield_commodity(c) for c in CROPS]
 
 
+#: ``context.irrigation_floor`` values: the lower bound on irrigation water.
+IRRIGATION_FLOOR_MODES = ("historical", "bottom_up", "none")
+
+
+def irrigation_floor_mode(context: "Context") -> str:
+    """``historical`` (default): observed sw+gw withdrawals per basin;
+    ``bottom_up``: crop area x crop water requirement instead
+    (:mod:`.bottom_up_water_demand`); ``none``: no floor, irrigation follows
+    the crop food demand only."""
+    mode = getattr(context, "irrigation_floor", None) or "historical"
+    if mode not in IRRIGATION_FLOOR_MODES:
+        raise ValueError(f"irrigation_floor={mode!r}; expected one of {IRRIGATION_FLOOR_MODES}")
+    return mode
+
+
 def irrigation_relation_names(context: "Context") -> list[str]:
     """One ``hist_irr_withdrawal_<basin>`` relation per valid basin --
     see module docstring's "Demand-pull" section."""
@@ -326,6 +342,7 @@ def add_irrigation_techs(context: "Context") -> dict[str, pd.DataFrame]:
     df_cap = df_input[df_input["par"] == "crop_irr_land_2015"]
     df_water_all = read_crop_irrigation_water_annual(context)
     df_tech = read_irr_tech_data()
+    yield_factor = annual_yield_factor()
 
     # With the irrigation source layer on (irrigation_source.py), water comes
     # from the diversion technologies at the farm gate instead of straight
@@ -433,7 +450,9 @@ def add_irrigation_techs(context: "Context") -> dict[str, pd.DataFrame]:
             )
             base["node_loc"] = "B" + base["node"]
 
-            yield_lookup = crop_yield.set_index("node")["value"]
+            # Annual yield = GAEZ yield x sum of growing-month crop
+            # coefficients (the R model's monthly output summed; see config.yaml).
+            yield_lookup = crop_yield.set_index("node")["value"] * yield_factor.get(crop, 1.0)
             base["yield_value"] = base["node"].map(yield_lookup).fillna(0.0)
 
             # --- input: crop land, freshwater, (optional) electricity
@@ -676,7 +695,9 @@ def add_irrigation_techs(context: "Context") -> dict[str, pd.DataFrame]:
         # technologies (irrigation_source.py), not from the crop techs.
         if rel_act_frames and not source_layer:
             results["relation_activity"] = _concat(rel_act_frames)
-        if rel_lo_frames:
+        # Only the historical mode bounds the floor; otherwise the relation
+        # keeps its coefficients (reported) but has no lower bound.
+        if rel_lo_frames and irrigation_floor_mode(context) == "historical":
             results["relation_lower"] = _concat(rel_lo_frames)
 
     return {k: v for k, v in results.items() if not v.empty}

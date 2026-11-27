@@ -220,12 +220,6 @@ def add_irrigation_source_techs(context: "Context") -> dict[str, pd.DataFrame]:
     basins = _valid_basins(context)
     if not irrigation_source_enabled(context) or not basins:
         return {}
-    if getattr(context, "bottom_up_water_demand_enabled", False):
-        log.warning(
-            "irrigation_source_layer moves the irrigation floor's coefficients to the "
-            "diversion technologies; the bottom-up relation reuses irrigation_tech's "
-            "relation_activity, which is empty in this configuration."
-        )
 
     scen = context.get_scenario()
     info = ScenarioInfo(scen)

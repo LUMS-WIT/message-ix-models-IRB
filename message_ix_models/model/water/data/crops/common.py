@@ -36,7 +36,9 @@ __all__ = [
     "CONFIG",
     "CROPS",
     "IRRIGATION_METHODS",
+    "annual_yield_factor",
     "basin_region_map",
+    "crop_coefficients",
     "country_group_of",
     "crop_land_commodity",
     "crop_tech_name",
@@ -186,6 +188,29 @@ def read_crop_tech_data() -> pd.DataFrame:
     return _read_crop_csv("crop_tech_data_IRB.csv")
 
 
+def crop_coefficients() -> pd.DataFrame:
+    """Monthly crop coefficient per crop, growing months only (ccf > 0).
+    Columns: crop, month (int), ccf."""
+    df = read_crop_tech_data()
+    if df.empty:
+        return pd.DataFrame(columns=["crop", "month", "ccf"])
+    df = df[df["par"] == "crop_coef"].assign(month=lambda d: d["time"].astype(int),
+                                             ccf=lambda d: d["value"].astype(float))
+    return df[df["ccf"] > 0][["crop", "month", "ccf"]].reset_index(drop=True)
+
+
+def annual_yield_factor() -> dict[str, float]:
+    """Crop -> multiplier from the GAEZ yield to the annual yield.
+
+    The sum of the crop coefficients over the growing months when
+    ``annual_yield_from_crop_coef`` is on (see config.yaml), else 1.
+    """
+    if not CONFIG.get("annual_yield_from_crop_coef", False):
+        return {c: 1.0 for c in CROPS}
+    s = crop_coefficients().groupby("crop")["ccf"].sum()
+    return {c: float(s.get(c, 1.0)) for c in CROPS}
+
+
 def read_crop_food_demand(context: "Context") -> pd.DataFrame:
     """Real, population-driven crop food-demand trajectory -- ported from
     NEST's ``indus_demands_new.csv`` (``sector=='crop'``), see
@@ -229,7 +254,20 @@ def read_historical_irrigation_withdrawals(context: "Context") -> pd.DataFrame:
     irrigation_gw_diversion), value (MCM/year).
     """
     df = _filter_basins(_read_crop_csv("historical_irrigation_withdrawals_IRB.csv"), context)
-    return annualize_monthly(df, ["node", "tec"])
+    df = annualize_monthly(df, ["node", "tec"])
+    # Scale to observed country totals (irrigation_floor_target, config.yaml).
+    # The factor comes from the full file, so it doesn't depend on which
+    # basins this build includes.
+    target = getattr(context, "irrigation_floor_target", None) or CONFIG.get("irrigation_floor_target")
+    if target and not df.empty:
+        full = annualize_monthly(_read_crop_csv("historical_irrigation_withdrawals_IRB.csv"), ["node", "tec"])
+        full = full.assign(country=full["node"].str.split("|").str[1])
+        total = full.groupby(["country", "tec"])["value"].sum()
+        country = df["node"].str.split("|").str[1]
+        factor = [target.get(c, {}).get(t, total.get((c, t), 0)) / total[(c, t)] if total.get((c, t), 0) > 0
+                  else 1.0 for c, t in zip(country, df["tec"])]
+        df = df.assign(value=df["value"] * pd.Series(factor, index=df.index))
+    return df
 
 
 def read_emission_factor(context: "Context") -> pd.DataFrame:

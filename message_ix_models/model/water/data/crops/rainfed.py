@@ -58,6 +58,7 @@ from message_ix_models.util import broadcast, same_node, same_time
 from .common import (
     CONFIG,
     CROPS,
+    annual_yield_factor,
     basins_with_crop_data,
     crop_land_commodity,
     crop_yield_commodity,
@@ -126,6 +127,7 @@ def add_rainfed_techs(context: "Context") -> dict[str, pd.DataFrame]:
     df_input = read_crop_input_data(context)
     df_yield = df_input[(df_input["par"] == "rain-fed_yield") & (df_input["value"] > 0)]
     df_cap = df_input[df_input["par"] == "crop_rainfed_land_2015"]
+    yield_factor = annual_yield_factor()
 
     inp_frames, out_frames = [], []
     tl_frames, cons_frames, cf_frames = [], [], []
@@ -139,8 +141,11 @@ def add_rainfed_techs(context: "Context") -> dict[str, pd.DataFrame]:
 
         tech = rainfed_tech_name(crop)
         node_loc = pd.Series(["B" + n for n in nodes])
+        # Annual yield = GAEZ yield x sum of growing-month crop coefficients
+        # (the R model's monthly output summed; see config.yaml).
         yield_value = (
             crop_yield.set_index("node")["value"].reindex(nodes).astype(float).reset_index(drop=True)
+            * yield_factor.get(crop, 1.0)
         )
 
         inp_frames.append(
