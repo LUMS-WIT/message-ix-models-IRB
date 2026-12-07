@@ -1,0 +1,71 @@
+nodes: 51 total, 39 Pakistani (30 river-basin, 4 canal-fed, 1 city, 4 closed-basin)
+node_class: river_basin=30, transboundary=12, closed_basin=4, canal_fed=4, city=1
+water_source: river=42, canal=5, local=4
+main_use: mixed=46, irrigation=4, city=1
+cities (approximate points): Karachi->SD_Karachi, Lahore->PAK_9_PB, Faisalabad->PAK_3_PB, Rawalpindi->PAK_12_PB, Islamabad->PAK_12_IS, Gujranwala->PAK_9_PB, Multan->PAK_3_SP, Hyderabad->PAK_4_SD, Peshawar->PAK_7_KP, Quetta->BA_PishinLora, Sialkot->PAK_2_PB, Sukkur->PAK_5_SD
+canal-sourced nodes without an incoming canal link: none
+supply/canal links: 20 (10 with measured capacity, 10 blank)
+link types: river=51, canal_conv=20
+district purity (largest node share of each district's area): 50 of 126 districts >= 0.98, min 0.43 (Jhang)
+province purity: min 0.966, nodes <0.98: PAK_11_GB=0.97, PAK_1_PB=0.97, PAK_2_PB=0.97
+province coverage %: PK-BA=99.9, PK-GB=99.5, PK-IS=100.0, PK-JK=93.1, PK-KP=98.7, PK-PB=99.9, PK-SD=100.0
+province_alt_southpunjab: purity min 0.966, nodes <0.98: PAK_11_GB=0.97, PAK_1_PB=0.97, PAK_2_PB=0.97; coverage by own nodes %: PK-KP=98.7, PK-PB=99.3, PK-SP=100.0
+province_alt_bahawalpur: purity min 0.966, nodes <0.98: PAK_11_GB=0.97, PAK_1_PB=0.97, PAK_2_PB=0.97; coverage by own nodes %: PK-BW=99.9, PK-KP=98.7, PK-PB=99.3, PK-SP=100.0
+province_alt_hazara: purity min 0.966, nodes <0.98: PAK_11_GB=0.97, PAK_1_PB=0.97, PAK_2_PB=0.97; coverage by own nodes %: PK-HZ=99.6, PK-KP=98.5, PK-PB=99.6
+nesting conflicts / breaks: 5
+  NESTING CONFLICT (kept as own node, decision needed): sliver PAK_12 HZ 993 km2 would merge into PAK_12 KP
+  NESTING BROKEN by sliver merge: PAK_3 BW 24 km2 -> PAK_3 PB
+  NESTING CONFLICT (kept as own node, decision needed): sliver PAK_5 BW 927 km2 would merge into PAK_5 SP
+  NESTING BROKEN by sliver merge: PAK_7 HZ 65 km2 -> PAK_7 KP
+  NESTING CONFLICT (kept as own node, decision needed): sliver PAK_9 SP 694 km2 would merge into PAK_9 PB
+districts without a division (unsure, left blank): Azad Kashmir [single polygon in the 2019 data; AJK divisions (Mirpur, Muzaffarabad, Poonch) not resolvable], Badin [Banbhore or Hyderabad], Barkhan [Loralai or Zhob], Dera Bugti [Sibi?], Kachhi [Naseerabad or Sibi], Kohlu [Sibi?], Loralai [Loralai or Zhob (Loralai division created ~2018-2021)], Musakhel [Loralai or Zhob], Thatta [Banbhore or Hyderabad (Banbhore division created 2014?)]
+two-way river links: 0
+nodes where <80% of CWatM outflow follows DOWN (review): PAK_1_JK->PAK_1_PB (0.76), PAK_1_PB->PAK_3_PB (0.48), PAK_10_BW->PAK_10_SP (0.61), PAK_10_PB->PAK_10_BW (0.41), PAK_10_SP->PAK_5_BW (0.44), PAK_12_BA->PAK_12_KP (0.68), PAK_12_KP->PAK_12_PB (0.76), PAK_12_PB->PAK_12_SP (0.0), PAK_12_SP->PAK_5_SP (0.0), PAK_3_PB->PAK_10_BW (0.62), PAK_5_SP->PAK_5_SD (0.3), PAK_6_SD->PAK_4_SD (0.27), PAK_7_KP->PAK_12_KP (0.01), PAK_8_GB->PAK_12_KP (0.43), PAK_8_HZ->PAK_8_KP (0.74), PAK_8_KP->PAK_12_KP (0.0), PAK_9_PB->PAK_9_SP (0.44), IND_2->PAK_2_PB (0.76), IND_4->PAK_10_PB (0.72)
+population 2025 SSP2 by province (M, uniform-in-district): PK-BA=14.7, PK-GB=1.3, PK-IS=3.9, PK-JK=4.2, PK-KP=41.0, PK-PB=126.4, PK-SD=54.9
+
+IRBP basin-definition files:
+basins: 51 (39 PAKISTAN), BCU_name unique: True, overlap with IRB Pakistani ids 12-24: none
+area km2: IRBP 1230944 (IRB file 866503)
+basin_links rows: transmission=55, river=41, canal_conv=20; all endpoints defined: True
+river: two-way pairs 0, nodes with >1 DOWN 0
+
+log:
+zone HZ: districts not in the 2019 data (assumed inside others): Torghar
+zone clean-up: 0 km2 of small detached zone parts (ADM1/ADM2 offsets) moved to the touching zone
+sliver merged: PAK_1 PK-GB 612 km2 -> PAK_1 PK-PB (zone GB -> PB)
+sliver merged: PAK_11 PK-JK 158 km2 -> PAK_11 PK-GB (zone JK -> GB)
+NESTING CONFLICT (kept as own node, decision needed): sliver PAK_12 HZ 993 km2 would merge into PAK_12 KP
+sliver merged: PAK_2 PK-JK 696 km2 -> PAK_2 PK-PB (zone JK -> PB)
+NESTING BROKEN by sliver merge: PAK_3 BW 24 km2 -> PAK_3 PB
+sliver merged: PAK_3 PK-PB 24 km2 -> PAK_3 PK-PB (zone BW -> PB)
+sliver merged: PAK_4 PK-BA 81 km2 -> PAK_4 PK-SD (zone BA -> SD)
+NESTING CONFLICT (kept as own node, decision needed): sliver PAK_5 BW 927 km2 would merge into PAK_5 SP
+sliver merged: PAK_7 PK-GB 110 km2 -> PAK_7 PK-KP (zone GB -> KP)
+NESTING BROKEN by sliver merge: PAK_7 HZ 65 km2 -> PAK_7 KP
+sliver merged: PAK_7 PK-KP 65 km2 -> PAK_7 PK-KP (zone HZ -> KP)
+sliver merged: PAK_8 PK-JK 59 km2 -> PAK_8 PK-GB (zone JK -> GB)
+sliver merged: PAK_8 PK-PB 456 km2 -> PAK_8 PK-GB (zone PB -> GB)
+NESTING CONFLICT (kept as own node, decision needed): sliver PAK_9 SP 694 km2 would merge into PAK_9 PB
+outside area merged into PAK_12_BA: Zhob (PK-BA) 459 km2
+outside area Karachi has no node of its own zone; nearest node of the province used
+outside area merged into PAK_6_BA: Karachi (PK-BA) 0 km2
+outside area Jamshoro has no node of its own zone; nearest node of the province used
+outside area merged into PAK_6_BA: Jamshoro (PK-BA) 0 km2
+outside area merged into PAK_13_GB: Shigar (PK-GB) 400 km2
+outside area merged into PAK_13_GB: Ghanche (PK-GB) 104 km2
+outside area merged into PAK_8_GB: Shigar (PK-GB) 164 km2
+outside area merged into PAK_8_GB: Shigar (PK-GB) 40 km2
+outside area merged into PAK_8_GB: Hunza (PK-GB) 2085 km2
+outside area merged into PAK_8_GB: Hunza (PK-GB) 78 km2
+outside area Ghotki has no node of its own zone; nearest node of the province used
+outside area merged into PAK_5_BW: Ghotki (PK-PB) 0 km2
+outside area Kashmore has no node of its own zone; nearest node of the province used
+outside area merged into PAK_5_BW: Kashmore (PK-PB) 0 km2
+outside area merged into PAK_5_SP: Rajanpur (PK-PB) 0 km2
+outside area merged into PAK_5_SP: Muzaffargarh (PK-PB) 3 km2
+AFG_1 cells by LDD exit node: PAK_12_KP=198, PAK_12_BA=55
+AFG_1 split: AFG_1_kurram 14309 km2, AFG_1_gomal 4067 km2
+outlet PAK_8_KP: no LDD flow into PAK_12; DOWN = PAK_12_KP (nearest PAK_12 piece to the outlet point)
+DOWN override: PAK_5_SD -> PAK_6_SD (was PAK_4_SD)
+cycle broken: PAK_5_SP -> PAK_5_SD
+cycle broken: PAK_12_PB -> PAK_12_SP

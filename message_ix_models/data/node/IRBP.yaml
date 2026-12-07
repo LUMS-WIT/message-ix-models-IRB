@@ -1,0 +1,288 @@
+# Basin code list for IRBP (provincial NEST nodes v1_1).
+#
+# Written by model/water/data/pre_processing/build_provincial_nodes_IRB.py.
+# Basin nodes '<id>|<REGION>'; Pakistani ids: <IRB parent id><k>, new nodes 251+.
+# The v1_1 node name is given in 'name'.
+
+World:
+  name: World
+  description: IRBP basin regions (Indus + Pakistani provinces)
+
+AFGHAN_SOUTH:
+  parent: World
+  name: Afghan South
+
+AFGHAN_NORTH:
+  parent: World
+  name: Afghan North
+
+CHINA:
+  parent: World
+  name: China
+
+INDIA_EAST:
+  parent: World
+  name: India East
+
+INDIA_WEST:
+  parent: World
+  name: India West
+
+R12_PAK:
+  parent: World
+  name: Pakistan
+
+"2|AFGHAN_NORTH":
+  parent: AFGHAN_NORTH
+  name: Basin 2 AFG_2
+  area: '53620.46477482313'
+
+"3|CHINA":
+  parent: CHINA
+  name: Basin 3 CHN_1
+  area: '33200.33021486038'
+
+"4|CHINA":
+  parent: CHINA
+  name: Basin 4 CHN_2
+  area: '36385.27536628593'
+
+"5|CHINA":
+  parent: CHINA
+  name: Basin 5 CHN_3
+  area: '25999.24992153506'
+
+"6|INDIA_WEST":
+  parent: INDIA_WEST
+  name: Basin 6 IND_3
+  area: '14048.18357791569'
+
+"7|INDIA_WEST":
+  parent: INDIA_WEST
+  name: Basin 7 IND_1
+  area: '18008.560855030395'
+
+"8|INDIA_WEST":
+  parent: INDIA_WEST
+  name: Basin 8 IND_2
+  area: '28912.51293687899'
+
+"9|INDIA_EAST":
+  parent: INDIA_EAST
+  name: Basin 9 IND_4
+  area: '63088.45509392377'
+
+"10|INDIA_WEST":
+  parent: INDIA_WEST
+  name: Basin 10 IND_5
+  area: '20767.071548932523'
+
+"11|INDIA_WEST":
+  parent: INDIA_WEST
+  name: Basin 11 IND_6
+  area: '40285.92016044866'
+
+"101|AFGHAN_SOUTH":
+  parent: AFGHAN_SOUTH
+  name: Basin 101 AFG_1_gomal
+  area: '4067.4986607181677'
+
+"102|AFGHAN_SOUTH":
+  parent: AFGHAN_SOUTH
+  name: Basin 102 AFG_1_kurram
+  area: '14308.697838718592'
+
+"121|PAKISTAN":
+  parent: R12_PAK
+  name: Basin 121 PAK_9_PB
+  area: '23573.90446426486'
+
+"122|PAKISTAN":
+  parent: R12_PAK
+  name: Basin 122 PAK_9_SP
+  area: '694.3438530003394'
+
+"131|PAKISTAN":
+  parent: R12_PAK
+  name: Basin 131 PAK_1_HZ
+  area: '2711.2004178498732'
+
+"132|PAKISTAN":
+  parent: R12_PAK
+  name: Basin 132 PAK_1_JK
+  area: '11204.517107716501'
+
+"133|PAKISTAN":
+  parent: R12_PAK
+  name: Basin 133 PAK_1_PB
+  area: '17867.95592681894'
+
+"141|PAKISTAN":
+  parent: R12_PAK
+  name: Basin 141 PAK_2_PB
+  area: '16457.950343368564'
+
+"151|PAKISTAN":
+  parent: R12_PAK
+  name: Basin 151 PAK_3_PB
+  area: '16249.449840950998'
+
+"152|PAKISTAN":
+  parent: R12_PAK
+  name: Basin 152 PAK_3_SP
+  area: '11928.534701347973'
+
+"161|PAKISTAN":
+  parent: R12_PAK
+  name: Basin 161 PAK_10_BW
+  area: '7805.721896067833'
+
+"162|PAKISTAN":
+  parent: R12_PAK
+  name: Basin 162 PAK_10_PB
+  area: '12052.16021700659'
+
+"163|PAKISTAN":
+  parent: R12_PAK
+  name: Basin 163 PAK_10_SP
+  area: '12405.256656739703'
+
+"171|PAKISTAN":
+  parent: R12_PAK
+  name: Basin 171 PAK_4_SD
+  area: '17038.46045223863'
+
+"181|PAKISTAN":
+  parent: R12_PAK
+  name: Basin 181 PAK_5_BA
+  area: '7358.708420354964'
+
+"182|PAKISTAN":
+  parent: R12_PAK
+  name: Basin 182 PAK_5_BW
+  area: '926.952989226391'
+
+"183|PAKISTAN":
+  parent: R12_PAK
+  name: Basin 183 PAK_5_SD
+  area: '9914.193584931825'
+
+"184|PAKISTAN":
+  parent: R12_PAK
+  name: Basin 184 PAK_5_SP
+  area: '14768.408713972052'
+
+"191|PAKISTAN":
+  parent: R12_PAK
+  name: Basin 191 PAK_6_BA
+  area: '78129.38475373443'
+
+"192|PAKISTAN":
+  parent: R12_PAK
+  name: Basin 192 PAK_6_SD
+  area: '19447.107849635206'
+
+"201|PAKISTAN":
+  parent: R12_PAK
+  name: Basin 201 PAK_12_BA
+  area: '29746.75642158944'
+
+"202|PAKISTAN":
+  parent: R12_PAK
+  name: Basin 202 PAK_12_HZ
+  area: '993.4435871705036'
+
+"203|PAKISTAN":
+  parent: R12_PAK
+  name: Basin 203 PAK_12_IS
+  area: '893.0761986156278'
+
+"204|PAKISTAN":
+  parent: R12_PAK
+  name: Basin 204 PAK_12_KP
+  area: '41685.87158481531'
+
+"205|PAKISTAN":
+  parent: R12_PAK
+  name: Basin 205 PAK_12_PB
+  area: '21540.551145889993'
+
+"206|PAKISTAN":
+  parent: R12_PAK
+  name: Basin 206 PAK_12_SP
+  area: '12604.528119808841'
+
+"211|PAKISTAN":
+  parent: R12_PAK
+  name: Basin 211 PAK_7_KP
+  area: '38956.25979789966'
+
+"221|PAKISTAN":
+  parent: R12_PAK
+  name: Basin 221 PAK_8_GB
+  area: '53958.94923893469'
+
+"222|PAKISTAN":
+  parent: R12_PAK
+  name: Basin 222 PAK_8_HZ
+  area: '13131.268336169984'
+
+"223|PAKISTAN":
+  parent: R12_PAK
+  name: Basin 223 PAK_8_KP
+  area: '4369.420604466566'
+
+"231|PAKISTAN":
+  parent: R12_PAK
+  name: Basin 231 PAK_13_GB
+  area: '9760.225791380875'
+
+"241|PAKISTAN":
+  parent: R12_PAK
+  name: Basin 241 PAK_11_GB
+  area: '6419.020289483016'
+
+"251|PAKISTAN":
+  parent: R12_PAK
+  name: Basin 251 SD_GudduSukkurLB
+  area: '38901.35570679607'
+
+"252|PAKISTAN":
+  parent: R12_PAK
+  name: Basin 252 SD_KotriLB
+  area: '24329.434571685873'
+
+"253|PAKISTAN":
+  parent: R12_PAK
+  name: Basin 253 SD_Thar
+  area: '24613.662939512767'
+
+"254|PAKISTAN":
+  parent: R12_PAK
+  name: Basin 254 SD_Karachi
+  area: '3558.2246245592823'
+
+"255|PAKISTAN":
+  parent: R12_PAK
+  name: Basin 255 PB_SutlejPanjnadLB
+  area: '35236.940346293675'
+
+"256|PAKISTAN":
+  parent: R12_PAK
+  name: Basin 256 BA_PishinLora
+  area: '18533.663738889692'
+
+"257|PAKISTAN":
+  parent: R12_PAK
+  name: Basin 257 BA_KharanChagai
+  area: '119549.62236597906'
+
+"258|PAKISTAN":
+  parent: R12_PAK
+  name: Basin 258 BA_Makran
+  area: '37960.103312588006'
+
+"259|PAKISTAN":
+  parent: R12_PAK
+  name: Basin 259 BA_HingolHub
+  area: '60975.1097395274'

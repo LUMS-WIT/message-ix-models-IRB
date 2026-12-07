@@ -1,0 +1,52 @@
+node,parent,province,province_alt_southpunjab,province_alt_bahawalpur,province_alt_hazara,zone,division,division_share,node_class,water_source,main_use,area_km2,DOWN,ldd_share_to_DOWN,ldd_alt_node,ldd_alt_share,cities,down_source,pop_2025_ssp2_M
+PAK_1_JK,PAK_1,PK-JK,PK-JK,PK-JK,PK-JK,JK,,,river_basin,river,mixed,11205.0,PAK_1_PB,0.76,PAK_1_HZ,0.17,,CWatM LDD tree,4.22
+PAK_1_HZ,PAK_1,PK-KP,PK-KP,PK-KP,PK-HZ,HZ,Hazara,1.0,river_basin,river,mixed,2711.0,PAK_1_PB,0.9,PAK_1_JK,0.1,,CWatM LDD tree,1.17
+PAK_1_PB,PAK_1,PK-PB,PK-PB,PK-PB,PK-PB,PB,Rawalpindi,0.43,river_basin,river,mixed,17868.0,PAK_3_PB,0.48,PAK_1_JK,0.51,,CWatM LDD tree,8.54
+PAK_10_BW,PAK_10,PK-PB,PK-SP,PK-BW,PK-PB,BW,Bahawalpur,1.0,river_basin,river,mixed,7806.0,PAK_10_SP,0.61,PAK_10_PB,0.23,,CWatM LDD tree,2.48
+PAK_10_PB,PAK_10,PK-PB,PK-PB,PK-PB,PK-PB,PB,Sahiwal,0.64,river_basin,river,mixed,12052.0,PAK_10_BW,0.41,IND_4,0.56,,CWatM LDD tree,11.01
+PAK_10_SP,PAK_10,PK-PB,PK-SP,PK-SP,PK-PB,SP,Multan,0.93,river_basin,river,mixed,12405.0,PAK_5_BW,0.44,PAK_5_SP,0.31,,CWatM LDD tree,10.76
+PAK_11_GB,PAK_11,PK-GB,PK-GB,PK-GB,PK-GB,GB,Baltistan,0.89,river_basin,river,mixed,6419.0,PAK_8_GB,0.95,IND_6,0.05,,CWatM LDD tree,0.19
+PAK_12_BA,PAK_12,PK-BA,PK-BA,PK-BA,PK-BA,BA,Zhob,0.81,river_basin,river,mixed,29747.0,PAK_12_KP,0.68,AFG_1_gomal,0.22,,CWatM LDD tree,1.06
+PAK_12_IS,PAK_12,PK-IS,PK-IS,PK-IS,PK-IS,IS,Islamabad,1.0,river_basin,river,mixed,893.0,PAK_12_PB,1.0,,,Islamabad,CWatM LDD tree,3.94
+PAK_12_HZ,PAK_12,PK-KP,PK-KP,PK-KP,PK-HZ,HZ,Hazara,1.0,river_basin,river,mixed,993.0,PAK_12_PB,1.0,,,,CWatM LDD tree,0.69
+PAK_12_KP,PAK_12,PK-KP,PK-KP,PK-KP,PK-KP,KP,Dera Ismail Khan,0.43,river_basin,river,mixed,41686.0,PAK_12_PB,0.76,PAK_12_SP,0.24,,CWatM LDD tree,10.44
+PAK_12_PB,PAK_12,PK-PB,PK-PB,PK-PB,PK-PB,PB,Rawalpindi,0.69,river_basin,river,mixed,21541.0,PAK_12_SP,0.0,PAK_12_KP,1.0,Rawalpindi,CWatM LDD tree,8.53
+PAK_12_SP,PAK_12,PK-PB,PK-SP,PK-SP,PK-PB,SP,Dera Ghazi Khan,1.0,river_basin,river,mixed,12605.0,PAK_5_SP,0.0,PAK_10_SP,1.0,,CWatM LDD tree,3.85
+PAK_13_GB,PAK_13,PK-GB,PK-GB,PK-GB,PK-GB,GB,Baltistan,0.96,river_basin,river,mixed,9760.0,PAK_8_GB,0.95,IND_5,0.05,,CWatM LDD tree,0.12
+PAK_2_PB,PAK_2,PK-PB,PK-PB,PK-PB,PK-PB,PB,Gujranwala,0.56,river_basin,river,mixed,16458.0,PAK_3_PB,0.93,PAK_1_PB,0.05,Sialkot,CWatM LDD tree,13.06
+PAK_3_PB,PAK_3,PK-PB,PK-PB,PK-PB,PK-PB,PB,Sargodha,0.58,river_basin,river,mixed,16249.0,PAK_10_BW,0.62,PAK_3_SP,0.24,Faisalabad,CWatM LDD tree,7.85
+PAK_3_SP,PAK_3,PK-PB,PK-SP,PK-SP,PK-PB,SP,Dera Ghazi Khan,0.76,river_basin,river,mixed,11929.0,PAK_3_PB,0.99,PAK_10_SP,0.01,Multan,CWatM LDD tree,7.96
+PAK_4_SD,PAK_4,PK-SD,PK-SD,PK-SD,PK-SD,SD,Hyderabad,0.6,river_basin,river,mixed,17038.0,,,SD_KotriLB,1.0,Hyderabad,,5.41
+PAK_5_BA,PAK_5,PK-BA,PK-BA,PK-BA,PK-BA,BA,,,river_basin,river,mixed,7359.0,PAK_5_SP,0.81,PAK_5_SD,0.1,,CWatM LDD tree,0.37
+PAK_5_BW,PAK_5,PK-PB,PK-SP,PK-BW,PK-PB,BW,Bahawalpur,1.0,river_basin,river,mixed,927.0,PAK_5_SP,1.0,PB_SutlejPanjnadLB,0.0,,CWatM LDD tree,0.42
+PAK_5_SP,PAK_5,PK-PB,PK-SP,PK-SP,PK-PB,SP,Dera Ghazi Khan,1.0,river_basin,river,mixed,14768.0,PAK_5_SD,0.3,PAK_5_BW,0.7,,CWatM LDD tree,3.9
+PAK_5_SD,PAK_5,PK-SD,PK-SD,PK-SD,PK-SD,SD,Larkana,0.44,river_basin,river,mixed,9914.0,PAK_6_SD,1.0,PAK_4_SD,0.0,Sukkur,"manual override (user, v1.1): from Sukkur to Sehwan the Indus passes the west/right bank; CWatM LDD sends 100 % of PAK_5_SD outflow to PAK_6_SD",4.16
+PAK_6_BA,PAK_6,PK-BA,PK-BA,PK-BA,PK-BA,BA,Kalat,0.31,river_basin,river,mixed,78129.0,PAK_6_SD,0.98,PAK_5_BA,0.01,,CWatM LDD tree,4.89
+PAK_6_SD,PAK_6,PK-SD,PK-SD,PK-SD,PK-SD,SD,Larkana,0.56,river_basin,river,mixed,19447.0,PAK_4_SD,0.27,PAK_5_SD,0.72,,CWatM LDD tree,6.87
+PAK_7_KP,PAK_7,PK-KP,PK-KP,PK-KP,PK-KP,KP,Malakand,0.7,river_basin,river,mixed,38956.0,PAK_12_KP,0.01,PAK_8_GB,0.86,Peshawar,CWatM LDD tree,21.38
+PAK_8_GB,PAK_8,PK-GB,PK-GB,PK-GB,PK-GB,GB,Gilgit,0.54,river_basin,river,mixed,53959.0,PAK_12_KP,0.43,PAK_8_KP,0.29,,CWatM LDD tree,1.01
+PAK_8_HZ,PAK_8,PK-KP,PK-KP,PK-KP,PK-HZ,HZ,Hazara,1.0,river_basin,river,mixed,13131.0,PAK_8_KP,0.74,PAK_8_GB,0.26,,CWatM LDD tree,4.26
+PAK_8_KP,PAK_8,PK-KP,PK-KP,PK-KP,PK-KP,KP,Malakand,0.79,river_basin,river,mixed,4369.0,PAK_12_KP,0.0,PAK_8_HZ,0.74,,CWatM LDD tree,3.02
+PAK_9_PB,PAK_9,PK-PB,PK-PB,PK-PB,PK-PB,PB,Lahore,0.36,river_basin,river,mixed,23574.0,PAK_9_SP,0.44,IND_3,0.38,Lahore; Gujranwala,CWatM LDD tree,37.11
+PAK_9_SP,PAK_9,PK-PB,PK-SP,PK-SP,PK-PB,SP,Multan,1.0,river_basin,river,mixed,694.0,PAK_3_SP,1.0,PAK_10_SP,0.0,,CWatM LDD tree,0.52
+BA_HingolHub,NEW,PK-BA,PK-BA,PK-BA,PK-BA,BA,Kalat,1.0,closed_basin,local,mixed,60975.0,,,BA_KharanChagai,0.4,,,1.49
+BA_KharanChagai,NEW,PK-BA,PK-BA,PK-BA,PK-BA,BA,Rakhshan,0.85,closed_basin,local,mixed,119550.0,,,BA_HingolHub,0.82,,,1.24
+BA_Makran,NEW,PK-BA,PK-BA,PK-BA,PK-BA,BA,Makran,1.0,closed_basin,local,mixed,37960.0,,,BA_HingolHub,0.98,,,1.31
+BA_PishinLora,NEW,PK-BA,PK-BA,PK-BA,PK-BA,BA,Quetta,0.74,closed_basin,local,mixed,18534.0,,,BA_KharanChagai,0.47,Quetta,,4.37
+PB_SutlejPanjnadLB,NEW,PK-PB,PK-SP,PK-BW,PK-PB,BW,Bahawalpur,1.0,canal_fed,canal,irrigation,35237.0,,,SD_GudduSukkurLB,0.98,,,10.42
+SD_GudduSukkurLB,NEW,PK-SD,PK-SD,PK-SD,PK-SD,SD,Sukkur,0.56,canal_fed,canal,irrigation,38901.0,,,SD_KotriLB,0.52,,,10.93
+SD_Karachi,NEW,PK-SD,PK-SD,PK-SD,PK-SD,SD,Karachi,1.0,city,canal,city,3558.0,,,BA_HingolHub,0.94,Karachi,,18.48
+SD_KotriLB,NEW,PK-SD,PK-SD,PK-SD,PK-SD,SD,Hyderabad,0.21,canal_fed,canal,irrigation,24329.0,,,SD_GudduSukkurLB,0.57,,,6.04
+SD_Thar,NEW,PK-SD,PK-SD,PK-SD,PK-SD,SD,Mirpur Khas,1.0,canal_fed,canal,irrigation,24614.0,,,SD_GudduSukkurLB,0.99,,,3.01
+AFG_2,OLD,AFG,AFG,AFG,AFG,AFG,,,transboundary,river,mixed,53620.0,PAK_7_KP,1.0,AFG_1_kurram,0.0,,CWatM LDD tree,0.15
+CHN_1,OLD,CHN,CHN,CHN,CHN,CHN,,,transboundary,river,mixed,33200.0,IND_4,0.99,CHN_3,0.01,,CWatM LDD tree,
+CHN_2,OLD,CHN,CHN,CHN,CHN,CHN,,,transboundary,river,mixed,36385.0,IND_5,0.98,CHN_3,0.02,,CWatM LDD tree,
+CHN_3,OLD,CHN,CHN,CHN,CHN,CHN,,,transboundary,river,mixed,25999.0,IND_6,0.96,CHN_2,0.03,,CWatM LDD tree,
+IND_1,OLD,IND,IND,IND,IND,IND,,,transboundary,river,mixed,18009.0,PAK_1_JK,0.99,IND_2,0.01,,CWatM LDD tree,0.33
+IND_2,OLD,IND,IND,IND,IND,IND,,,transboundary,river,mixed,28913.0,PAK_2_PB,0.76,IND_3,0.17,,CWatM LDD tree,0.04
+IND_3,OLD,IND,IND,IND,IND,IND,,,transboundary,river,mixed,14048.0,PAK_9_PB,0.86,IND_2,0.12,,CWatM LDD tree,0.14
+IND_4,OLD,IND,IND,IND,IND,IND,,,transboundary,river,mixed,63088.0,PAK_10_PB,0.72,PAK_10_BW,0.26,,CWatM LDD tree,0.14
+IND_5,OLD,IND,IND,IND,IND,IND,,,transboundary,river,mixed,20767.0,PAK_13_GB,0.98,CHN_2,0.01,,CWatM LDD tree,0.0
+IND_6,OLD,IND,IND,IND,IND,IND,,,transboundary,river,mixed,40286.0,PAK_11_GB,1.0,IND_5,0.0,,CWatM LDD tree,0.0
+AFG_1_kurram,AFG_1,AFG,AFG,AFG,AFG,AFG,,,transboundary,river,mixed,14309.0,PAK_12_KP,1.0,,,,CWatM LDD tree,0.11
+AFG_1_gomal,AFG_1,AFG,AFG,AFG,AFG,AFG,,,transboundary,river,mixed,4067.0,PAK_12_BA,1.0,,,,CWatM LDD tree,0.01

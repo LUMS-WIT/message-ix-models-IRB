@@ -1,0 +1,43 @@
+nodes: 42 total, 31 Pakistani (22 river-basin, 4 canal-fed, 1 city, 4 closed-basin)
+node_class: river_basin=22, transboundary=11, closed_basin=4, canal_fed=4, city=1
+water_source: river=33, canal=5, local=4
+main_use: mixed=37, irrigation=4, city=1
+cities (approximate points): Karachi->SD_Karachi, Lahore->PAK_9_PB, Faisalabad->PAK_3_PB, Rawalpindi->PAK_12_PB, Islamabad->PAK_12_IS, Gujranwala->PAK_9_PB, Multan->PAK_3_PB, Hyderabad->PAK_4_SD, Peshawar->PAK_7_KP, Quetta->BA_PishinLora, Sialkot->PAK_2_PB, Sukkur->PAK_5_SD
+canal-sourced nodes without an incoming canal link: none
+supply/canal links: 20 (10 with measured capacity, 10 blank)
+link types: river=42, canal_conv=20
+district purity (largest node share of each district's area): 50 of 126 districts >= 0.98, min 0.43 (Jhang)
+province purity: min 0.966, nodes <0.98: PAK_11_GB=0.97, PAK_1_PB=0.97, PAK_2_PB=0.97
+province coverage %: PK-BA=99.9, PK-GB=99.5, PK-IS=100.0, PK-JK=93.1, PK-KP=98.7, PK-PB=99.9, PK-SD=100.0
+two-way river links: 0
+nodes where <80% of CWatM outflow follows DOWN (review): PAK_1_JK->PAK_1_PB (0.76), PAK_1_PB->PAK_3_PB (0.48), PAK_10_PB->PAK_5_PB (0.64), PAK_12_BA->PAK_12_KP (0.68), PAK_12_PB->PAK_5_PB (0.0), PAK_5_SD->PAK_4_SD (0.0), PAK_6_SD->PAK_4_SD (0.27), PAK_7_KP->PAK_12_KP (0.01), PAK_8_GB->PAK_8_KP (0.57), PAK_8_KP->PAK_12_KP (0.0), PAK_9_PB->PAK_3_PB (0.58), AFG_1->PAK_12_KP (0.53), IND_2->PAK_2_PB (0.76)
+population 2025 SSP2 by province (M, uniform-in-district): PK-BA=14.7, PK-GB=1.3, PK-IS=3.9, PK-JK=4.2, PK-KP=41.0, PK-PB=126.4, PK-SD=54.9
+
+IRBP basin-definition files:
+(archive copy, not the live IRBP files: written to provincial_v1/irbp/)
+basins: 42 (31 PAKISTAN), BCU_name unique: True, overlap with IRB Pakistani ids 12-24: none
+area km2: IRBP 1230944 (IRB file 866503)
+basin_links rows: transmission=55, river=32, canal_conv=20; all endpoints defined: True
+river: two-way pairs 0, nodes with >1 DOWN 0
+
+log:
+sliver merged: PAK_1 PK-GB 612 km2 -> PAK_1 PK-PB
+sliver merged: PAK_11 PK-JK 158 km2 -> PAK_11 PK-GB
+sliver merged: PAK_2 PK-JK 696 km2 -> PAK_2 PK-PB
+sliver merged: PAK_4 PK-BA 81 km2 -> PAK_4 PK-SD
+sliver merged: PAK_7 PK-GB 110 km2 -> PAK_7 PK-KP
+sliver merged: PAK_8 PK-JK 59 km2 -> PAK_8 PK-GB
+sliver merged: PAK_8 PK-PB 456 km2 -> PAK_8 PK-GB
+outside area merged into PAK_12_BA: Zhob (PK-BA) 459 km2
+outside area merged into PAK_6_BA: Karachi (PK-BA) 0 km2
+outside area merged into PAK_6_BA: Jamshoro (PK-BA) 0 km2
+outside area merged into PAK_13_GB: Shigar (PK-GB) 400 km2
+outside area merged into PAK_13_GB: Ghanche (PK-GB) 104 km2
+outside area merged into PAK_8_GB: Shigar (PK-GB) 164 km2
+outside area merged into PAK_8_GB: Shigar (PK-GB) 40 km2
+outside area merged into PAK_8_GB: Hunza (PK-GB) 2085 km2
+outside area merged into PAK_8_GB: Hunza (PK-GB) 78 km2
+outside area merged into PAK_5_PB: Ghotki (PK-PB) 0 km2
+outside area merged into PAK_5_PB: Kashmore (PK-PB) 0 km2
+outside area merged into PAK_5_PB: Rajanpur (PK-PB) 0 km2
+outside area merged into PAK_5_PB: Muzaffargarh (PK-PB) 3 km2
