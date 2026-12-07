@@ -351,6 +351,8 @@ def get_spec(context: Context) -> Mapping[str, ScenarioInfo]:
                 add.set["cat_emission"].append(
                     [_crops_config["type_emission"], _crops_config["emission_category"]]
                 )
+                # land.py writes the factor in MtCO2eq/Mha (was tCO2eq).
+                add.set["unit"].append("MtCO2eq")
 
         rainfed_techs = rainfed_technology_names(context)
         if rainfed_techs:
