@@ -141,8 +141,10 @@ _LAND_2015_PARS = ["crop_irr_land_2015", "crop_rainfed_land_2015"]
 #: USD/Mha, so the per-ha figure is used unchanged -- as the R model does.
 _HA_TO_MHA_COST = 1.0
 
-#: kgCO2eq/ha -> tCO2eq/Mha (x1e6 ha->Mha, /1e3 kg->t -- net x1e3).
-_KG_HA_TO_T_MHA = 1e3
+#: kgCO2eq/ha -> MtCO2eq/Mha (x1e6 ha->Mha, /1e9 kg->Mt -- net x1e-3).
+#: Was tCO2eq/Mha (x1e3), which put coefficients near 1e6 in the LP (the
+#: largest in the whole matrix) and does not match energy emissions in Mt.
+_KG_HA_TO_MT_MHA = 1e-3
 
 
 def crop_technology_names(context: "Context") -> list[str]:
@@ -326,8 +328,8 @@ def add_crop_land_techs(context: "Context") -> dict[str, pd.DataFrame]:
                         node_loc=ef_node_loc,
                         mode="M1",
                         emission=CONFIG["emission_category"],
-                        value=crop_ef["value"] * _KG_HA_TO_T_MHA,
-                        unit="tCO2eq",
+                        value=crop_ef["value"] * _KG_HA_TO_MT_MHA,
+                        unit="MtCO2eq",
                     ).pipe(broadcast, yv_ya)
                 )
 

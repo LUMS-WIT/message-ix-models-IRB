@@ -238,6 +238,12 @@ def network_technology_names(context: "Context") -> list[str]:
     return sorted(set(_expand_bidirectional(df_links)["technology"]))
 
 
+#: USD per MW -> model cost unit (million USD per GW = USD/kW).
+_USD_PER_MW_TO_MODEL = 1e-3
+#: USD per MCM -> model cost unit (million USD per MCM = USD/m3).
+_USD_PER_MCM_TO_MODEL = 1e-6
+
+
 def _elec_cost_unit(scen, par_name: str, fallback: str) -> str:
     """Borrow the ``unit`` string already used for `par_name` on ``elec_t_d``
     in the base scenario, so transmission technology costs are recorded in
@@ -413,16 +419,22 @@ def add_network_techs(context: "Context") -> dict[str, pd.DataFrame]:
             .pipe(broadcast, yv_ya, time=sub_time)
         )
 
-        # --- costs, distance-scaled where a per-km rate is defined
+        # --- costs, distance-scaled where a per-km rate is defined.
+        # config.yaml gives plain USD per MW or per MCM. The model's cost unit
+        # is million USD per model unit (GW, MCM), i.e. numerically USD/kW for
+        # electricity and USD/m3 for water (the convention of infrastructure.py,
+        # e.g. extract_surfacewater ~0.16). Without these factors canal costs
+        # were 1e6x and transmission costs 1e3x too high, so the solver retired
+        # every historical canal and never used them.
         distance = row["distance_km"]
         if is_elec:
-            inv_value = spec["investment_usd_per_mw_km"] * distance
-            fix_value = spec["fix_cost_usd_per_mw"]
-            var_value = spec.get("var_cost_usd_per_mw", 0.0)
+            inv_value = spec["investment_usd_per_mw_km"] * distance * _USD_PER_MW_TO_MODEL
+            fix_value = spec["fix_cost_usd_per_mw"] * _USD_PER_MW_TO_MODEL
+            var_value = spec.get("var_cost_usd_per_mw", 0.0) * _USD_PER_MW_TO_MODEL
         else:
-            inv_value = spec["investment_usd_per_mcm_km"] * distance
-            fix_value = spec["fix_cost_usd_per_mcm"]
-            var_value = spec.get("var_cost_usd_per_mcm", 0.0)
+            inv_value = spec["investment_usd_per_mcm_km"] * distance * _USD_PER_MCM_TO_MODEL
+            fix_value = spec["fix_cost_usd_per_mcm"] * _USD_PER_MCM_TO_MODEL
+            var_value = spec.get("var_cost_usd_per_mcm", 0.0) * _USD_PER_MCM_TO_MODEL
 
         inv_frames.append(
             make_df(
