@@ -51,7 +51,7 @@ def _sanitize(basin: str) -> str:
 def _limits(context: "Context") -> pd.Series:
     """Basin -> cropland limit (Mha), or empty if the limit is off."""
     factor = CONFIG.get("land_limit_factor")
-    basins = set(getattr(context, "valid_basins", None) or set()) & basins_with_crop_data()
+    basins = set(getattr(context, "valid_basins", None) or set()) & basins_with_crop_data(context)
     if factor is None or not basins:
         return pd.Series(dtype=float)
     la = read_land_availability(context)
@@ -59,15 +59,15 @@ def _limits(context: "Context") -> pd.Series:
     return la.set_index("node")["value"].astype(float) * float(factor)
 
 
-def _months_by_crop() -> dict[str, list[int]]:
-    ccf = crop_coefficients()
+def _months_by_crop(context: "Context") -> dict[str, list[int]]:
+    ccf = crop_coefficients(context)
     return {c: sorted(ccf.loc[ccf["crop"] == c, "month"].unique()) for c in CROPS}
 
 
 def land_limit_relation_names(context: "Context") -> list[str]:
     """Every ``crop_land_<basin>_m<month>`` relation (one per basin and month
     in which at least one crop grows)."""
-    months = sorted({m for ms in _months_by_crop().values() for m in ms})
+    months = sorted({m for ms in _months_by_crop(context).values() for m in ms})
     return [f"crop_land_{_sanitize(b)}_m{m}" for b in sorted(_limits(context).index) for m in months]
 
 
@@ -93,7 +93,7 @@ def add_land_limit(context: "Context") -> dict[str, pd.DataFrame]:
     if limits.empty:
         return {}
     years = [y for y in ScenarioInfo(context.get_scenario()).Y]
-    months = _months_by_crop()
+    months = _months_by_crop(context)
     techs = _crop_tech_nodes(context)
     techs = techs[techs["node"].isin(limits.index)]
 

@@ -21,6 +21,7 @@ def test_read_basin_links(water_context):
     assert set(df["link_type"]) <= {
         "river",
         "canal_conv",
+        "canal_feeder",
         "canal_lined",
         "interbasin_canal",
         "transmission",
@@ -113,9 +114,19 @@ def test_add_network_techs(
     canal_rows = result["input"][
         result["input"]["technology"].str.startswith(("canal_conv|", "canal_lined|"))
     ]
-    assert set(canal_rows["commodity"]) == {"surfacewater_basin", "electr"}
-    elec_rows = canal_rows[canal_rows["commodity"] == "electr"]
-    assert (elec_rows["node_origin"] != elec_rows["node_loc"]).all()
+    if not canal_rows.empty:
+        assert set(canal_rows["commodity"]) == {"surfacewater_basin", "electr"}
+        elec_rows = canal_rows[canal_rows["commodity"] == "electr"]
+        assert (elec_rows["node_origin"] != elec_rows["node_loc"]).all()
+        # R model: 12 MW per MCM/day = 3.3e-5 GWa/MCM (was 0.0033, ~100x too high)
+        assert elec_rows["value"].max() < 1e-4
+
+    # Existing gravity feeders/link canals: no pumping electricity and only
+    # their own seepage (the 25 % distribution loss is in irrigation_sw_diversion).
+    feeder = result["input"][result["input"]["technology"].str.startswith("canal_feeder|")]
+    assert not feeder.empty and set(feeder["commodity"]) == {"surfacewater_basin"}
+    feeder_out = out[out["technology"].str.startswith("canal_feeder|")]
+    assert (feeder_out["value"] == 0.95).all()
 
 
 @pytest.mark.parametrize(

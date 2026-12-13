@@ -62,6 +62,72 @@ def region_node_map(context: "Context | None" = None) -> dict[str, str]:
     return dict(getattr(context, "region_node_map", None) or REGION_NODE_MAP)
 
 
+def read_cooling_cost_shares(context: "Context") -> pd.DataFrame:
+    """Read ``cooltech_cost_and_shares_*.csv`` for this run.
+
+    Global models read ``..._ssp_msg_<regions>.csv``. Other models read the
+    global country file ``..._country.csv``; if a basin-specific
+    ``..._country_<regions>.csv`` exists, its ``mix_<ISO>`` values replace the
+    country file's for every (parent technology, ISO) whose shares in the basin
+    file sum to > 0 (a column that is all zero for a parent means "no data" and
+    keeps the country value). Until 2026-12 the basin file was never read.
+    """
+    if context.type_reg == "global":
+        return pd.read_csv(
+            package_data_path(
+                "water", "ppl_cooling_tech", f"cooltech_cost_and_shares_ssp_msg_{context.regions}.csv"
+            )
+        )
+    base = pd.read_csv(
+        package_data_path("water", "ppl_cooling_tech", "cooltech_cost_and_shares_country.csv")
+    )
+    path = package_data_path(
+        "water", "ppl_cooling_tech", f"cooltech_cost_and_shares_country_{context.regions}.csv"
+    )
+    if not path.exists():
+        return base
+    over = pd.read_csv(path)
+    keys = ["utype", "cooling"]
+    mix = [c for c in over.columns if c.startswith("mix_") and c in base.columns]
+    base = base.set_index(keys)
+    over = over.set_index(keys)[mix]
+    n = 0
+    for utype, grp in over.groupby(level="utype"):
+        for col in mix:
+            if grp[col].sum() > 0 and utype in base.index.get_level_values("utype"):
+                base.loc[utype, col] = 0.0
+                idx = [i for i in grp.index if i in base.index]
+                base.loc[idx, col] = grp.loc[idx, col].values
+                n += 1
+    log.info(f"Cooling shares: {path.name} overrides {n} (technology, country) mixes")
+    return base.copy().reset_index()
+
+
+#: Region codes that are river-basin node sets (``type_reg == "basin"``):
+#: basin units of several countries linked to a global (R12) energy model.
+#: Add a code here when a new basin delineation is created.
+BASIN_CODES = ("IRB", "IRBP")
+
+
+def is_basin_code(regions: str | None) -> bool:
+    """True if ``regions`` names a river-basin node set (see :data:`BASIN_CODES`)."""
+    return regions in BASIN_CODES
+
+
+def energy_region_code(context: "Context") -> str:
+    """Prefix of the energy model's node names (``R12`` in ``R12_GLB``).
+
+    For a basin node set this is the prefix of the national energy node in
+    :func:`region_node_map` (``R12_PAK`` -> ``R12``), not the basin code;
+    otherwise it is ``context.regions``.
+    """
+    regions = getattr(context, "regions", None)
+    if getattr(context, "type_reg", None) == "basin" or is_basin_code(regions):
+        nodes = [n for n in region_node_map(context).values() if "_" in str(n)]
+        return str(nodes[0]).split("_", 1)[0] if nodes else "R12"
+    return regions
+
+
 def basin_region_map(context: Context) -> pd.DataFrame:
     """Return a BCU_name-indexed frame with each basin's parent region node.
 

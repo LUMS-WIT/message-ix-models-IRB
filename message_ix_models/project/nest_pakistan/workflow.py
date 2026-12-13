@@ -17,7 +17,7 @@ import time
 import pandas as pd
 
 from .calibration import calibrate
-from .config import expand, output_dir
+from .config import expand, nexus_scenario_name, output_dir
 
 log = logging.getLogger(__name__)
 
@@ -43,6 +43,9 @@ def solve(scen, cfg: dict):
     log.info(f"solving {case}")
     scen.solve(solve_options=s.get("solve_options", {}), case=case, gams_args=s.get("gams_args", []))
     log.info(f"solved {case}: OBJ = {scen.var('OBJ')['lvl']:.6g}")
+    # Each run clones a new version; make the solved one the default so that
+    # `report`/`compare` (which load the default version) read this run.
+    scen.set_as_default()
     return scen
 
 
@@ -100,7 +103,7 @@ def nexus_context(mp, cfg: dict, scenario: str | None = None):
     c.ssp, c.RCP, c.SDG, c.REL = n["ssp"], n["rcp"], n["sdg"], n["rel"]
     c.time, c.nexus_set = n["time"], n["nexus_set"]
     c.output_model = cfg["model"]
-    c.output_scenario = scenario or n["scenario"]
+    c.output_scenario = nexus_scenario_name(cfg, scenario)
     for k, v in (n.get("context") or {}).items():
         setattr(c, k, v)
     water_ini(c, code, None)
@@ -111,7 +114,7 @@ def build_nexus(mp, cfg: dict, scenario: str | None = None):
     """Clone the (relaxed) energy baseline and add the NEST water/land module."""
     from message_ix_models.model.water.build import main as water_build
 
-    name = scenario or cfg["nexus"]["scenario"]
+    name = nexus_scenario_name(cfg, scenario)
     context = nexus_context(mp, cfg, name)
     base = load(mp, cfg, cfg["energy"]["scenario"])
     scen = base.clone(model=cfg["model"], scenario=name, keep_solution=False)

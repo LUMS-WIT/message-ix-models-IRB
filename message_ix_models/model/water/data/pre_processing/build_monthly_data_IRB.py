@@ -44,7 +44,10 @@ share / fraction), keyed by ``BCU_name``, to ``data/water/monthly/``:
 Every output can be grouped into any set of time slices (seasons, quarters)
 by summing volumes over months.
 
-Run: ``python -m message_ix_models.model.water.data.pre_processing.build_monthly_data_IRB``
+Run: ``python -m message_ix_models.model.water.data.pre_processing.build_monthly_data_IRB
+[--code IRBP]`` (default IRB). For a code other than IRB, reservoir evaporation is read
+from ``storage/evapo_loss_reservoir_<code>.csv`` and the rule-curve dams are placed with
+``storage.NAMED_DAM_NODE`` / ``storage/dams_<code>.csv``.
 """
 
 import logging
@@ -66,7 +69,7 @@ RELIABILITY = {"low": 0.5, "med": 0.3, "high": 0.1}
 WINDOW = 20  # years
 #: ISIMIP2b names in the evaporation file -> this model's climate names.
 EVAP_RCP = {"historical": "no_climate", "rcp26": "2p6", "rcp60": "7p0"}
-#: Dam -> basin, as in ``storage.validate_storage_initial``.
+#: Dam -> PID (IRB legacy fallback; see ``storage.NAMED_DAM_NODE``).
 DAM_PID = {"Tarbela": "PAK_8", "Mangla": "PAK_1"}
 
 #: Month groupings used for summaries (and later for time slices).
@@ -167,14 +170,37 @@ def sectoral_profile() -> pd.DataFrame:
         note="assumed flat (days/365); no monthly data for this basin")
 
 
+def _evaporation(code: str) -> pd.DataFrame:
+    """Monthly evaporation rows keyed by BCU_name (``node``).
+
+    IRB: the legacy PID file through :data:`CROSSWALK`. Other codes:
+    ``storage/evapo_loss_reservoir_<code>.csv`` (same schema, already BCU-keyed).
+    """
+    if code == "IRB":
+        e = pd.read_csv(_path("storage", "evapo_loss_reservoir_per_unit_volume.csv"))
+        return e.assign(node=e["node"].map(CROSSWALK))
+    e = pd.read_csv(_path("storage", f"evapo_loss_reservoir_{code}.csv"))
+    return e.assign(node=e["node"].astype(str))
+
+
+def _dam_nodes(code: str) -> dict:
+    """Rule-curve dam -> BCU_name (same source as the model reader)."""
+    from message_ix_models.model.water.data.storage import named_dam_nodes
+
+    out = named_dam_nodes(type("C", (), {"regions": code})())
+    if code == "IRB" and not out:
+        out = {dam: CROSSWALK[pid] for dam, pid in DAM_PID.items()}
+    return out
+
+
 def storage(code: str = CODE) -> pd.DataFrame:
-    e = pd.read_csv(_path("storage", "evapo_loss_reservoir_per_unit_volume.csv"))
+    e = _evaporation(code)
     e = e[(e["model"] == "ensemble") | (e["scenario"] == "historical")]
-    e = e.assign(node=e["node"].map(CROSSWALK), rcp=e["scenario"].map(EVAP_RCP), month=e["time"].astype(int))
+    e = e.assign(rcp=e["scenario"].map(EVAP_RCP), month=e["time"].astype(int))
     e = e.groupby(["rcp", "node", "year", "month"], as_index=False)["value"].mean().assign(
         variable="evaporation loss", unit="fraction of stored volume")
     r = pd.read_csv(_path("storage", "rule_curves_values.csv"))
-    r = r.assign(node=r["DAM_NAME"].map(DAM_PID).map(CROSSWALK), month=r["time"].astype(int),
+    r = r.assign(node=r["DAM_NAME"].map(_dam_nodes(code)), month=r["time"].astype(int),
                  variable="rule curve: " + r["DAM_NAME"], value=r["ratio_avg_max"], unit="fill ratio",
                  capacity_MCM=r["V_max"], rcp=np.nan, year=np.nan)
     cols = ["variable", "rcp", "node", "year", "month", "value", "unit"]
@@ -195,12 +221,24 @@ def build(code: str = CODE, write: bool = True) -> dict[str, pd.DataFrame]:
         d = _path("monthly")
         d.mkdir(exist_ok=True)
         for name, df in out.items():
+            if code != "IRB" and name.startswith("storage_monthly_") and (d / f"{name}.csv").exists():
+                # The infrastructure build owns storage_monthly_<code>.csv for new codes:
+                # keep it, and return it so callers (monthly_data.report) draw the kept file.
+                out[name] = pd.read_csv(d / f"{name}.csv")
+                log.info(f"kept existing {d / name}.csv (not regenerated)")
+                continue
             df.to_csv(d / f"{name}.csv", index=False)
             log.info(f"wrote {d / name}.csv ({len(df)} rows)")
     return out
 
 
 if __name__ == "__main__":
+    import argparse
+
+    ap = argparse.ArgumentParser(description="Build the monthly input files of a basin code.")
+    ap.add_argument("--code", default=CODE, help="basin code, e.g. IRB or IRBP (default IRB)")
+    ap.add_argument("--dry-run", action="store_true", help="build but do not write")
+    args = ap.parse_args()
     logging.basicConfig(level=logging.INFO)
-    for name, df in build().items():
+    for name, df in build(args.code, write=not args.dry_run).items():
         print(name, df.shape)

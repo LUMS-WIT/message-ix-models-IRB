@@ -83,7 +83,7 @@ def _solve(test_context, monkeypatch, limit, model):
 
     basin, y = "1|GWTEST", 2020
     node = f"B{basin}"
-    monkeypatch.setattr(src, "basins_with_crop_data", lambda: {basin})
+    monkeypatch.setattr(src, "basins_with_crop_data", lambda context=None: {basin})
     monkeypatch.setattr(src, "read_historical_irrigation_withdrawals", lambda context: pd.DataFrame(
         [{"node": basin, "tec": "irrigation_gw_diversion", "value": 8.0}]))
 

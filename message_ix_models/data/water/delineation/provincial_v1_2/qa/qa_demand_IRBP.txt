@@ -1,0 +1,100 @@
+qa_demand_IRBP.txt  (build_node_population_IRBP.py + build_demands_IRBP.py; ssp=SSP2, lpcd urban 84 / rural 84)
+====================================================================================================
+
+[1] Population: sum of the 37 PAK nodes vs the national anchor (country file 2025-2100; SSP v3 Historical Reference 2010-2020)
+  SSP1: 2010 192.28  2020 225.11  2025 248.49 (anchor 248.49)  2050 339.75 (anchor 339.75)  2100 365.39; max |dev| 2025-2100 = 1.18e-09
+  SSP2: 2010 192.28  2020 225.11  2025 248.49 (anchor 248.49)  2050 370.21 (anchor 370.21)  2100 491.98; max |dev| 2025-2100 = 1.15e-09
+  nodes per ssp/year: [49] (49 expected); NaN: 0; ssps: ['SSP1', 'SSP2', 'SSP3', 'SSP4', 'SSP5']
+
+[2] Check points, SSP2 2025 (total M, urban share)
+  SD_Karachi           Karachi             18.56 M  urban 0.977
+  PAK_9_PB             Lahore+Gujranwala   37.91 M  urban 0.597
+  PAK_3_PB             Faisalabad           8.36 M  urban 0.428  (node urban share < 0.5: the city is a minority of a large node)
+  PAK_12_PB            Rawalpindi           9.45 M  urban 0.348  (node urban share < 0.5: the city is a minority of a large node)
+  PAK_12_IS            Islamabad            3.96 M  urban 0.929
+  PAK_3_SP             Multan               8.65 M  urban 0.313  (node urban share < 0.5: the city is a minority of a large node)
+  PAK_4_SD             Hyderabad            6.22 M  urban 0.484  (node urban share < 0.5: the city is a minority of a large node)
+  PAK_7_KP             Peshawar            22.14 M  urban 0.530
+  BA_PishinLora        Quetta               4.66 M  urban 0.482  (node urban share < 0.5: the city is a minority of a large node)
+  PAK_2_PB             Sialkot             14.21 M  urban 0.392  (node urban share < 0.5: the city is a minority of a large node)
+  PAK_5_SD             Sukkur               6.06 M  urban 0.262  (node urban share < 0.5: the city is a minority of a large node)
+  SD_Karachi: 2020 16.82  2025 18.56  2050 21.11 M (benchmark: 18.5 M 2025 SSP2 district; Census 2023 Karachi division 20.4 M)
+
+[3] Gridded (GHS-POP 2025) vs area weights in split districts (w_pop / w_area)
+  Hyderabad   PAK_4_SD 0.923/0.724, SD_KotriLB 0.077/0.276
+  Rawalpindi  PAK_12_PB 0.737/0.655, PAK_1_PB 0.263/0.345
+  Quetta      BA_PishinLora 0.999/0.947, PAK_6_BA 0.001/0.053
+  Jhang       PAK_1_PB 0.082/0.136, PAK_2_PB 0.588/0.435, PAK_3_PB 0.297/0.404, PAK_9_PB 0.033/0.026
+  Thatta      PAK_4_SD 0.295/0.221, SD_KotriLB 0.705/0.779
+  Lasbela     BA_HingolHub 0.997/0.927, PAK_4_SD 0.000/0.005, PAK_6_BA 0.003/0.068
+  Jamshoro    PAK_4_SD 0.763/0.692, PAK_6_SD 0.185/0.155, SD_KotriLB 0.052/0.149
+  Karachi     SD_Karachi 1.000/1.000
+  Chakwal     PAK_12_PB 0.564/0.713, PAK_1_PB 0.435/0.284
+  Dadu        PAK_4_SD 0.000/0.010, PAK_5_SD 0.078/0.094, PAK_6_SD 0.921/0.887, SD_KotriLB 0.000/0.009
+  ICT (PAK_12_IS) = whole Islamabad district: 3.94 M SSP2 2025 vs Census 2023 2.36 M; the district table itself is high (within-district weights cannot fix it) -> FLAG
+
+[4] Demands, Pakistan (37 nodes), km3/yr
+      urban_withdrawal2  rural_withdrawal  manufacturing_withdrawal  urban_return2  rural_return  manufacturing_return     M&I
+year                                                                                                                          
+2010              2.063             3.832                     1.400          0.572         1.073                 1.190   7.295
+2020              2.568             4.334                     1.658          0.758         1.292                 1.422   8.560
+2025              3.119             4.500                     1.806          0.948         1.382                 1.555   9.425
+2030              3.729             4.653                     2.035          1.165         1.470                 1.759  10.417
+2050              6.389             4.961                     3.343          2.213         1.738                 2.932  14.693
+2070              8.795             4.854                     5.240          3.336         1.862                 4.659  18.890
+2100             10.866             4.218                     8.505          4.121         1.618                 7.560  23.589
+  2020 M&I 8.56 km3 vs AQUASTAT (2008) 11.05 km3 (municipal 9.65 + industrial 1.4): gap +2.49 km3 (77% of benchmark). Domestic 6.90 km3 at 84 lpcd; with --lpcd 160 domestic would be 13.15 km3.
+  IRB files (24-node, PAK columns) 2020: urban 1.80 + rural 1.54 + manufacturing 0.42 = 3.76 km3 (model receives ~2.2 km3, rural lost)
+  Manufacturing national: 2010 1.40, 2020 1.66, 2050 3.34, 2100 8.50 km3 (AQUASTAT 1.4 km3 at 2010 x GDP^0.5; SSP v3 OECD GDP|PPP)
+  Foreign nodes (12), total withdrawal: 2020 2.09, 2050 3.01 km3 (rebuilt, D5)
+  Return ratios (IRB PAK columns, return/withdrawal; flat after 2070): urban 0.277->0.379; rural 0.280->0.384; manufacturing 0.850->0.889
+  GDP per capita AFGHAN_NORTH (AFG): IIASA GDP 2023 / IIASA-WiC POP 2023; 2020 878, 2050 1926 USD2017 PPP
+  GDP per capita AFGHAN_SOUTH (AFG): IIASA GDP 2023 / IIASA-WiC POP 2023; 2020 878, 2050 1926 USD2017 PPP
+  GDP per capita CHINA (CHN): OECD ENV-Growth 2023 GDP|PPP per capita; 2020 16514, 2050 41639 USD2017 PPP
+  GDP per capita INDIA_EAST (IND): OECD ENV-Growth 2023 GDP|PPP per capita; 2020 6118, 2050 21067 USD2017 PPP
+  GDP per capita INDIA_WEST (IND): OECD ENV-Growth 2023 GDP|PPP per capita; 2020 6118, 2050 21067 USD2017 PPP
+  GDP per capita PAKISTAN (PAK): OECD ENV-Growth 2023 GDP|PPP per capita; 2020 5096, 2050 12583 USD2017 PPP
+
+[5] File checks
+  urban_withdrawal2          cols 49 years 2010-2100 (19) NaN 0 min 1.226e-05 max 1544 -> OK
+  urban_return2              cols 49 years 2010-2100 (19) NaN 0 min 3.4e-06 max 585.4 -> OK
+  rural_withdrawal           cols 49 years 2010-2100 (19) NaN 0 min 0.1585 max 497.8 -> OK
+  rural_return               cols 49 years 2010-2100 (19) NaN 0 min 0.04437 max 163.2 -> OK
+  manufacturing_withdrawal   cols 49 years 2010-2100 (19) NaN 0 min 8.321e-06 max 1208 -> OK
+  manufacturing_return       cols 49 years 2010-2100 (19) NaN 0 min 7.073e-06 max 1074 -> OK
+  urban_connection_rate      cols 49 years 2010-2100 (19) NaN 0 min 0.834 max 0.997 -> OK
+  rural_connection_rate      cols 49 years 2010-2100 (19) NaN 0 min 0.853 max 0.9965 -> OK
+  urban_treatment_rate       cols 49 years 2010-2100 (19) NaN 0 min 0.479 max 0.974 -> OK
+  rural_treatment_rate       cols 49 years 2010-2100 (19) NaN 0 min 0.4605 max 0.9725 -> OK
+  urban_recycling_rate       cols 49 years 2010-2100 (19) NaN 0 min 0.384 max 0.779 -> OK
+  withdrawal >= return (urban): True
+  withdrawal >= return (rural): True
+  withdrawal >= return (manufacturing): True
+  domestic lpcd range over nodes/years: 84.0-84.0 (20-400 required)
+  no .xlsx written in demands/harmonized/IRBP (the reader prefers csv; IRB xlsx bug B1 avoided)
+
+[6] Desalination
+  national potential 0.1642 km3/yr flat 2020-2110 (IRB PAK sum: 2020 0.1642 -> 2090 0.1080; declining IRB trend not kept)
+  allocation (gridded urban population of coastal districts): SD_Karachi 0.979 (0.1608), BA_Makran 0.004 (0.0007), BA_HingolHub 0.004 (0.0007), SD_KotriLB 0.012 (0.0020)
+  all other 45 nodes (incl. foreign) written as explicit 0 (no unlimited saline extraction); historical capacity = 0 everywhere (unverified; Gwadar ~1.2 MGD = ~0.002 km3/yr and idle Karachi units not entered) -> FLAG
+  NOTE: the bound applies to extract_salinewater_basin, i.e. saline INTAKE. With membrane recovery 0.35 (desalination.csv, mid) the freshwater output is <= 0.057 km3/yr. For ~0.9 km3/yr of product use --desal-national 2.57.
+
+[7] Karachi balance (H8), SSP2, km3/yr
+  2020: demand 0.839 (urban 0.501, rural 0.015, mfg 0.324)
+  2025: demand 0.891 (urban 0.556, rural 0.013, mfg 0.322)
+  2030: demand 0.961 (urban 0.614, rural 0.012, mfg 0.335)
+  2050: demand 0.983 (urban 0.641, rural 0.006, mfg 0.335)
+  supply: KB Feeder / Keenjhar (IRSA ~1 200 cusecs) 1.070; Hub dam / Hub canal (~100 MGD) 0.166; K-IV phase 1 (+260 MGD, not yet in service) 0.430; desal product <= 0.056; local gw: from the groundwater agent (fossil allowance, D2)
+  KB+Hub+K-IV+desal = 1.722 km3/yr vs 2025 demand 0.891: demand <= supply (2050 demand 0.983). KWSC demand benchmark ~1 200 MGD = 1.99 km3/yr; at 84 lpcd the model demand is below it -> FLAG. Link capacities are literature values; the irrigation agent's curated canal CSV is the single source.
+
+[8] Assumptions / flags
+  - Tier A impossible: harmonised Rda grids and IIASA manufacturing CSVs not on disk -> Tier B (population x intensity).
+  - Domestic 84 lpcd urban and 84 lpcd rural, flat over time and the same for foreign nodes (D5).
+  - Population anchor = country file (crops/Pakistan_country_population_all_SSP.csv), 2025-2100 (D5); district table is 0.43 % lower; 2010-2020 national = SSP v3 Historical Reference (IIASA-WiC).
+  - Urban key = GHS-SMOD class 30 (urban centre). Classes 21-30 give 87 % urban for Pakistan in 2025 vs SSP v3 40.9 %; the logit calibration would then compress the shares (Karachi 0.93). Option --smod-min 21.
+  - Within-district weights from GHS-POP 2025, fixed over time; WorldPop not used (cross-check only possible).
+  - Foreign population = GHS-POP 2025 in the node minus Pakistan x country SSP v3 growth; AFG_1 split by gridded population (101 gomal / 102 kurram).
+  - Manufacturing: AQUASTAT 1.4 km3 (2008) placed at 2010, GDP elasticity 0.5 (assumption); foreign nodes use the Pakistani per-urban-person value.
+  - Return ratios of all nodes = IRB Pakistani ratios; rates = IRB regional values, flat after 2070.
+  - Demand files are always read as ssp2_* (demands.py ignores context.ssp); config nexus.ssp = SSP1 only affects other modules. Rerun with --ssp SSP1 to write SSP1 population into the same file names.
+  - Population groups: PAKISTAN is now the whole country (IRB: Indus part, 164 M in 2020); GDP per capita in USD2017 PPP (IRB: PID_pop_gdp currency, PAK 2020 = 2 888). build_irrigation_demand_growth uses ratios only.

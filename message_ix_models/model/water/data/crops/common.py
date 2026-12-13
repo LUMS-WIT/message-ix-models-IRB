@@ -14,7 +14,7 @@ import pandas as pd
 import yaml
 
 from message_ix_models import Context
-from message_ix_models.model.water.utils import basin_region_map
+from message_ix_models.model.water.utils import basin_region_map, is_basin_code
 from message_ix_models.util import package_data_path
 
 log = logging.getLogger(__name__)
@@ -37,6 +37,7 @@ __all__ = [
     "CROPS",
     "IRRIGATION_METHODS",
     "annual_yield_factor",
+    "basin_code",
     "basin_region_map",
     "crop_coefficients",
     "country_group_of",
@@ -88,12 +89,39 @@ def country_group_of(node: str) -> str:
     return node.split("|", 1)[1]
 
 
-def _read_crop_csv(filename: str) -> pd.DataFrame:
-    """Read one of the clean CSVs built by ``build_crop_data_IRB.py``.
+#: Basin code used when no context names one (the original Indus set).
+DEFAULT_BASIN_CODE = "IRB"
+
+
+def basin_code(context: "Context | None" = None) -> str:
+    """Basin code of the run (``context.regions``, e.g. ``IRB`` or ``IRBP``).
+
+    Every basin-specific crop file is named ``<stem>_<code>.csv``. Without a
+    context, the most recent :class:`.Context` instance is used, and
+    :data:`DEFAULT_BASIN_CODE` if there is none or it is not a basin code.
+    """
+    if context is None:
+        try:
+            context = Context.get_instance(-1)
+        except Exception:
+            context = None
+    code = getattr(context, "regions", None) if context is not None else None
+    # Crop data exists only for basin node sets; any other region set (R12,
+    # a country) keeps the original behaviour of reading the Indus files,
+    # whose basin names never match that set's basins.
+    return code if is_basin_code(code) else DEFAULT_BASIN_CODE
+
+
+def _read_crop_csv(stem: str, context: "Context | None" = None) -> pd.DataFrame:
+    """Read ``<stem>_<basin code>.csv``, one of the clean crop CSVs (built by
+    ``build_crop_data_IRB.py`` for the Indus set).
 
     Returns an empty frame (with a logged warning) if the file doesn't
     exist -- same safe-no-op convention as :func:`network.read_basin_links`.
+    There is deliberately no fallback to another basin's file: node names
+    differ between node sets, so a silent fallback would drop every basin.
     """
+    filename = f"{stem}_{basin_code(context)}.csv"
     path = package_data_path("water", "crops", filename)
     if not path.exists():
         log.warning(
@@ -104,7 +132,7 @@ def _read_crop_csv(filename: str) -> pd.DataFrame:
     return pd.read_csv(path)
 
 
-def basins_with_crop_data() -> set[str]:
+def basins_with_crop_data(context: "Context | None" = None) -> set[str]:
     """Every BCU_name present in the real, committed crop data -- independent
     of any one context's ``valid_basins``.
 
@@ -117,7 +145,7 @@ def basins_with_crop_data() -> set[str]:
     technologies with no real data behind them. See
     :func:`.land.crop_technology_names`.
     """
-    df = _read_crop_csv("crop_input_data_IRB.csv")
+    df = _read_crop_csv("crop_input_data", context)
     return set(df["node"]) if not df.empty else set()
 
 
@@ -138,7 +166,7 @@ def read_crop_input_data(context: "Context") -> pd.DataFrame:
     {crop_irr_land_2015, crop_rainfed_land_2015, irrigation_yield,
     rain-fed_yield}.
     """
-    return _filter_basins(_read_crop_csv("crop_input_data_IRB.csv"), context)
+    return _filter_basins(_read_crop_csv("crop_input_data", context), context)
 
 
 def read_crop_irrigation_water(context: "Context") -> pd.DataFrame:
@@ -146,7 +174,7 @@ def read_crop_irrigation_water(context: "Context") -> pd.DataFrame:
 
     Columns: crop, node (BCU_name), year, time, value.
     """
-    return _filter_basins(_read_crop_csv("crop_irrigation_water_IRB.csv"), context)
+    return _filter_basins(_read_crop_csv("crop_irrigation_water", context), context)
 
 
 def read_bottom_up_crop_water_demand(context: "Context") -> pd.DataFrame:
@@ -162,7 +190,7 @@ def read_bottom_up_crop_water_demand(context: "Context") -> pd.DataFrame:
 
     Columns: node (BCU_name), value (MCM/year), unit.
     """
-    return _filter_basins(_read_crop_csv("bottom_up_crop_water_demand_IRB.csv"), context)
+    return _filter_basins(_read_crop_csv("bottom_up_crop_water_demand", context), context)
 
 
 def read_crop_irrigation_water_annual(context: "Context") -> pd.DataFrame:
@@ -178,20 +206,20 @@ def read_crop_irrigation_water_annual(context: "Context") -> pd.DataFrame:
 
 def read_land_availability(context: "Context") -> pd.DataFrame:
     """Total available land, Mha. Columns: node (BCU_name), value, units."""
-    return _filter_basins(_read_crop_csv("land_availability_IRB.csv"), context)
+    return _filter_basins(_read_crop_csv("land_availability", context), context)
 
 
-def read_crop_tech_data() -> pd.DataFrame:
+def read_crop_tech_data(context: "Context | None" = None) -> pd.DataFrame:
     """Per-crop costs/crop coefficient. Flat table (no node dimension --
     applies to every Pakistan basin alike). Columns: crop, par, time, unit,
     value."""
-    return _read_crop_csv("crop_tech_data_IRB.csv")
+    return _read_crop_csv("crop_tech_data", context)
 
 
-def crop_coefficients() -> pd.DataFrame:
+def crop_coefficients(context: "Context | None" = None) -> pd.DataFrame:
     """Monthly crop coefficient per crop, growing months only (ccf > 0).
     Columns: crop, month (int), ccf."""
-    df = read_crop_tech_data()
+    df = read_crop_tech_data(context)
     if df.empty:
         return pd.DataFrame(columns=["crop", "month", "ccf"])
     df = df[df["par"] == "crop_coef"].assign(month=lambda d: d["time"].astype(int),
@@ -199,7 +227,7 @@ def crop_coefficients() -> pd.DataFrame:
     return df[df["ccf"] > 0][["crop", "month", "ccf"]].reset_index(drop=True)
 
 
-def annual_yield_factor() -> dict[str, float]:
+def annual_yield_factor(context: "Context | None" = None) -> dict[str, float]:
     """Crop -> multiplier from the GAEZ yield to the annual yield.
 
     The sum of the crop coefficients over the growing months when
@@ -207,8 +235,16 @@ def annual_yield_factor() -> dict[str, float]:
     """
     if not CONFIG.get("annual_yield_from_crop_coef", False):
         return {c: 1.0 for c in CROPS}
-    s = crop_coefficients().groupby("crop")["ccf"].sum()
-    return {c: float(s.get(c, 1.0)) for c in CROPS}
+    s = crop_coefficients(context).groupby("crop")["ccf"].sum()
+    missing = [c for c in CROPS if c not in s.index]
+    if missing:
+        # A silent 1.0 understates annual yields by the sum of the crop
+        # coefficients (~3-6x), e.g. when crop_tech_data_<code>.csv is absent.
+        raise ValueError(
+            f"annual_yield_from_crop_coef is on but crop_tech_data_{basin_code(context)}"
+            f".csv has no crop_coef rows for {missing}"
+        )
+    return {c: float(s[c]) for c in CROPS}
 
 
 def read_crop_food_demand(context: "Context") -> pd.DataFrame:
@@ -220,7 +256,7 @@ def read_crop_food_demand(context: "Context") -> pd.DataFrame:
 
     Columns: crop, node (BCU_name), year, value (kt), unit.
     """
-    return _filter_basins(_read_crop_csv("crop_food_demand_IRB.csv"), context)
+    return _filter_basins(_read_crop_csv("crop_food_demand", context), context)
 
 
 #: Days per month (non-leap approximation -- matches the level of precision
@@ -246,6 +282,23 @@ def annualize_monthly(df: pd.DataFrame, group_cols: list[str], month_col: str = 
     )
 
 
+def floor_target(context: "Context | None" = None) -> dict:
+    """Country -> {tec: MCM/yr} irrigation floor target for this basin code.
+
+    ``irrigation_floor_target`` (context, else config.yaml) is either keyed by
+    basin code (``{IRB: {PAKISTAN: {...}}, IRBP: {...}}``) or directly by country.
+    """
+    target = getattr(context, "irrigation_floor_target", None) or CONFIG.get("irrigation_floor_target")
+    if not target:
+        return {}
+    code = basin_code(context)
+    if code in target:
+        return target[code] or {}
+    if any(is_basin_code(k) for k in target):
+        return {}  # keyed by code, but not this one: no scaling
+    return target
+
+
 def read_historical_irrigation_withdrawals(context: "Context") -> pd.DataFrame:
     """Historical sw/gw irrigation diversion activity, day-weighted to an
     annual total per (node, tec).
@@ -253,14 +306,14 @@ def read_historical_irrigation_withdrawals(context: "Context") -> pd.DataFrame:
     Columns: node (BCU_name), tec (irrigation_sw_diversion /
     irrigation_gw_diversion), value (MCM/year).
     """
-    df = _filter_basins(_read_crop_csv("historical_irrigation_withdrawals_IRB.csv"), context)
+    df = _filter_basins(_read_crop_csv("historical_irrigation_withdrawals", context), context)
     df = annualize_monthly(df, ["node", "tec"])
     # Scale to observed country totals (irrigation_floor_target, config.yaml).
     # The factor comes from the full file, so it doesn't depend on which
     # basins this build includes.
-    target = getattr(context, "irrigation_floor_target", None) or CONFIG.get("irrigation_floor_target")
+    target = floor_target(context)
     if target and not df.empty:
-        full = annualize_monthly(_read_crop_csv("historical_irrigation_withdrawals_IRB.csv"), ["node", "tec"])
+        full = annualize_monthly(_read_crop_csv("historical_irrigation_withdrawals", context), ["node", "tec"])
         full = full.assign(country=full["node"].str.split("|").str[1])
         total = full.groupby(["country", "tec"])["value"].sum()
         country = df["node"].str.split("|").str[1]
@@ -280,17 +333,17 @@ def read_emission_factor(context: "Context") -> pd.DataFrame:
     (e.g. purely Afghan/Chinese basins) are absent, not zero-filled; see
     the build script's docstring.
     """
-    return _filter_basins(_read_crop_csv("emission_factor_IRB.csv"), context)
+    return _filter_basins(_read_crop_csv("emission_factor", context), context)
 
 
-def read_irr_tech_data() -> pd.DataFrame:
+def read_irr_tech_data(context: "Context | None" = None) -> pd.DataFrame:
     """Per-irrigation-method costs/efficiency/lifetime. Flat table (no node
     dimension -- applies to every basin alike). Columns: irr_tech, par,
     time, unit, value."""
-    return _read_crop_csv("irr_tech_data_IRB.csv")
+    return _read_crop_csv("irr_tech_data", context)
 
 
-def read_irrigation_demand_growth() -> pd.DataFrame:
+def read_irrigation_demand_growth(context: "Context | None" = None) -> pd.DataFrame:
     """Dimensionless irrigation-demand growth index per (IRB country group,
     year), 1.0 at year 2015 -- see
     ``pre_processing/build_irrigation_demand_growth_IRB.py`` for how it's
@@ -301,4 +354,4 @@ def read_irrigation_demand_growth() -> pd.DataFrame:
 
     Columns: region, year, demand_index.
     """
-    return _read_crop_csv("irrigation_demand_growth_IRB.csv")
+    return _read_crop_csv("irrigation_demand_growth", context)

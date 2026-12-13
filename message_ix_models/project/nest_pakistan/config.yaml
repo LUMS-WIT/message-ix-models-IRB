@@ -22,8 +22,14 @@ model: "MESSAGEix-Pakistan 1"
 # The river basin the water/land module is built for. Every basin-specific
 # input file is named *_<code>.csv (see `mix-models nest-pak data --basin
 # <code>` and DATA_REQUIREMENTS.md for what a new basin needs).
+#
+# The basin is a pure config switch: `mix-models nest-pak --set basin.code=IRBP
+# run -s NAME` builds the 49-node provincial set. For a code other than
+# default_code, "_<code>" is appended to nexus scenario names (NAME_IRBP), so an
+# IRBP build never adds a version to the IRB scenario of the same name.
 basin:
   code: IRB
+  default_code: IRB
   name: Indus River Basin
   # Delineation REGION -> node of a national energy model. Regions listed here
   # draw electricity from that model; all others get the costed external supply.
@@ -35,6 +41,7 @@ energy:
   # Excel workbook with the full Pakistan energy model (sets + parameters).
   # Relative paths are resolved against the NEST-Pakistan repository given by
   # `nest_repo`, or the current directory.
+  # (The national energy model is the same for every basin code.)
   excel: NEST_IRB/Energy Model Script/MESSAGEix-Pakistan-CurPol.xlsx
   # Constraints removed from the energy baseline before the nexus is added
   # (they bind once water costs enter the system). Parameter -> technologies.
@@ -62,6 +69,19 @@ nexus:
     fossil_gw_accounting: true         # tag fossil groundwater pumping
     external_electricity: true         # costed electricity outside Pakistan
     crop_demand_enabled: false         # food demand + food imports (off: not calibrated)
+                                       # on for one run: --set nexus.context.crop_demand_enabled=true
+    # Irrigation floor (historical sw/gw withdrawals scaled to national totals):
+    # the targets live in data/water/crops/config.yaml, irrigation_floor_target,
+    # keyed by basin code (IRB: PAKISTAN sw 122000 / gw 67000 MCM/yr; IRBP: sw
+    # 116734 / gw 55000). Override for one run with
+    #   --set "nexus.context.irrigation_floor_target={IRBP: {PAKISTAN: {irrigation_sw_diversion: 116734, irrigation_gw_diversion: 55000}}}"
+    # (null in the crops config = no scaling).
+    # Per-node groundwater share of the floor (hist_irr_gw_withdrawal_<node>);
+    # default by code: IRB off, IRBP on (decision D2).
+    # irrigation_gw_share_per_node: true
+    # Reliability: nexus.rel above picks the availability files (*_low/med/high_<code>.csv).
+    # How those percentiles are built is a data-build choice, not a model switch:
+    # build_hydrology_IRBP.py --reliability irb (old method, comparable with IRB) or annual.
     # Price of electricity for water at the region nodes without an energy
     # model. Each region takes a number or a path {year: price} (linear in
     # between, flat outside); "default" covers regions not listed; null for
@@ -116,7 +136,8 @@ solve:
 # ------------------------------------------------------------ 5. reporting
 report:
   years: [2025, 2030, 2035, 2040, 2045, 2050, 2055, 2060, 2070]
-  output_dir: ~/Documents/WIT-WORK/NEST-Pakistan/NEST_IRB/reports
+  # "{code}" = basin code, so IRB and IRBP reports don't overwrite each other.
+  output_dir: ~/Documents/WIT-WORK/NEST-Pakistan/NEST_{code}/reports
   # Region groups: name -> substrings matched against node names.
   groups:
     Pakistan: ["|PAKISTAN", R12_PAK]

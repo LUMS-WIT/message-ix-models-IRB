@@ -112,7 +112,7 @@ def build() -> pd.DataFrame:
             continue
         cap_mcm_year = r["capacity_m3_per_sec"] * 31.536  # m3/s -> MCM/year
         rows.append({
-            "from_basin": CROSSWALK[pid_i], "to_basin": CROSSWALK[pid_o], "link_type": "canal_conv",
+            "from_basin": CROSSWALK[pid_i], "to_basin": CROSSWALK[pid_o], "link_type": "canal_feeder",
             "name": f"real canal: {r['name']}", "distance_km": r["length_km"],
             "existing_capacity": round(cap_mcm_year, 1), "capacity_unit": "MCM/year",
             "bidirectional": "false", "source": "indus_bcu_canals.csv, via inferred PID crosswalk",

@@ -1,0 +1,1621 @@
+crop,par,node,time,unit,value
+cotton,irrigation_yield,2|AFGHAN_NORTH,year,kton DW/ Mha,203.777316443106
+fodder,irrigation_yield,2|AFGHAN_NORTH,year,kton DW/ Mha,2772.21102634922
+fruit,irrigation_yield,2|AFGHAN_NORTH,year,kton DW/ Mha,2100.23201044519
+maize,irrigation_yield,2|AFGHAN_NORTH,year,kton DW/ Mha,1514.77676608887
+pulses,irrigation_yield,2|AFGHAN_NORTH,year,kton DW/ Mha,489.375813427734
+rice,irrigation_yield,2|AFGHAN_NORTH,year,kton DW/ Mha,1187.52820334473
+sugarcane,irrigation_yield,2|AFGHAN_NORTH,year,kton DW/ Mha,2937.91617823648
+vegetables,irrigation_yield,2|AFGHAN_NORTH,year,kton DW/ Mha,1506.38491889648
+wheat,irrigation_yield,2|AFGHAN_NORTH,year,kton DW/ Mha,1240.26001111327
+pulses,irrigation_yield,3|CHINA,year,kton DW/ Mha,562.524202883323
+wheat,irrigation_yield,3|CHINA,year,kton DW/ Mha,718.61165025837
+cotton,irrigation_yield,7|INDIA_WEST,year,kton DW/ Mha,215.367678623654
+fodder,irrigation_yield,7|INDIA_WEST,year,kton DW/ Mha,1746.13328879735
+fruit,irrigation_yield,7|INDIA_WEST,year,kton DW/ Mha,2083.81794521714
+maize,irrigation_yield,7|INDIA_WEST,year,kton DW/ Mha,3539.54238239429
+pulses,irrigation_yield,7|INDIA_WEST,year,kton DW/ Mha,1214.71591896922
+rice,irrigation_yield,7|INDIA_WEST,year,kton DW/ Mha,2666.88014668697
+sugarcane,irrigation_yield,7|INDIA_WEST,year,kton DW/ Mha,2482.70456841277
+vegetables,irrigation_yield,7|INDIA_WEST,year,kton DW/ Mha,3787.43431287819
+wheat,irrigation_yield,7|INDIA_WEST,year,kton DW/ Mha,2725.3369420329
+cotton,irrigation_yield,8|INDIA_WEST,year,kton DW/ Mha,303.343931262697
+fodder,irrigation_yield,8|INDIA_WEST,year,kton DW/ Mha,761.629726757813
+fruit,irrigation_yield,8|INDIA_WEST,year,kton DW/ Mha,2095.3767511898
+maize,irrigation_yield,8|INDIA_WEST,year,kton DW/ Mha,3081.53026134142
+pulses,irrigation_yield,8|INDIA_WEST,year,kton DW/ Mha,494.419190625
+rice,irrigation_yield,8|INDIA_WEST,year,kton DW/ Mha,2879.55384091719
+sugarcane,irrigation_yield,8|INDIA_WEST,year,kton DW/ Mha,3404.13103196456
+vegetables,irrigation_yield,8|INDIA_WEST,year,kton DW/ Mha,1538.90483291016
+wheat,irrigation_yield,8|INDIA_WEST,year,kton DW/ Mha,1563.26421056724
+cotton,irrigation_yield,6|INDIA_WEST,year,kton DW/ Mha,513.70150670059
+fodder,irrigation_yield,6|INDIA_WEST,year,kton DW/ Mha,848.071044140625
+fruit,irrigation_yield,6|INDIA_WEST,year,kton DW/ Mha,1907.54135276098
+maize,irrigation_yield,6|INDIA_WEST,year,kton DW/ Mha,4345.14898065828
+pulses,irrigation_yield,6|INDIA_WEST,year,kton DW/ Mha,473.785162426758
+rice,irrigation_yield,6|INDIA_WEST,year,kton DW/ Mha,1144.44889519043
+sugarcane,irrigation_yield,6|INDIA_WEST,year,kton DW/ Mha,8174.23165226559
+vegetables,irrigation_yield,6|INDIA_WEST,year,kton DW/ Mha,1378.47008671875
+wheat,irrigation_yield,6|INDIA_WEST,year,kton DW/ Mha,1380.07762264121
+cotton,irrigation_yield,9|INDIA_EAST,year,kton DW/ Mha,1002.21015837974
+fodder,irrigation_yield,9|INDIA_EAST,year,kton DW/ Mha,1013.45323710937
+fruit,irrigation_yield,9|INDIA_EAST,year,kton DW/ Mha,1957.25511325592
+maize,irrigation_yield,9|INDIA_EAST,year,kton DW/ Mha,4002.55262346775
+pulses,irrigation_yield,9|INDIA_EAST,year,kton DW/ Mha,428.69323762207
+rice,irrigation_yield,9|INDIA_EAST,year,kton DW/ Mha,3350.83837718996
+sugarcane,irrigation_yield,9|INDIA_EAST,year,kton DW/ Mha,12364.6621869653
+vegetables,irrigation_yield,9|INDIA_EAST,year,kton DW/ Mha,2679.37786769039
+wheat,irrigation_yield,9|INDIA_EAST,year,kton DW/ Mha,3409.31580408453
+fodder,irrigation_yield,10|INDIA_WEST,year,kton DW/ Mha,819.570215022345
+maize,irrigation_yield,10|INDIA_WEST,year,kton DW/ Mha,896.439636111456
+pulses,irrigation_yield,10|INDIA_WEST,year,kton DW/ Mha,677.447497633663
+vegetables,irrigation_yield,10|INDIA_WEST,year,kton DW/ Mha,1914.94360289286
+wheat,irrigation_yield,10|INDIA_WEST,year,kton DW/ Mha,1495.30756798614
+pulses,irrigation_yield,11|INDIA_WEST,year,kton DW/ Mha,671.949067933031
+vegetables,irrigation_yield,11|INDIA_WEST,year,kton DW/ Mha,1543.09808687468
+wheat,irrigation_yield,11|INDIA_WEST,year,kton DW/ Mha,1392.7583838371
+cotton,rain-fed_yield,2|AFGHAN_NORTH,year,kton DW/ Mha,15.0665372702719
+fodder,rain-fed_yield,2|AFGHAN_NORTH,year,kton DW/ Mha,830.730478258311
+fruit,rain-fed_yield,2|AFGHAN_NORTH,year,kton DW/ Mha,749.94910071733
+maize,rain-fed_yield,2|AFGHAN_NORTH,year,kton DW/ Mha,36.453125
+pulses,rain-fed_yield,2|AFGHAN_NORTH,year,kton DW/ Mha,19.65625
+rice,rain-fed_yield,2|AFGHAN_NORTH,year,kton DW/ Mha,13.515625
+vegetables,rain-fed_yield,2|AFGHAN_NORTH,year,kton DW/ Mha,57.859375
+wheat,rain-fed_yield,2|AFGHAN_NORTH,year,kton DW/ Mha,86.1890707940283
+pulses,rain-fed_yield,3|CHINA,year,kton DW/ Mha,362.656822577594
+wheat,rain-fed_yield,3|CHINA,year,kton DW/ Mha,463.20385632541
+cotton,rain-fed_yield,7|INDIA_WEST,year,kton DW/ Mha,137.500217091031
+fodder,rain-fed_yield,7|INDIA_WEST,year,kton DW/ Mha,1089.68922044642
+fruit,rain-fed_yield,7|INDIA_WEST,year,kton DW/ Mha,1324.8718834292
+maize,rain-fed_yield,7|INDIA_WEST,year,kton DW/ Mha,2214.89933030802
+pulses,rain-fed_yield,7|INDIA_WEST,year,kton DW/ Mha,752.813688573393
+rice,rain-fed_yield,7|INDIA_WEST,year,kton DW/ Mha,1177.34560884195
+sugarcane,rain-fed_yield,7|INDIA_WEST,year,kton DW/ Mha,1417.68452996565
+vegetables,rain-fed_yield,7|INDIA_WEST,year,kton DW/ Mha,2234.66498651486
+wheat,rain-fed_yield,7|INDIA_WEST,year,kton DW/ Mha,1689.53391750604
+cotton,rain-fed_yield,8|INDIA_WEST,year,kton DW/ Mha,185.338834287285
+fodder,rain-fed_yield,8|INDIA_WEST,year,kton DW/ Mha,63.75
+fruit,rain-fed_yield,8|INDIA_WEST,year,kton DW/ Mha,1261.85095059581
+maize,rain-fed_yield,8|INDIA_WEST,year,kton DW/ Mha,729.259890951638
+pulses,rain-fed_yield,8|INDIA_WEST,year,kton DW/ Mha,41.765625
+rice,rain-fed_yield,8|INDIA_WEST,year,kton DW/ Mha,851.928428393178
+sugarcane,rain-fed_yield,8|INDIA_WEST,year,kton DW/ Mha,1489.01276758162
+vegetables,rain-fed_yield,8|INDIA_WEST,year,kton DW/ Mha,114.546875
+wheat,rain-fed_yield,8|INDIA_WEST,year,kton DW/ Mha,261.397828697494
+cotton,rain-fed_yield,6|INDIA_WEST,year,kton DW/ Mha,338.316649516248
+fodder,rain-fed_yield,6|INDIA_WEST,year,kton DW/ Mha,67.90625
+fruit,rain-fed_yield,6|INDIA_WEST,year,kton DW/ Mha,490.365990142608
+maize,rain-fed_yield,6|INDIA_WEST,year,kton DW/ Mha,1504.44569983946
+pulses,rain-fed_yield,6|INDIA_WEST,year,kton DW/ Mha,39.015625
+rice,rain-fed_yield,6|INDIA_WEST,year,kton DW/ Mha,47.484375
+sugarcane,rain-fed_yield,6|INDIA_WEST,year,kton DW/ Mha,4309.35079261125
+vegetables,rain-fed_yield,6|INDIA_WEST,year,kton DW/ Mha,98.875
+wheat,rain-fed_yield,6|INDIA_WEST,year,kton DW/ Mha,206.033499940754
+cotton,rain-fed_yield,9|INDIA_EAST,year,kton DW/ Mha,1125.20472960764
+fodder,rain-fed_yield,9|INDIA_EAST,year,kton DW/ Mha,72.703125
+fruit,rain-fed_yield,9|INDIA_EAST,year,kton DW/ Mha,523.203087850709
+maize,rain-fed_yield,9|INDIA_EAST,year,kton DW/ Mha,985.335185729323
+pulses,rain-fed_yield,9|INDIA_EAST,year,kton DW/ Mha,30.9375
+rice,rain-fed_yield,9|INDIA_EAST,year,kton DW/ Mha,595.914884919625
+sugarcane,rain-fed_yield,9|INDIA_EAST,year,kton DW/ Mha,8187.28167565464
+vegetables,rain-fed_yield,9|INDIA_EAST,year,kton DW/ Mha,363.978843548555
+wheat,rain-fed_yield,9|INDIA_EAST,year,kton DW/ Mha,1651.69031248369
+fodder,rain-fed_yield,10|INDIA_WEST,year,kton DW/ Mha,512.761226235302
+maize,rain-fed_yield,10|INDIA_WEST,year,kton DW/ Mha,572.344653641415
+pulses,rain-fed_yield,10|INDIA_WEST,year,kton DW/ Mha,426.823590553408
+vegetables,rain-fed_yield,10|INDIA_WEST,year,kton DW/ Mha,1079.9496217358
+wheat,rain-fed_yield,10|INDIA_WEST,year,kton DW/ Mha,925.261877508394
+pulses,rain-fed_yield,11|INDIA_WEST,year,kton DW/ Mha,395.313124136713
+vegetables,rain-fed_yield,11|INDIA_WEST,year,kton DW/ Mha,852.214887178784
+wheat,rain-fed_yield,11|INDIA_WEST,year,kton DW/ Mha,862.240944675005
+wheat,crop_rainfed_land_2015,2|AFGHAN_NORTH,year,Mha,0.0016450085769733
+wheat,crop_rainfed_land_2015,3|CHINA,year,Mha,0.0
+wheat,crop_rainfed_land_2015,4|CHINA,year,Mha,0.0
+wheat,crop_rainfed_land_2015,5|CHINA,year,Mha,0.0
+wheat,crop_rainfed_land_2015,7|INDIA_WEST,year,Mha,0.0
+wheat,crop_rainfed_land_2015,8|INDIA_WEST,year,Mha,5.89114080458642e-05
+wheat,crop_rainfed_land_2015,6|INDIA_WEST,year,Mha,0.0019210336447017
+wheat,crop_rainfed_land_2015,9|INDIA_EAST,year,Mha,0.209965559040543
+wheat,crop_rainfed_land_2015,10|INDIA_WEST,year,Mha,0.0
+wheat,crop_rainfed_land_2015,11|INDIA_WEST,year,Mha,0.0
+rice,crop_rainfed_land_2015,2|AFGHAN_NORTH,year,Mha,0.0
+rice,crop_rainfed_land_2015,3|CHINA,year,Mha,0.0
+rice,crop_rainfed_land_2015,4|CHINA,year,Mha,0.0
+rice,crop_rainfed_land_2015,5|CHINA,year,Mha,0.0
+rice,crop_rainfed_land_2015,7|INDIA_WEST,year,Mha,0.0
+rice,crop_rainfed_land_2015,8|INDIA_WEST,year,Mha,0.0
+rice,crop_rainfed_land_2015,6|INDIA_WEST,year,Mha,0.0002572429842366
+rice,crop_rainfed_land_2015,9|INDIA_EAST,year,Mha,0.0200591007572298
+rice,crop_rainfed_land_2015,10|INDIA_WEST,year,Mha,0.0
+rice,crop_rainfed_land_2015,11|INDIA_WEST,year,Mha,0.0
+cotton,crop_rainfed_land_2015,2|AFGHAN_NORTH,year,Mha,1.44064889750995e-05
+cotton,crop_rainfed_land_2015,3|CHINA,year,Mha,0.0
+cotton,crop_rainfed_land_2015,4|CHINA,year,Mha,0.0
+cotton,crop_rainfed_land_2015,5|CHINA,year,Mha,0.0
+cotton,crop_rainfed_land_2015,7|INDIA_WEST,year,Mha,0.0
+cotton,crop_rainfed_land_2015,8|INDIA_WEST,year,Mha,0.0
+cotton,crop_rainfed_land_2015,6|INDIA_WEST,year,Mha,0.0014951113393573
+cotton,crop_rainfed_land_2015,9|INDIA_EAST,year,Mha,0.088445805388434
+cotton,crop_rainfed_land_2015,10|INDIA_WEST,year,Mha,0.0
+cotton,crop_rainfed_land_2015,11|INDIA_WEST,year,Mha,0.0
+fodder,crop_rainfed_land_2015,2|AFGHAN_NORTH,year,Mha,0.0
+fodder,crop_rainfed_land_2015,3|CHINA,year,Mha,0.0
+fodder,crop_rainfed_land_2015,4|CHINA,year,Mha,0.0
+fodder,crop_rainfed_land_2015,5|CHINA,year,Mha,0.0
+fodder,crop_rainfed_land_2015,7|INDIA_WEST,year,Mha,0.0
+fodder,crop_rainfed_land_2015,8|INDIA_WEST,year,Mha,4.46962223055156e-05
+fodder,crop_rainfed_land_2015,6|INDIA_WEST,year,Mha,0.0002089544281285
+fodder,crop_rainfed_land_2015,9|INDIA_EAST,year,Mha,0.0007618279780509
+fodder,crop_rainfed_land_2015,10|INDIA_WEST,year,Mha,0.0
+fodder,crop_rainfed_land_2015,11|INDIA_WEST,year,Mha,0.0
+sugarcane,crop_rainfed_land_2015,2|AFGHAN_NORTH,year,Mha,0.0
+sugarcane,crop_rainfed_land_2015,3|CHINA,year,Mha,0.0
+sugarcane,crop_rainfed_land_2015,4|CHINA,year,Mha,0.0
+sugarcane,crop_rainfed_land_2015,5|CHINA,year,Mha,0.0
+sugarcane,crop_rainfed_land_2015,7|INDIA_WEST,year,Mha,0.0
+sugarcane,crop_rainfed_land_2015,8|INDIA_WEST,year,Mha,0.0
+sugarcane,crop_rainfed_land_2015,6|INDIA_WEST,year,Mha,0.000635123226481
+sugarcane,crop_rainfed_land_2015,9|INDIA_EAST,year,Mha,0.0323933191772779
+sugarcane,crop_rainfed_land_2015,10|INDIA_WEST,year,Mha,0.0
+sugarcane,crop_rainfed_land_2015,11|INDIA_WEST,year,Mha,0.0
+pulses,crop_rainfed_land_2015,2|AFGHAN_NORTH,year,Mha,0.000165854889223
+pulses,crop_rainfed_land_2015,3|CHINA,year,Mha,0.0
+pulses,crop_rainfed_land_2015,4|CHINA,year,Mha,0.0
+pulses,crop_rainfed_land_2015,5|CHINA,year,Mha,0.0
+pulses,crop_rainfed_land_2015,7|INDIA_WEST,year,Mha,0.0
+pulses,crop_rainfed_land_2015,8|INDIA_WEST,year,Mha,6.66015303897516e-06
+pulses,crop_rainfed_land_2015,6|INDIA_WEST,year,Mha,0.000354632551605
+pulses,crop_rainfed_land_2015,9|INDIA_EAST,year,Mha,0.002155175775509
+pulses,crop_rainfed_land_2015,10|INDIA_WEST,year,Mha,0.0
+pulses,crop_rainfed_land_2015,11|INDIA_WEST,year,Mha,0.0
+maize,crop_rainfed_land_2015,2|AFGHAN_NORTH,year,Mha,7.06623132283725e-06
+maize,crop_rainfed_land_2015,3|CHINA,year,Mha,0.0
+maize,crop_rainfed_land_2015,4|CHINA,year,Mha,0.0
+maize,crop_rainfed_land_2015,5|CHINA,year,Mha,0.0
+maize,crop_rainfed_land_2015,7|INDIA_WEST,year,Mha,0.0
+maize,crop_rainfed_land_2015,8|INDIA_WEST,year,Mha,7.05372698122352e-05
+maize,crop_rainfed_land_2015,6|INDIA_WEST,year,Mha,0.0061476340156856
+maize,crop_rainfed_land_2015,9|INDIA_EAST,year,Mha,0.0410486212439391
+maize,crop_rainfed_land_2015,10|INDIA_WEST,year,Mha,0.0
+maize,crop_rainfed_land_2015,11|INDIA_WEST,year,Mha,0.0
+fruit,crop_rainfed_land_2015,2|AFGHAN_NORTH,year,Mha,0.0
+fruit,crop_rainfed_land_2015,3|CHINA,year,Mha,0.0
+fruit,crop_rainfed_land_2015,4|CHINA,year,Mha,0.0
+fruit,crop_rainfed_land_2015,5|CHINA,year,Mha,0.0
+fruit,crop_rainfed_land_2015,7|INDIA_WEST,year,Mha,0.0
+fruit,crop_rainfed_land_2015,8|INDIA_WEST,year,Mha,0.0
+fruit,crop_rainfed_land_2015,6|INDIA_WEST,year,Mha,0.0005535391956171
+fruit,crop_rainfed_land_2015,9|INDIA_EAST,year,Mha,0.0074534342910478
+fruit,crop_rainfed_land_2015,10|INDIA_WEST,year,Mha,0.0
+fruit,crop_rainfed_land_2015,11|INDIA_WEST,year,Mha,0.0
+vegetables,crop_rainfed_land_2015,2|AFGHAN_NORTH,year,Mha,7.79328946472947e-06
+vegetables,crop_rainfed_land_2015,3|CHINA,year,Mha,0.0
+vegetables,crop_rainfed_land_2015,4|CHINA,year,Mha,0.0
+vegetables,crop_rainfed_land_2015,5|CHINA,year,Mha,0.0
+vegetables,crop_rainfed_land_2015,7|INDIA_WEST,year,Mha,0.0
+vegetables,crop_rainfed_land_2015,8|INDIA_WEST,year,Mha,6.59246071538203e-06
+vegetables,crop_rainfed_land_2015,6|INDIA_WEST,year,Mha,0.0002636470692628
+vegetables,crop_rainfed_land_2015,9|INDIA_EAST,year,Mha,0.0098295639601272
+vegetables,crop_rainfed_land_2015,10|INDIA_WEST,year,Mha,0.0
+vegetables,crop_rainfed_land_2015,11|INDIA_WEST,year,Mha,0.0
+wheat,crop_irr_land_2015,2|AFGHAN_NORTH,year,Mha,0.137111759259636
+wheat,crop_irr_land_2015,3|CHINA,year,Mha,0.0
+wheat,crop_irr_land_2015,4|CHINA,year,Mha,0.0
+wheat,crop_irr_land_2015,5|CHINA,year,Mha,0.0
+wheat,crop_irr_land_2015,7|INDIA_WEST,year,Mha,0.0
+wheat,crop_irr_land_2015,8|INDIA_WEST,year,Mha,0.000878863439046
+wheat,crop_irr_land_2015,6|INDIA_WEST,year,Mha,0.262144497588206
+wheat,crop_irr_land_2015,9|INDIA_EAST,year,Mha,1.41902058396613
+wheat,crop_irr_land_2015,10|INDIA_WEST,year,Mha,0.0
+wheat,crop_irr_land_2015,11|INDIA_WEST,year,Mha,0.0
+rice,crop_irr_land_2015,2|AFGHAN_NORTH,year,Mha,0.0239722835444989
+rice,crop_irr_land_2015,3|CHINA,year,Mha,0.0
+rice,crop_irr_land_2015,4|CHINA,year,Mha,0.0
+rice,crop_irr_land_2015,5|CHINA,year,Mha,0.0
+rice,crop_irr_land_2015,7|INDIA_WEST,year,Mha,0.0
+rice,crop_irr_land_2015,8|INDIA_WEST,year,Mha,0.0
+rice,crop_irr_land_2015,6|INDIA_WEST,year,Mha,0.17342170740238
+rice,crop_irr_land_2015,9|INDIA_EAST,year,Mha,0.722765905261379
+rice,crop_irr_land_2015,10|INDIA_WEST,year,Mha,0.0
+rice,crop_irr_land_2015,11|INDIA_WEST,year,Mha,0.0
+cotton,crop_irr_land_2015,2|AFGHAN_NORTH,year,Mha,0.0073976395590501
+cotton,crop_irr_land_2015,3|CHINA,year,Mha,0.0
+cotton,crop_irr_land_2015,4|CHINA,year,Mha,0.0
+cotton,crop_irr_land_2015,5|CHINA,year,Mha,0.0
+cotton,crop_irr_land_2015,7|INDIA_WEST,year,Mha,0.0
+cotton,crop_irr_land_2015,8|INDIA_WEST,year,Mha,0.0
+cotton,crop_irr_land_2015,6|INDIA_WEST,year,Mha,0.0452726893207611
+cotton,crop_irr_land_2015,9|INDIA_EAST,year,Mha,0.178115883037102
+cotton,crop_irr_land_2015,10|INDIA_WEST,year,Mha,0.0
+cotton,crop_irr_land_2015,11|INDIA_WEST,year,Mha,0.0
+fodder,crop_irr_land_2015,2|AFGHAN_NORTH,year,Mha,0.0
+fodder,crop_irr_land_2015,3|CHINA,year,Mha,0.0
+fodder,crop_irr_land_2015,4|CHINA,year,Mha,0.0
+fodder,crop_irr_land_2015,5|CHINA,year,Mha,0.0
+fodder,crop_irr_land_2015,7|INDIA_WEST,year,Mha,0.0
+fodder,crop_irr_land_2015,8|INDIA_WEST,year,Mha,0.0004018449810761
+fodder,crop_irr_land_2015,6|INDIA_WEST,year,Mha,0.0056234286728843
+fodder,crop_irr_land_2015,9|INDIA_EAST,year,Mha,0.0287671570767699
+fodder,crop_irr_land_2015,10|INDIA_WEST,year,Mha,0.0
+fodder,crop_irr_land_2015,11|INDIA_WEST,year,Mha,0.0
+sugarcane,crop_irr_land_2015,2|AFGHAN_NORTH,year,Mha,0.0008621813281698
+sugarcane,crop_irr_land_2015,3|CHINA,year,Mha,0.0
+sugarcane,crop_irr_land_2015,4|CHINA,year,Mha,0.0
+sugarcane,crop_irr_land_2015,5|CHINA,year,Mha,0.0
+sugarcane,crop_irr_land_2015,7|INDIA_WEST,year,Mha,0.0
+sugarcane,crop_irr_land_2015,8|INDIA_WEST,year,Mha,0.0
+sugarcane,crop_irr_land_2015,6|INDIA_WEST,year,Mha,0.009436188170687
+sugarcane,crop_irr_land_2015,9|INDIA_EAST,year,Mha,0.0627849977456433
+sugarcane,crop_irr_land_2015,10|INDIA_WEST,year,Mha,0.0
+sugarcane,crop_irr_land_2015,11|INDIA_WEST,year,Mha,0.0
+pulses,crop_irr_land_2015,2|AFGHAN_NORTH,year,Mha,0.0104852080681101
+pulses,crop_irr_land_2015,3|CHINA,year,Mha,0.0
+pulses,crop_irr_land_2015,4|CHINA,year,Mha,0.0
+pulses,crop_irr_land_2015,5|CHINA,year,Mha,0.0
+pulses,crop_irr_land_2015,7|INDIA_WEST,year,Mha,0.0
+pulses,crop_irr_land_2015,8|INDIA_WEST,year,Mha,0.0001078520936777
+pulses,crop_irr_land_2015,6|INDIA_WEST,year,Mha,0.0217642180331733
+pulses,crop_irr_land_2015,9|INDIA_EAST,year,Mha,0.116864669741011
+pulses,crop_irr_land_2015,10|INDIA_WEST,year,Mha,0.0
+pulses,crop_irr_land_2015,11|INDIA_WEST,year,Mha,0.0
+maize,crop_irr_land_2015,2|AFGHAN_NORTH,year,Mha,0.0136392234249421
+maize,crop_irr_land_2015,3|CHINA,year,Mha,0.0
+maize,crop_irr_land_2015,4|CHINA,year,Mha,0.0
+maize,crop_irr_land_2015,5|CHINA,year,Mha,0.0
+maize,crop_irr_land_2015,7|INDIA_WEST,year,Mha,0.0
+maize,crop_irr_land_2015,8|INDIA_WEST,year,Mha,6.25974892841488e-05
+maize,crop_irr_land_2015,6|INDIA_WEST,year,Mha,0.0049026855633278
+maize,crop_irr_land_2015,9|INDIA_EAST,year,Mha,0.0787794313371334
+maize,crop_irr_land_2015,10|INDIA_WEST,year,Mha,0.0
+maize,crop_irr_land_2015,11|INDIA_WEST,year,Mha,0.0
+fruit,crop_irr_land_2015,2|AFGHAN_NORTH,year,Mha,0.0
+fruit,crop_irr_land_2015,3|CHINA,year,Mha,0.0
+fruit,crop_irr_land_2015,4|CHINA,year,Mha,0.0
+fruit,crop_irr_land_2015,5|CHINA,year,Mha,0.0
+fruit,crop_irr_land_2015,7|INDIA_WEST,year,Mha,0.0
+fruit,crop_irr_land_2015,8|INDIA_WEST,year,Mha,0.0
+fruit,crop_irr_land_2015,6|INDIA_WEST,year,Mha,0.0
+fruit,crop_irr_land_2015,9|INDIA_EAST,year,Mha,0.0
+fruit,crop_irr_land_2015,10|INDIA_WEST,year,Mha,0.0
+fruit,crop_irr_land_2015,11|INDIA_WEST,year,Mha,0.0
+vegetables,crop_irr_land_2015,2|AFGHAN_NORTH,year,Mha,0.0106508091098333
+vegetables,crop_irr_land_2015,3|CHINA,year,Mha,0.0
+vegetables,crop_irr_land_2015,4|CHINA,year,Mha,0.0
+vegetables,crop_irr_land_2015,5|CHINA,year,Mha,0.0
+vegetables,crop_irr_land_2015,7|INDIA_WEST,year,Mha,0.0
+vegetables,crop_irr_land_2015,8|INDIA_WEST,year,Mha,7.26760850893564e-05
+vegetables,crop_irr_land_2015,6|INDIA_WEST,year,Mha,0.0124762622456683
+vegetables,crop_irr_land_2015,9|INDIA_EAST,year,Mha,0.060798014885407
+vegetables,crop_irr_land_2015,10|INDIA_WEST,year,Mha,0.0
+vegetables,crop_irr_land_2015,11|INDIA_WEST,year,Mha,0.0
+cotton,irrigation_yield,101|AFGHAN_SOUTH,year,kton DW/ Mha,205.825276135174
+fodder,irrigation_yield,101|AFGHAN_SOUTH,year,kton DW/ Mha,3076.57247769454
+fruit,irrigation_yield,101|AFGHAN_SOUTH,year,kton DW/ Mha,2156.62341775617
+maize,irrigation_yield,101|AFGHAN_SOUTH,year,kton DW/ Mha,1669.78637116699
+pulses,irrigation_yield,101|AFGHAN_SOUTH,year,kton DW/ Mha,523.160069018555
+rice,irrigation_yield,101|AFGHAN_SOUTH,year,kton DW/ Mha,1208.90908278809
+sugarcane,irrigation_yield,101|AFGHAN_SOUTH,year,kton DW/ Mha,2056.97753237587
+vegetables,irrigation_yield,101|AFGHAN_SOUTH,year,kton DW/ Mha,1784.64566052246
+wheat,irrigation_yield,101|AFGHAN_SOUTH,year,kton DW/ Mha,1446.02675327122
+cotton,rain-fed_yield,101|AFGHAN_SOUTH,year,kton DW/ Mha,15.941501076805
+fodder,rain-fed_yield,101|AFGHAN_SOUTH,year,kton DW/ Mha,935.001476219009
+fruit,rain-fed_yield,101|AFGHAN_SOUTH,year,kton DW/ Mha,936.43377014704
+maize,rain-fed_yield,101|AFGHAN_SOUTH,year,kton DW/ Mha,51.09375
+pulses,rain-fed_yield,101|AFGHAN_SOUTH,year,kton DW/ Mha,19.5
+vegetables,rain-fed_yield,101|AFGHAN_SOUTH,year,kton DW/ Mha,60.25
+wheat,rain-fed_yield,101|AFGHAN_SOUTH,year,kton DW/ Mha,87.2554912846039
+wheat,crop_rainfed_land_2015,101|AFGHAN_SOUTH,year,Mha,6.151700720101412e-05
+rice,crop_rainfed_land_2015,101|AFGHAN_SOUTH,year,Mha,0.0
+cotton,crop_rainfed_land_2015,101|AFGHAN_SOUTH,year,Mha,1.104911876216558e-07
+fodder,crop_rainfed_land_2015,101|AFGHAN_SOUTH,year,Mha,0.0
+sugarcane,crop_rainfed_land_2015,101|AFGHAN_SOUTH,year,Mha,0.0
+pulses,crop_rainfed_land_2015,101|AFGHAN_SOUTH,year,Mha,5.912445832780151e-07
+maize,crop_rainfed_land_2015,101|AFGHAN_SOUTH,year,Mha,1.550780514137894e-07
+fruit,crop_rainfed_land_2015,101|AFGHAN_SOUTH,year,Mha,0.0
+vegetables,crop_rainfed_land_2015,101|AFGHAN_SOUTH,year,Mha,1.1046688552061384e-08
+wheat,crop_irr_land_2015,101|AFGHAN_SOUTH,year,Mha,0.0
+rice,crop_irr_land_2015,101|AFGHAN_SOUTH,year,Mha,0.0
+cotton,crop_irr_land_2015,101|AFGHAN_SOUTH,year,Mha,0.0
+fodder,crop_irr_land_2015,101|AFGHAN_SOUTH,year,Mha,0.0
+sugarcane,crop_irr_land_2015,101|AFGHAN_SOUTH,year,Mha,0.0
+pulses,crop_irr_land_2015,101|AFGHAN_SOUTH,year,Mha,0.0
+maize,crop_irr_land_2015,101|AFGHAN_SOUTH,year,Mha,0.0
+fruit,crop_irr_land_2015,101|AFGHAN_SOUTH,year,Mha,0.0
+vegetables,crop_irr_land_2015,101|AFGHAN_SOUTH,year,Mha,0.0
+cotton,irrigation_yield,102|AFGHAN_SOUTH,year,kton DW/ Mha,205.825276135174
+fodder,irrigation_yield,102|AFGHAN_SOUTH,year,kton DW/ Mha,3076.57247769454
+fruit,irrigation_yield,102|AFGHAN_SOUTH,year,kton DW/ Mha,2156.62341775617
+maize,irrigation_yield,102|AFGHAN_SOUTH,year,kton DW/ Mha,1669.78637116699
+pulses,irrigation_yield,102|AFGHAN_SOUTH,year,kton DW/ Mha,523.160069018555
+rice,irrigation_yield,102|AFGHAN_SOUTH,year,kton DW/ Mha,1208.90908278809
+sugarcane,irrigation_yield,102|AFGHAN_SOUTH,year,kton DW/ Mha,2056.97753237587
+vegetables,irrigation_yield,102|AFGHAN_SOUTH,year,kton DW/ Mha,1784.64566052246
+wheat,irrigation_yield,102|AFGHAN_SOUTH,year,kton DW/ Mha,1446.02675327122
+cotton,rain-fed_yield,102|AFGHAN_SOUTH,year,kton DW/ Mha,15.941501076805
+fodder,rain-fed_yield,102|AFGHAN_SOUTH,year,kton DW/ Mha,935.001476219009
+fruit,rain-fed_yield,102|AFGHAN_SOUTH,year,kton DW/ Mha,936.43377014704
+maize,rain-fed_yield,102|AFGHAN_SOUTH,year,kton DW/ Mha,51.09375
+pulses,rain-fed_yield,102|AFGHAN_SOUTH,year,kton DW/ Mha,19.5
+vegetables,rain-fed_yield,102|AFGHAN_SOUTH,year,kton DW/ Mha,60.25
+wheat,rain-fed_yield,102|AFGHAN_SOUTH,year,kton DW/ Mha,87.2554912846039
+wheat,crop_rainfed_land_2015,102|AFGHAN_SOUTH,year,Mha,0.0004812017760954859
+rice,crop_rainfed_land_2015,102|AFGHAN_SOUTH,year,Mha,0.0
+cotton,crop_rainfed_land_2015,102|AFGHAN_SOUTH,year,Mha,2.388044264292754e-06
+fodder,crop_rainfed_land_2015,102|AFGHAN_SOUTH,year,Mha,0.0
+sugarcane,crop_rainfed_land_2015,102|AFGHAN_SOUTH,year,Mha,0.0
+pulses,crop_rainfed_land_2015,102|AFGHAN_SOUTH,year,Mha,0.00018367562433622197
+maize,crop_rainfed_land_2015,102|AFGHAN_SOUTH,year,Mha,3.92560190793498e-06
+fruit,crop_rainfed_land_2015,102|AFGHAN_SOUTH,year,Mha,0.0
+vegetables,crop_rainfed_land_2015,102|AFGHAN_SOUTH,year,Mha,1.0720355105523886e-06
+wheat,crop_irr_land_2015,102|AFGHAN_SOUTH,year,Mha,0.0245724351228145
+rice,crop_irr_land_2015,102|AFGHAN_SOUTH,year,Mha,0.0059176989287858
+cotton,crop_irr_land_2015,102|AFGHAN_SOUTH,year,Mha,0.0014481458351801
+fodder,crop_irr_land_2015,102|AFGHAN_SOUTH,year,Mha,0.0
+sugarcane,crop_irr_land_2015,102|AFGHAN_SOUTH,year,Mha,2.30547292542178e-05
+pulses,crop_irr_land_2015,102|AFGHAN_SOUTH,year,Mha,0.0020700806419977
+maize,crop_irr_land_2015,102|AFGHAN_SOUTH,year,Mha,0.0027771397828167
+fruit,crop_irr_land_2015,102|AFGHAN_SOUTH,year,Mha,0.0
+vegetables,crop_irr_land_2015,102|AFGHAN_SOUTH,year,Mha,0.0024401386160104
+cotton,crop_irr_land_2015,121|PAKISTAN,year,Mha,0.11280869898752495
+cotton,crop_rainfed_land_2015,121|PAKISTAN,year,Mha,9.600000143051147e-08
+cotton,irrigation_yield,121|PAKISTAN,year,kton DW/ Mha,419.0676714325345
+cotton,rain-fed_yield,121|PAKISTAN,year,kton DW/ Mha,262.38572400618233
+fodder,crop_irr_land_2015,121|PAKISTAN,year,Mha,0.11391321098403973
+fodder,crop_rainfed_land_2015,121|PAKISTAN,year,Mha,0.030840074050578623
+fodder,irrigation_yield,121|PAKISTAN,year,kton DW/ Mha,360.00345685463975
+fodder,rain-fed_yield,121|PAKISTAN,year,kton DW/ Mha,204.3821220706126
+fruit,crop_irr_land_2015,121|PAKISTAN,year,Mha,0.052597507970195335
+fruit,crop_rainfed_land_2015,121|PAKISTAN,year,Mha,0.0017430400621438024
+fruit,irrigation_yield,121|PAKISTAN,year,kton DW/ Mha,1372.2840187718987
+fruit,rain-fed_yield,121|PAKISTAN,year,kton DW/ Mha,642.3687952244184
+maize,crop_irr_land_2015,121|PAKISTAN,year,Mha,0.16301128285841135
+maize,crop_rainfed_land_2015,121|PAKISTAN,year,Mha,0.028381843199236766
+maize,irrigation_yield,121|PAKISTAN,year,kton DW/ Mha,1767.7432546890402
+maize,rain-fed_yield,121|PAKISTAN,year,kton DW/ Mha,327.8220479638716
+pulses,crop_irr_land_2015,121|PAKISTAN,year,Mha,0.006217855998596773
+pulses,crop_rainfed_land_2015,121|PAKISTAN,year,Mha,0.005342756987084076
+pulses,irrigation_yield,121|PAKISTAN,year,kton DW/ Mha,169.47067972498664
+pulses,rain-fed_yield,121|PAKISTAN,year,kton DW/ Mha,193.63147601128045
+rice,crop_irr_land_2015,121|PAKISTAN,year,Mha,0.8322789547363091
+rice,crop_rainfed_land_2015,121|PAKISTAN,year,Mha,0.011102309854491949
+rice,irrigation_yield,121|PAKISTAN,year,kton DW/ Mha,591.651230510711
+rice,rain-fed_yield,121|PAKISTAN,year,kton DW/ Mha,951.1323295828438
+sugarcane,crop_irr_land_2015,121|PAKISTAN,year,Mha,0.10023576320814133
+sugarcane,crop_rainfed_land_2015,121|PAKISTAN,year,Mha,3.1500001251697533e-07
+sugarcane,irrigation_yield,121|PAKISTAN,year,kton DW/ Mha,4754.886297042712
+sugarcane,rain-fed_yield,121|PAKISTAN,year,kton DW/ Mha,4523.5508841773035
+vegetables,crop_irr_land_2015,121|PAKISTAN,year,Mha,0.09479925512417682
+vegetables,crop_rainfed_land_2015,121|PAKISTAN,year,Mha,0.0018487690123832224
+vegetables,irrigation_yield,121|PAKISTAN,year,kton DW/ Mha,1390.4143819753865
+vegetables,rain-fed_yield,121|PAKISTAN,year,kton DW/ Mha,1312.9446254857025
+wheat,crop_irr_land_2015,121|PAKISTAN,year,Mha,0.8467561505926661
+wheat,crop_rainfed_land_2015,121|PAKISTAN,year,Mha,0.03231731011419624
+wheat,irrigation_yield,121|PAKISTAN,year,kton DW/ Mha,748.6084139103691
+wheat,rain-fed_yield,121|PAKISTAN,year,kton DW/ Mha,191.39582046118053
+cotton,crop_irr_land_2015,131|PAKISTAN,year,Mha,0.0
+cotton,crop_rainfed_land_2015,131|PAKISTAN,year,Mha,0.0
+cotton,irrigation_yield,131|PAKISTAN,year,kton DW/ Mha,481.0191465299842
+fodder,crop_irr_land_2015,131|PAKISTAN,year,Mha,0.0
+fodder,crop_rainfed_land_2015,131|PAKISTAN,year,Mha,0.001534178009066805
+fodder,irrigation_yield,131|PAKISTAN,year,kton DW/ Mha,556.9012072115459
+fodder,rain-fed_yield,131|PAKISTAN,year,kton DW/ Mha,242.4020172478757
+fruit,crop_irr_land_2015,131|PAKISTAN,year,Mha,9.853399730682374e-05
+fruit,crop_rainfed_land_2015,131|PAKISTAN,year,Mha,3.606399923019111e-05
+fruit,irrigation_yield,131|PAKISTAN,year,kton DW/ Mha,1320.1276898040137
+fruit,rain-fed_yield,131|PAKISTAN,year,kton DW/ Mha,590.7679683682061
+maize,crop_irr_land_2015,131|PAKISTAN,year,Mha,0.00235126197265625
+maize,crop_rainfed_land_2015,131|PAKISTAN,year,Mha,0.00037202599966615433
+maize,irrigation_yield,131|PAKISTAN,year,kton DW/ Mha,596.4677010847579
+maize,rain-fed_yield,131|PAKISTAN,year,kton DW/ Mha,248.45169449454275
+pulses,crop_irr_land_2015,131|PAKISTAN,year,Mha,0.0
+pulses,crop_rainfed_land_2015,131|PAKISTAN,year,Mha,6.544800042271614e-05
+pulses,irrigation_yield,131|PAKISTAN,year,kton DW/ Mha,280.75900013883296
+pulses,rain-fed_yield,131|PAKISTAN,year,kton DW/ Mha,168.77695873515364
+rice,crop_irr_land_2015,131|PAKISTAN,year,Mha,0.0
+rice,crop_rainfed_land_2015,131|PAKISTAN,year,Mha,0.0
+rice,irrigation_yield,131|PAKISTAN,year,kton DW/ Mha,625.3529499779527
+sugarcane,crop_irr_land_2015,131|PAKISTAN,year,Mha,3.3800000429153444e-07
+sugarcane,crop_rainfed_land_2015,131|PAKISTAN,year,Mha,1.3000000268220901e-08
+sugarcane,irrigation_yield,131|PAKISTAN,year,kton DW/ Mha,4377.112957705768
+sugarcane,rain-fed_yield,131|PAKISTAN,year,kton DW/ Mha,4523.5508841773035
+vegetables,crop_irr_land_2015,131|PAKISTAN,year,Mha,6.46179997253418e-05
+vegetables,crop_rainfed_land_2015,131|PAKISTAN,year,Mha,4.046999983489513e-06
+vegetables,irrigation_yield,131|PAKISTAN,year,kton DW/ Mha,1135.6750254775238
+vegetables,rain-fed_yield,131|PAKISTAN,year,kton DW/ Mha,1476.2604759444187
+wheat,crop_irr_land_2015,131|PAKISTAN,year,Mha,0.0
+wheat,crop_rainfed_land_2015,131|PAKISTAN,year,Mha,0.014060919868694989
+wheat,irrigation_yield,131|PAKISTAN,year,kton DW/ Mha,876.2535447882709
+wheat,rain-fed_yield,131|PAKISTAN,year,kton DW/ Mha,79.65165024773208
+cotton,crop_irr_land_2015,132|PAKISTAN,year,Mha,5.092199997425079e-05
+cotton,crop_rainfed_land_2015,132|PAKISTAN,year,Mha,0.0
+cotton,irrigation_yield,132|PAKISTAN,year,kton DW/ Mha,447.45354343706384
+cotton,rain-fed_yield,132|PAKISTAN,year,kton DW/ Mha,262.38572400618233
+fodder,crop_irr_land_2015,132|PAKISTAN,year,Mha,0.0003036419937944413
+fodder,crop_rainfed_land_2015,132|PAKISTAN,year,Mha,0.003091023013360798
+fodder,irrigation_yield,132|PAKISTAN,year,kton DW/ Mha,368.90018564378244
+fodder,rain-fed_yield,132|PAKISTAN,year,kton DW/ Mha,296.50342612647745
+fruit,crop_irr_land_2015,132|PAKISTAN,year,Mha,4.0608000411987306e-05
+fruit,crop_rainfed_land_2015,132|PAKISTAN,year,Mha,0.04509289264290721
+fruit,irrigation_yield,132|PAKISTAN,year,kton DW/ Mha,1182.7490493229118
+fruit,rain-fed_yield,132|PAKISTAN,year,kton DW/ Mha,117.89806335795974
+maize,crop_irr_land_2015,132|PAKISTAN,year,Mha,1.112399956226349e-05
+maize,crop_rainfed_land_2015,132|PAKISTAN,year,Mha,0.009331423965060561
+maize,irrigation_yield,132|PAKISTAN,year,kton DW/ Mha,1183.101897986295
+maize,rain-fed_yield,132|PAKISTAN,year,kton DW/ Mha,219.82047130643772
+pulses,crop_irr_land_2015,132|PAKISTAN,year,Mha,3.240000048279763e-07
+pulses,crop_rainfed_land_2015,132|PAKISTAN,year,Mha,0.0003542390032834559
+pulses,irrigation_yield,132|PAKISTAN,year,kton DW/ Mha,184.11244457028081
+pulses,rain-fed_yield,132|PAKISTAN,year,kton DW/ Mha,134.7757143229118
+rice,crop_irr_land_2015,132|PAKISTAN,year,Mha,2.6460000514984133e-06
+rice,crop_rainfed_land_2015,132|PAKISTAN,year,Mha,0.0010127290071582796
+rice,irrigation_yield,132|PAKISTAN,year,kton DW/ Mha,728.3276722415344
+rice,rain-fed_yield,132|PAKISTAN,year,kton DW/ Mha,667.8845849489929
+sugarcane,crop_irr_land_2015,132|PAKISTAN,year,Mha,0.00034765201400756843
+sugarcane,crop_rainfed_land_2015,132|PAKISTAN,year,Mha,9.941000253632666e-06
+sugarcane,irrigation_yield,132|PAKISTAN,year,kton DW/ Mha,5198.9481194693035
+sugarcane,rain-fed_yield,132|PAKISTAN,year,kton DW/ Mha,4523.5508841773035
+vegetables,crop_irr_land_2015,132|PAKISTAN,year,Mha,0.0005009579882615805
+vegetables,crop_rainfed_land_2015,132|PAKISTAN,year,Mha,0.001562021017667353
+vegetables,irrigation_yield,132|PAKISTAN,year,kton DW/ Mha,1355.7675657650616
+vegetables,rain-fed_yield,132|PAKISTAN,year,kton DW/ Mha,1451.1303665220864
+wheat,crop_irr_land_2015,132|PAKISTAN,year,Mha,0.0023902020527359845
+wheat,crop_rainfed_land_2015,132|PAKISTAN,year,Mha,0.010624886015114042
+wheat,irrigation_yield,132|PAKISTAN,year,kton DW/ Mha,353.5656531203488
+wheat,rain-fed_yield,132|PAKISTAN,year,kton DW/ Mha,118.04768333468307
+cotton,crop_irr_land_2015,133|PAKISTAN,year,Mha,0.004534637997815608
+cotton,crop_rainfed_land_2015,133|PAKISTAN,year,Mha,0.0
+cotton,irrigation_yield,133|PAKISTAN,year,kton DW/ Mha,167.00009926390567
+cotton,rain-fed_yield,133|PAKISTAN,year,kton DW/ Mha,262.38572400618233
+fodder,crop_irr_land_2015,133|PAKISTAN,year,Mha,0.0027870789532142876
+fodder,crop_rainfed_land_2015,133|PAKISTAN,year,Mha,0.03131606400140658
+fodder,irrigation_yield,133|PAKISTAN,year,kton DW/ Mha,321.10817629110335
+fodder,rain-fed_yield,133|PAKISTAN,year,kton DW/ Mha,193.01910856491963
+fruit,crop_irr_land_2015,133|PAKISTAN,year,Mha,0.060249479085722195
+fruit,crop_rainfed_land_2015,133|PAKISTAN,year,Mha,0.0016738670119935274
+fruit,irrigation_yield,133|PAKISTAN,year,kton DW/ Mha,1571.4336337855336
+fruit,rain-fed_yield,133|PAKISTAN,year,kton DW/ Mha,419.70162112591174
+maize,crop_irr_land_2015,133|PAKISTAN,year,Mha,0.021298680914900302
+maize,crop_rainfed_land_2015,133|PAKISTAN,year,Mha,0.10548761150421677
+maize,irrigation_yield,133|PAKISTAN,year,kton DW/ Mha,1780.9979028393732
+maize,rain-fed_yield,133|PAKISTAN,year,kton DW/ Mha,276.8809553732081
+pulses,crop_irr_land_2015,133|PAKISTAN,year,Mha,0.028479522754357754
+pulses,crop_rainfed_land_2015,133|PAKISTAN,year,Mha,0.23112407652007588
+pulses,irrigation_yield,133|PAKISTAN,year,kton DW/ Mha,181.7993455139724
+pulses,rain-fed_yield,133|PAKISTAN,year,kton DW/ Mha,164.75981066155512
+rice,crop_irr_land_2015,133|PAKISTAN,year,Mha,0.0933902890886116
+rice,crop_rainfed_land_2015,133|PAKISTAN,year,Mha,0.0
+rice,irrigation_yield,133|PAKISTAN,year,kton DW/ Mha,561.585564356417
+sugarcane,crop_irr_land_2015,133|PAKISTAN,year,Mha,0.05408619129483505
+sugarcane,crop_rainfed_land_2015,133|PAKISTAN,year,Mha,1.2700000360608103e-07
+sugarcane,irrigation_yield,133|PAKISTAN,year,kton DW/ Mha,5261.752419107971
+sugarcane,rain-fed_yield,133|PAKISTAN,year,kton DW/ Mha,4523.5508841773035
+vegetables,crop_irr_land_2015,133|PAKISTAN,year,Mha,0.016865700990983248
+vegetables,crop_rainfed_land_2015,133|PAKISTAN,year,Mha,8.925000035613776e-06
+vegetables,irrigation_yield,133|PAKISTAN,year,kton DW/ Mha,1005.436087477964
+vegetables,rain-fed_yield,133|PAKISTAN,year,kton DW/ Mha,779.2647769861245
+wheat,crop_irr_land_2015,133|PAKISTAN,year,Mha,0.26604869479447485
+wheat,crop_rainfed_land_2015,133|PAKISTAN,year,Mha,0.22941306197835343
+wheat,irrigation_yield,133|PAKISTAN,year,kton DW/ Mha,633.221469464453
+wheat,rain-fed_yield,133|PAKISTAN,year,kton DW/ Mha,110.83359171034358
+cotton,crop_irr_land_2015,141|PAKISTAN,year,Mha,0.05398727614433646
+cotton,crop_rainfed_land_2015,141|PAKISTAN,year,Mha,8.699999898672104e-07
+cotton,irrigation_yield,141|PAKISTAN,year,kton DW/ Mha,250.280676458208
+cotton,rain-fed_yield,141|PAKISTAN,year,kton DW/ Mha,262.38572400618233
+fodder,crop_irr_land_2015,141|PAKISTAN,year,Mha,0.03787196967102683
+fodder,crop_rainfed_land_2015,141|PAKISTAN,year,Mha,0.014872442007298469
+fodder,irrigation_yield,141|PAKISTAN,year,kton DW/ Mha,338.4779972513585
+fodder,rain-fed_yield,141|PAKISTAN,year,kton DW/ Mha,204.3821220706126
+fruit,crop_irr_land_2015,141|PAKISTAN,year,Mha,0.06846050307527662
+fruit,crop_rainfed_land_2015,141|PAKISTAN,year,Mha,0.02509199900133908
+fruit,irrigation_yield,141|PAKISTAN,year,kton DW/ Mha,1675.5655237551873
+fruit,rain-fed_yield,141|PAKISTAN,year,kton DW/ Mha,117.14849190022264
+maize,crop_irr_land_2015,141|PAKISTAN,year,Mha,0.05343072697413088
+maize,crop_rainfed_land_2015,141|PAKISTAN,year,Mha,0.0799364431159077
+maize,irrigation_yield,141|PAKISTAN,year,kton DW/ Mha,1476.74343880161
+maize,rain-fed_yield,141|PAKISTAN,year,kton DW/ Mha,132.5430771375175
+pulses,crop_irr_land_2015,141|PAKISTAN,year,Mha,0.007998342988937573
+pulses,crop_rainfed_land_2015,141|PAKISTAN,year,Mha,0.0284171153129071
+pulses,irrigation_yield,141|PAKISTAN,year,kton DW/ Mha,168.15672204250552
+pulses,rain-fed_yield,141|PAKISTAN,year,kton DW/ Mha,172.89409584994698
+rice,crop_irr_land_2015,141|PAKISTAN,year,Mha,0.46401766950855255
+rice,crop_rainfed_land_2015,141|PAKISTAN,year,Mha,0.0023150859946060184
+rice,irrigation_yield,141|PAKISTAN,year,kton DW/ Mha,580.400120290188
+rice,rain-fed_yield,141|PAKISTAN,year,kton DW/ Mha,664.484782369152
+sugarcane,crop_irr_land_2015,141|PAKISTAN,year,Mha,0.09669488616824866
+sugarcane,crop_rainfed_land_2015,141|PAKISTAN,year,Mha,1.7070000420510772e-06
+sugarcane,irrigation_yield,141|PAKISTAN,year,kton DW/ Mha,5188.552163012868
+sugarcane,rain-fed_yield,141|PAKISTAN,year,kton DW/ Mha,4523.5508841773035
+vegetables,crop_irr_land_2015,141|PAKISTAN,year,Mha,0.03307109698069342
+vegetables,crop_rainfed_land_2015,141|PAKISTAN,year,Mha,0.00032463400096789007
+vegetables,irrigation_yield,141|PAKISTAN,year,kton DW/ Mha,992.9875098651684
+vegetables,rain-fed_yield,141|PAKISTAN,year,kton DW/ Mha,1338.4951961687632
+wheat,crop_irr_land_2015,141|PAKISTAN,year,Mha,0.5585148794609055
+wheat,crop_rainfed_land_2015,141|PAKISTAN,year,Mha,0.022292220872835968
+wheat,irrigation_yield,141|PAKISTAN,year,kton DW/ Mha,713.9938182639852
+wheat,rain-fed_yield,141|PAKISTAN,year,kton DW/ Mha,154.8015628558005
+cotton,crop_irr_land_2015,151|PAKISTAN,year,Mha,0.03447936612312436
+cotton,crop_rainfed_land_2015,151|PAKISTAN,year,Mha,0.0
+cotton,irrigation_yield,151|PAKISTAN,year,kton DW/ Mha,272.78584931187424
+cotton,rain-fed_yield,151|PAKISTAN,year,kton DW/ Mha,262.38572400618233
+fodder,crop_irr_land_2015,151|PAKISTAN,year,Mha,0.013264421979402601
+fodder,crop_rainfed_land_2015,151|PAKISTAN,year,Mha,0.0031300210062399506
+fodder,irrigation_yield,151|PAKISTAN,year,kton DW/ Mha,368.9848565272802
+fodder,rain-fed_yield,151|PAKISTAN,year,kton DW/ Mha,191.17841081573198
+fruit,crop_irr_land_2015,151|PAKISTAN,year,Mha,0.020642768988320306
+fruit,crop_rainfed_land_2015,151|PAKISTAN,year,Mha,0.0
+fruit,irrigation_yield,151|PAKISTAN,year,kton DW/ Mha,1681.4566796482359
+maize,crop_irr_land_2015,151|PAKISTAN,year,Mha,0.039738329264522795
+maize,crop_rainfed_land_2015,151|PAKISTAN,year,Mha,0.05543100475922107
+maize,irrigation_yield,151|PAKISTAN,year,kton DW/ Mha,1516.4455761840547
+maize,rain-fed_yield,151|PAKISTAN,year,kton DW/ Mha,229.78637550387276
+pulses,crop_irr_land_2015,151|PAKISTAN,year,Mha,0.15751888715656284
+pulses,crop_rainfed_land_2015,151|PAKISTAN,year,Mha,0.18484568597078002
+pulses,irrigation_yield,151|PAKISTAN,year,kton DW/ Mha,135.45773769995984
+pulses,rain-fed_yield,151|PAKISTAN,year,kton DW/ Mha,134.51767405172518
+rice,crop_irr_land_2015,151|PAKISTAN,year,Mha,0.10008689321644783
+rice,crop_rainfed_land_2015,151|PAKISTAN,year,Mha,0.0
+rice,irrigation_yield,151|PAKISTAN,year,kton DW/ Mha,527.5933125253636
+sugarcane,crop_irr_land_2015,151|PAKISTAN,year,Mha,0.07667424224953427
+sugarcane,crop_rainfed_land_2015,151|PAKISTAN,year,Mha,0.0
+sugarcane,irrigation_yield,151|PAKISTAN,year,kton DW/ Mha,5550.615903268248
+vegetables,crop_irr_land_2015,151|PAKISTAN,year,Mha,0.014982050012423991
+vegetables,crop_rainfed_land_2015,151|PAKISTAN,year,Mha,0.0
+vegetables,irrigation_yield,151|PAKISTAN,year,kton DW/ Mha,796.858904217908
+wheat,crop_irr_land_2015,151|PAKISTAN,year,Mha,0.35948753329702526
+wheat,crop_rainfed_land_2015,151|PAKISTAN,year,Mha,0.17775289097798094
+wheat,irrigation_yield,151|PAKISTAN,year,kton DW/ Mha,687.7283202975212
+wheat,rain-fed_yield,151|PAKISTAN,year,kton DW/ Mha,143.1818678257578
+cotton,crop_irr_land_2015,152|PAKISTAN,year,Mha,0.17265678778701782
+cotton,crop_rainfed_land_2015,152|PAKISTAN,year,Mha,0.0
+cotton,irrigation_yield,152|PAKISTAN,year,kton DW/ Mha,437.2825790111358
+cotton,rain-fed_yield,152|PAKISTAN,year,kton DW/ Mha,132.17657155205194
+fodder,crop_irr_land_2015,152|PAKISTAN,year,Mha,0.029823778937537373
+fodder,crop_rainfed_land_2015,152|PAKISTAN,year,Mha,0.00010201200111500918
+fodder,irrigation_yield,152|PAKISTAN,year,kton DW/ Mha,321.6721052986834
+fodder,rain-fed_yield,152|PAKISTAN,year,kton DW/ Mha,317.6644599143547
+fruit,crop_irr_land_2015,152|PAKISTAN,year,Mha,0.05987613502944299
+fruit,crop_rainfed_land_2015,152|PAKISTAN,year,Mha,0.0
+fruit,irrigation_yield,152|PAKISTAN,year,kton DW/ Mha,1739.1543620186708
+maize,crop_irr_land_2015,152|PAKISTAN,year,Mha,0.022180283995933532
+maize,crop_rainfed_land_2015,152|PAKISTAN,year,Mha,0.044785505015468824
+maize,irrigation_yield,152|PAKISTAN,year,kton DW/ Mha,1426.1720888224236
+maize,rain-fed_yield,152|PAKISTAN,year,kton DW/ Mha,144.82017271655306
+pulses,crop_irr_land_2015,152|PAKISTAN,year,Mha,0.08466633098064638
+pulses,crop_rainfed_land_2015,152|PAKISTAN,year,Mha,0.006765697904971391
+pulses,irrigation_yield,152|PAKISTAN,year,kton DW/ Mha,156.48601470499878
+pulses,rain-fed_yield,152|PAKISTAN,year,kton DW/ Mha,248.8402965429301
+rice,crop_irr_land_2015,152|PAKISTAN,year,Mha,0.062050708789138785
+rice,crop_rainfed_land_2015,152|PAKISTAN,year,Mha,0.0
+rice,irrigation_yield,152|PAKISTAN,year,kton DW/ Mha,637.734675562462
+sugarcane,crop_irr_land_2015,152|PAKISTAN,year,Mha,0.04269824478881837
+sugarcane,crop_rainfed_land_2015,152|PAKISTAN,year,Mha,0.0
+sugarcane,irrigation_yield,152|PAKISTAN,year,kton DW/ Mha,5259.443314394226
+vegetables,crop_irr_land_2015,152|PAKISTAN,year,Mha,0.017941468117119073
+vegetables,crop_rainfed_land_2015,152|PAKISTAN,year,Mha,0.0
+vegetables,irrigation_yield,152|PAKISTAN,year,kton DW/ Mha,1395.995976159774
+wheat,crop_irr_land_2015,152|PAKISTAN,year,Mha,0.3621186429509757
+wheat,crop_rainfed_land_2015,152|PAKISTAN,year,Mha,0.11365520934841558
+wheat,irrigation_yield,152|PAKISTAN,year,kton DW/ Mha,765.2961515554605
+wheat,rain-fed_yield,152|PAKISTAN,year,kton DW/ Mha,180.6689986514394
+cotton,crop_irr_land_2015,161|PAKISTAN,year,Mha,0.22819344270973208
+cotton,crop_rainfed_land_2015,161|PAKISTAN,year,Mha,0.0
+cotton,irrigation_yield,161|PAKISTAN,year,kton DW/ Mha,550.3424975697966
+cotton,rain-fed_yield,161|PAKISTAN,year,kton DW/ Mha,132.17657155205194
+fodder,crop_irr_land_2015,161|PAKISTAN,year,Mha,0.016697647974247637
+fodder,crop_rainfed_land_2015,161|PAKISTAN,year,Mha,0.0022177159750133004
+fodder,irrigation_yield,161|PAKISTAN,year,kton DW/ Mha,370.6757960840548
+fodder,rain-fed_yield,161|PAKISTAN,year,kton DW/ Mha,768.1141618844796
+fruit,crop_irr_land_2015,161|PAKISTAN,year,Mha,0.010721250110318513
+fruit,crop_rainfed_land_2015,161|PAKISTAN,year,Mha,1.668e-05
+fruit,irrigation_yield,161|PAKISTAN,year,kton DW/ Mha,1557.146839814626
+fruit,rain-fed_yield,161|PAKISTAN,year,kton DW/ Mha,590.7679683682061
+maize,crop_irr_land_2015,161|PAKISTAN,year,Mha,0.05699616403948308
+maize,crop_rainfed_land_2015,161|PAKISTAN,year,Mha,0.007026866964341625
+maize,irrigation_yield,161|PAKISTAN,year,kton DW/ Mha,3119.595418701149
+maize,rain-fed_yield,161|PAKISTAN,year,kton DW/ Mha,280.3368129304052
+pulses,crop_irr_land_2015,161|PAKISTAN,year,Mha,0.004556403005896882
+pulses,crop_rainfed_land_2015,161|PAKISTAN,year,Mha,0.0005305050066839904
+pulses,irrigation_yield,161|PAKISTAN,year,kton DW/ Mha,267.0069116986166
+pulses,rain-fed_yield,161|PAKISTAN,year,kton DW/ Mha,201.9133502474162
+rice,crop_irr_land_2015,161|PAKISTAN,year,Mha,0.0803205852230835
+rice,crop_rainfed_land_2015,161|PAKISTAN,year,Mha,0.001092708046875
+rice,irrigation_yield,161|PAKISTAN,year,kton DW/ Mha,655.6039752613591
+rice,rain-fed_yield,161|PAKISTAN,year,kton DW/ Mha,667.8845849489929
+sugarcane,crop_irr_land_2015,161|PAKISTAN,year,Mha,0.01680715806743622
+sugarcane,crop_rainfed_land_2015,161|PAKISTAN,year,Mha,0.0
+sugarcane,irrigation_yield,161|PAKISTAN,year,kton DW/ Mha,5615.855391457548
+vegetables,crop_irr_land_2015,161|PAKISTAN,year,Mha,0.014987292079322935
+vegetables,crop_rainfed_land_2015,161|PAKISTAN,year,Mha,0.0
+vegetables,irrigation_yield,161|PAKISTAN,year,kton DW/ Mha,1523.8443247702205
+vegetables,rain-fed_yield,161|PAKISTAN,year,kton DW/ Mha,1683.3477042553
+wheat,crop_irr_land_2015,161|PAKISTAN,year,Mha,0.2699183794333519
+wheat,crop_rainfed_land_2015,161|PAKISTAN,year,Mha,0.033319922025602466
+wheat,irrigation_yield,161|PAKISTAN,year,kton DW/ Mha,924.0251186599053
+wheat,rain-fed_yield,161|PAKISTAN,year,kton DW/ Mha,174.1155647865165
+cotton,crop_irr_land_2015,162|PAKISTAN,year,Mha,0.07855971131100893
+cotton,crop_rainfed_land_2015,162|PAKISTAN,year,Mha,0.0
+cotton,irrigation_yield,162|PAKISTAN,year,kton DW/ Mha,391.4405617126043
+cotton,rain-fed_yield,162|PAKISTAN,year,kton DW/ Mha,262.38572400618233
+fodder,crop_irr_land_2015,162|PAKISTAN,year,Mha,0.050621365065695346
+fodder,crop_rainfed_land_2015,162|PAKISTAN,year,Mha,0.016819100999191476
+fodder,irrigation_yield,162|PAKISTAN,year,kton DW/ Mha,340.90199037884275
+fodder,rain-fed_yield,162|PAKISTAN,year,kton DW/ Mha,526.3948781260942
+fruit,crop_irr_land_2015,162|PAKISTAN,year,Mha,0.01874592004075758
+fruit,crop_rainfed_land_2015,162|PAKISTAN,year,Mha,0.00031261900444030764
+fruit,irrigation_yield,162|PAKISTAN,year,kton DW/ Mha,1392.562122657354
+fruit,rain-fed_yield,162|PAKISTAN,year,kton DW/ Mha,419.70162112591174
+maize,crop_irr_land_2015,162|PAKISTAN,year,Mha,0.3104156031241965
+maize,crop_rainfed_land_2015,162|PAKISTAN,year,Mha,0.008952382012613787
+maize,irrigation_yield,162|PAKISTAN,year,kton DW/ Mha,2099.213278095982
+maize,rain-fed_yield,162|PAKISTAN,year,kton DW/ Mha,625.2463678440997
+pulses,crop_irr_land_2015,162|PAKISTAN,year,Mha,0.003590516011821628
+pulses,crop_rainfed_land_2015,162|PAKISTAN,year,Mha,0.0008971590003436059
+pulses,irrigation_yield,162|PAKISTAN,year,kton DW/ Mha,282.69629098959143
+pulses,rain-fed_yield,162|PAKISTAN,year,kton DW/ Mha,301.54272210311115
+rice,crop_irr_land_2015,162|PAKISTAN,year,Mha,0.28124191854527947
+rice,crop_rainfed_land_2015,162|PAKISTAN,year,Mha,0.01843891838476457
+rice,irrigation_yield,162|PAKISTAN,year,kton DW/ Mha,758.8305899210676
+rice,rain-fed_yield,162|PAKISTAN,year,kton DW/ Mha,1030.3677193535964
+sugarcane,crop_irr_land_2015,162|PAKISTAN,year,Mha,0.024036699073486326
+sugarcane,crop_rainfed_land_2015,162|PAKISTAN,year,Mha,0.0
+sugarcane,irrigation_yield,162|PAKISTAN,year,kton DW/ Mha,5034.781717587831
+vegetables,crop_irr_land_2015,162|PAKISTAN,year,Mha,0.12754938209125788
+vegetables,crop_rainfed_land_2015,162|PAKISTAN,year,Mha,0.0008464370052820445
+vegetables,irrigation_yield,162|PAKISTAN,year,kton DW/ Mha,2247.8917627856013
+vegetables,rain-fed_yield,162|PAKISTAN,year,kton DW/ Mha,1083.5861299491771
+wheat,crop_irr_land_2015,162|PAKISTAN,year,Mha,0.40257172159269544
+wheat,crop_rainfed_land_2015,162|PAKISTAN,year,Mha,0.00840581801398456
+wheat,irrigation_yield,162|PAKISTAN,year,kton DW/ Mha,862.0621450587371
+wheat,rain-fed_yield,162|PAKISTAN,year,kton DW/ Mha,232.11688608367
+cotton,crop_irr_land_2015,163|PAKISTAN,year,Mha,0.38610011761532304
+cotton,crop_rainfed_land_2015,163|PAKISTAN,year,Mha,0.0
+cotton,irrigation_yield,163|PAKISTAN,year,kton DW/ Mha,401.9624522455257
+cotton,rain-fed_yield,163|PAKISTAN,year,kton DW/ Mha,132.17657155205194
+fodder,crop_irr_land_2015,163|PAKISTAN,year,Mha,0.01861307198977575
+fodder,crop_rainfed_land_2015,163|PAKISTAN,year,Mha,5.948000123150646e-05
+fodder,irrigation_yield,163|PAKISTAN,year,kton DW/ Mha,245.39051525345155
+fodder,rain-fed_yield,163|PAKISTAN,year,kton DW/ Mha,535.0680686495429
+fruit,crop_irr_land_2015,163|PAKISTAN,year,Mha,0.06433893181617804
+fruit,crop_rainfed_land_2015,163|PAKISTAN,year,Mha,0.0
+fruit,irrigation_yield,163|PAKISTAN,year,kton DW/ Mha,1858.162050491512
+maize,crop_irr_land_2015,163|PAKISTAN,year,Mha,0.20576137683096887
+maize,crop_rainfed_land_2015,163|PAKISTAN,year,Mha,0.003923116987121925
+maize,irrigation_yield,163|PAKISTAN,year,kton DW/ Mha,1990.9384761872568
+maize,rain-fed_yield,163|PAKISTAN,year,kton DW/ Mha,144.0954400907994
+pulses,crop_irr_land_2015,163|PAKISTAN,year,Mha,0.0224225459750133
+pulses,crop_rainfed_land_2015,163|PAKISTAN,year,Mha,0.00019443800213463604
+pulses,irrigation_yield,163|PAKISTAN,year,kton DW/ Mha,254.36371003985957
+pulses,rain-fed_yield,163|PAKISTAN,year,kton DW/ Mha,248.8402965429301
+rice,crop_irr_land_2015,163|PAKISTAN,year,Mha,0.11525008417617798
+rice,crop_rainfed_land_2015,163|PAKISTAN,year,Mha,0.0
+rice,irrigation_yield,163|PAKISTAN,year,kton DW/ Mha,567.186355569099
+sugarcane,crop_irr_land_2015,163|PAKISTAN,year,Mha,0.02961077611278534
+sugarcane,crop_rainfed_land_2015,163|PAKISTAN,year,Mha,0.0
+sugarcane,irrigation_yield,163|PAKISTAN,year,kton DW/ Mha,5150.265970061953
+vegetables,crop_irr_land_2015,163|PAKISTAN,year,Mha,0.043054538145445506
+vegetables,crop_rainfed_land_2015,163|PAKISTAN,year,Mha,0.0
+vegetables,irrigation_yield,163|PAKISTAN,year,kton DW/ Mha,1435.1090700893435
+wheat,crop_irr_land_2015,163|PAKISTAN,year,Mha,0.42611669483731374
+wheat,crop_rainfed_land_2015,163|PAKISTAN,year,Mha,0.004798450902893543
+wheat,irrigation_yield,163|PAKISTAN,year,kton DW/ Mha,691.0343352897676
+wheat,rain-fed_yield,163|PAKISTAN,year,kton DW/ Mha,174.70618772218597
+cotton,crop_irr_land_2015,171|PAKISTAN,year,Mha,0.06655731432678223
+cotton,crop_rainfed_land_2015,171|PAKISTAN,year,Mha,0.0
+cotton,irrigation_yield,171|PAKISTAN,year,kton DW/ Mha,632.9886189871031
+fodder,crop_irr_land_2015,171|PAKISTAN,year,Mha,0.026641787949435114
+fodder,crop_rainfed_land_2015,171|PAKISTAN,year,Mha,0.00799526314378701
+fodder,irrigation_yield,171|PAKISTAN,year,kton DW/ Mha,418.19733196968986
+fodder,rain-fed_yield,171|PAKISTAN,year,kton DW/ Mha,398.5026143069653
+fruit,crop_irr_land_2015,171|PAKISTAN,year,Mha,0.013041976983484627
+fruit,crop_rainfed_land_2015,171|PAKISTAN,year,Mha,9.099999845027923e-08
+fruit,irrigation_yield,171|PAKISTAN,year,kton DW/ Mha,986.5768750216511
+fruit,rain-fed_yield,171|PAKISTAN,year,kton DW/ Mha,590.7679683682061
+maize,crop_irr_land_2015,171|PAKISTAN,year,Mha,0.0012400050061302632
+maize,crop_rainfed_land_2015,171|PAKISTAN,year,Mha,0.0007553719969987123
+maize,irrigation_yield,171|PAKISTAN,year,kton DW/ Mha,486.61898707309854
+maize,rain-fed_yield,171|PAKISTAN,year,kton DW/ Mha,203.27844354246483
+pulses,crop_irr_land_2015,171|PAKISTAN,year,Mha,0.0016372370080941915
+pulses,crop_rainfed_land_2015,171|PAKISTAN,year,Mha,0.0009577939874118566
+pulses,irrigation_yield,171|PAKISTAN,year,kton DW/ Mha,399.98399933088507
+pulses,rain-fed_yield,171|PAKISTAN,year,kton DW/ Mha,227.17088222458318
+rice,crop_irr_land_2015,171|PAKISTAN,year,Mha,0.012575400083185882
+rice,crop_rainfed_land_2015,171|PAKISTAN,year,Mha,0.0
+rice,irrigation_yield,171|PAKISTAN,year,kton DW/ Mha,1231.866024900598
+sugarcane,crop_irr_land_2015,171|PAKISTAN,year,Mha,0.05730019193255634
+sugarcane,crop_rainfed_land_2015,171|PAKISTAN,year,Mha,0.0
+sugarcane,irrigation_yield,171|PAKISTAN,year,kton DW/ Mha,5302.208365190889
+sugarcane,rain-fed_yield,171|PAKISTAN,year,kton DW/ Mha,4523.5508841773035
+vegetables,crop_irr_land_2015,171|PAKISTAN,year,Mha,0.00968738997521758
+vegetables,crop_rainfed_land_2015,171|PAKISTAN,year,Mha,0.0
+vegetables,irrigation_yield,171|PAKISTAN,year,kton DW/ Mha,1241.9309674129831
+wheat,crop_irr_land_2015,171|PAKISTAN,year,Mha,0.10935920099876971
+wheat,crop_rainfed_land_2015,171|PAKISTAN,year,Mha,0.04135248378067195
+wheat,irrigation_yield,171|PAKISTAN,year,kton DW/ Mha,832.9708196421557
+wheat,rain-fed_yield,171|PAKISTAN,year,kton DW/ Mha,199.0878536071765
+cotton,crop_irr_land_2015,181|PAKISTAN,year,Mha,0.002405253990745544
+cotton,crop_rainfed_land_2015,181|PAKISTAN,year,Mha,4.910000073164702e-07
+cotton,irrigation_yield,181|PAKISTAN,year,kton DW/ Mha,368.8868934659309
+cotton,rain-fed_yield,181|PAKISTAN,year,kton DW/ Mha,312.8576315990362
+fodder,crop_irr_land_2015,181|PAKISTAN,year,Mha,0.00036114800137735905
+fodder,crop_rainfed_land_2015,181|PAKISTAN,year,Mha,0.0034664460088257494
+fodder,irrigation_yield,181|PAKISTAN,year,kton DW/ Mha,228.5832507884802
+fodder,rain-fed_yield,181|PAKISTAN,year,kton DW/ Mha,208.37414087450128
+fruit,crop_irr_land_2015,181|PAKISTAN,year,Mha,0.0062259999712315954
+fruit,crop_rainfed_land_2015,181|PAKISTAN,year,Mha,0.0001878749989041686
+fruit,irrigation_yield,181|PAKISTAN,year,kton DW/ Mha,608.4464318394461
+fruit,rain-fed_yield,181|PAKISTAN,year,kton DW/ Mha,1140.7766380906246
+maize,crop_irr_land_2015,181|PAKISTAN,year,Mha,5.509900090657175e-05
+maize,crop_rainfed_land_2015,181|PAKISTAN,year,Mha,0.0014786570114485916
+maize,irrigation_yield,181|PAKISTAN,year,kton DW/ Mha,522.007939726673
+maize,rain-fed_yield,181|PAKISTAN,year,kton DW/ Mha,121.42986619567603
+pulses,crop_irr_land_2015,181|PAKISTAN,year,Mha,0.00027138400535978375
+pulses,crop_rainfed_land_2015,181|PAKISTAN,year,Mha,0.0012751270074394345
+pulses,irrigation_yield,181|PAKISTAN,year,kton DW/ Mha,303.6621565640621
+pulses,rain-fed_yield,181|PAKISTAN,year,kton DW/ Mha,103.66478278045106
+rice,crop_irr_land_2015,181|PAKISTAN,year,Mha,0.004410597971816659
+rice,crop_rainfed_land_2015,181|PAKISTAN,year,Mha,0.005156586977725326
+rice,irrigation_yield,181|PAKISTAN,year,kton DW/ Mha,698.0937970310072
+rice,rain-fed_yield,181|PAKISTAN,year,kton DW/ Mha,657.976430987541
+sugarcane,crop_irr_land_2015,181|PAKISTAN,year,Mha,0.0003275419997152686
+sugarcane,crop_rainfed_land_2015,181|PAKISTAN,year,Mha,0.0
+sugarcane,irrigation_yield,181|PAKISTAN,year,kton DW/ Mha,5198.9481194693035
+vegetables,crop_irr_land_2015,181|PAKISTAN,year,Mha,0.005585054997550548
+vegetables,crop_rainfed_land_2015,181|PAKISTAN,year,Mha,0.0
+vegetables,irrigation_yield,181|PAKISTAN,year,kton DW/ Mha,1124.8592211295902
+vegetables,rain-fed_yield,181|PAKISTAN,year,kton DW/ Mha,1342.3440552369589
+wheat,crop_irr_land_2015,181|PAKISTAN,year,Mha,0.0038581960683540255
+wheat,crop_rainfed_land_2015,181|PAKISTAN,year,Mha,0.024358939041437582
+wheat,irrigation_yield,181|PAKISTAN,year,kton DW/ Mha,685.2838601829977
+wheat,rain-fed_yield,181|PAKISTAN,year,kton DW/ Mha,148.17809126168402
+cotton,crop_irr_land_2015,182|PAKISTAN,year,Mha,0.09469118895169854
+cotton,crop_rainfed_land_2015,182|PAKISTAN,year,Mha,0.0
+cotton,irrigation_yield,182|PAKISTAN,year,kton DW/ Mha,671.9342711233916
+cotton,rain-fed_yield,182|PAKISTAN,year,kton DW/ Mha,262.38572400618233
+fodder,crop_irr_land_2015,182|PAKISTAN,year,Mha,0.03189513008656897
+fodder,crop_rainfed_land_2015,182|PAKISTAN,year,Mha,0.003928686058810055
+fodder,irrigation_yield,182|PAKISTAN,year,kton DW/ Mha,409.3962240428711
+fodder,rain-fed_yield,182|PAKISTAN,year,kton DW/ Mha,335.7840909626953
+fruit,crop_irr_land_2015,182|PAKISTAN,year,Mha,0.019488063954487593
+fruit,crop_rainfed_land_2015,182|PAKISTAN,year,Mha,0.0
+fruit,irrigation_yield,182|PAKISTAN,year,kton DW/ Mha,1110.974167331547
+fruit,rain-fed_yield,182|PAKISTAN,year,kton DW/ Mha,590.7679683682061
+maize,crop_irr_land_2015,182|PAKISTAN,year,Mha,0.0008884620022115855
+maize,crop_rainfed_land_2015,182|PAKISTAN,year,Mha,0.0020475740193181486
+maize,irrigation_yield,182|PAKISTAN,year,kton DW/ Mha,510.4086703202509
+maize,rain-fed_yield,182|PAKISTAN,year,kton DW/ Mha,190.05597242778185
+pulses,crop_irr_land_2015,182|PAKISTAN,year,Mha,0.00676886203590624
+pulses,crop_rainfed_land_2015,182|PAKISTAN,year,Mha,0.0018483089651527256
+pulses,irrigation_yield,182|PAKISTAN,year,kton DW/ Mha,622.1120569433581
+pulses,rain-fed_yield,182|PAKISTAN,year,kton DW/ Mha,218.29512313445582
+rice,crop_irr_land_2015,182|PAKISTAN,year,Mha,0.09313967569711969
+rice,crop_rainfed_land_2015,182|PAKISTAN,year,Mha,0.0
+rice,irrigation_yield,182|PAKISTAN,year,kton DW/ Mha,1262.8735789502164
+sugarcane,crop_irr_land_2015,182|PAKISTAN,year,Mha,0.04359946887983561
+sugarcane,crop_rainfed_land_2015,182|PAKISTAN,year,Mha,0.0
+sugarcane,irrigation_yield,182|PAKISTAN,year,kton DW/ Mha,5798.475340613132
+vegetables,crop_irr_land_2015,182|PAKISTAN,year,Mha,0.014878303938057499
+vegetables,crop_rainfed_land_2015,182|PAKISTAN,year,Mha,0.0
+vegetables,irrigation_yield,182|PAKISTAN,year,kton DW/ Mha,1269.444616189493
+wheat,crop_irr_land_2015,182|PAKISTAN,year,Mha,0.21955437267366945
+wheat,crop_rainfed_land_2015,182|PAKISTAN,year,Mha,0.03334575592594072
+wheat,irrigation_yield,182|PAKISTAN,year,kton DW/ Mha,971.6883452650957
+wheat,rain-fed_yield,182|PAKISTAN,year,kton DW/ Mha,193.04078173933365
+cotton,crop_irr_land_2015,183|PAKISTAN,year,Mha,0.13285348168201444
+cotton,crop_rainfed_land_2015,183|PAKISTAN,year,Mha,0.0
+cotton,irrigation_yield,183|PAKISTAN,year,kton DW/ Mha,540.4156503414889
+cotton,rain-fed_yield,183|PAKISTAN,year,kton DW/ Mha,132.17657155205194
+fodder,crop_irr_land_2015,183|PAKISTAN,year,Mha,0.019612999967114405
+fodder,crop_rainfed_land_2015,183|PAKISTAN,year,Mha,0.004103968015240207
+fodder,irrigation_yield,183|PAKISTAN,year,kton DW/ Mha,321.578027484235
+fodder,rain-fed_yield,183|PAKISTAN,year,kton DW/ Mha,255.1097134034271
+fruit,crop_irr_land_2015,183|PAKISTAN,year,Mha,0.00519112698607184
+fruit,crop_rainfed_land_2015,183|PAKISTAN,year,Mha,3.068000006079674e-06
+fruit,irrigation_yield,183|PAKISTAN,year,kton DW/ Mha,1837.9645043557384
+fruit,rain-fed_yield,183|PAKISTAN,year,kton DW/ Mha,590.7679683682061
+maize,crop_irr_land_2015,183|PAKISTAN,year,Mha,0.001953825993331745
+maize,crop_rainfed_land_2015,183|PAKISTAN,year,Mha,0.011310315979800074
+maize,irrigation_yield,183|PAKISTAN,year,kton DW/ Mha,502.6836588990807
+maize,rain-fed_yield,183|PAKISTAN,year,kton DW/ Mha,125.659376046394
+pulses,crop_irr_land_2015,183|PAKISTAN,year,Mha,0.008869354020212368
+pulses,crop_rainfed_land_2015,183|PAKISTAN,year,Mha,0.0014463019940680268
+pulses,irrigation_yield,183|PAKISTAN,year,kton DW/ Mha,219.7511101909956
+pulses,rain-fed_yield,183|PAKISTAN,year,kton DW/ Mha,185.4919764201345
+rice,crop_irr_land_2015,183|PAKISTAN,year,Mha,0.02937081289852142
+rice,crop_rainfed_land_2015,183|PAKISTAN,year,Mha,5.9152999881804e-05
+rice,irrigation_yield,183|PAKISTAN,year,kton DW/ Mha,636.4100660696784
+rice,rain-fed_yield,183|PAKISTAN,year,kton DW/ Mha,667.8845849489929
+sugarcane,crop_irr_land_2015,183|PAKISTAN,year,Mha,0.04804260398841679
+sugarcane,crop_rainfed_land_2015,183|PAKISTAN,year,Mha,0.0
+sugarcane,irrigation_yield,183|PAKISTAN,year,kton DW/ Mha,5882.138921637208
+vegetables,crop_irr_land_2015,183|PAKISTAN,year,Mha,0.005559918048462197
+vegetables,crop_rainfed_land_2015,183|PAKISTAN,year,Mha,0.0
+vegetables,irrigation_yield,183|PAKISTAN,year,kton DW/ Mha,652.0234115203491
+vegetables,rain-fed_yield,183|PAKISTAN,year,kton DW/ Mha,1690.0723374200286
+wheat,crop_irr_land_2015,183|PAKISTAN,year,Mha,0.27755097681747126
+wheat,crop_rainfed_land_2015,183|PAKISTAN,year,Mha,0.37843039423301233
+wheat,irrigation_yield,183|PAKISTAN,year,kton DW/ Mha,700.3887389721998
+wheat,rain-fed_yield,183|PAKISTAN,year,kton DW/ Mha,158.05115608875968
+cotton,crop_irr_land_2015,191|PAKISTAN,year,Mha,0.012013466081556082
+cotton,crop_rainfed_land_2015,191|PAKISTAN,year,Mha,1.1708000196814538e-05
+cotton,irrigation_yield,191|PAKISTAN,year,kton DW/ Mha,382.79407724171324
+cotton,rain-fed_yield,191|PAKISTAN,year,kton DW/ Mha,295.1635615589758
+fodder,crop_irr_land_2015,191|PAKISTAN,year,Mha,0.03872769811593517
+fodder,crop_rainfed_land_2015,191|PAKISTAN,year,Mha,0.029501809027182087
+fodder,irrigation_yield,191|PAKISTAN,year,kton DW/ Mha,205.44685412245295
+fodder,rain-fed_yield,191|PAKISTAN,year,kton DW/ Mha,257.87979134858824
+fruit,crop_irr_land_2015,191|PAKISTAN,year,Mha,0.16661999544516942
+fruit,crop_rainfed_land_2015,191|PAKISTAN,year,Mha,8.520299973577259e-05
+fruit,irrigation_yield,191|PAKISTAN,year,kton DW/ Mha,889.5272728332473
+fruit,rain-fed_yield,191|PAKISTAN,year,kton DW/ Mha,1140.7766380906246
+maize,crop_irr_land_2015,191|PAKISTAN,year,Mha,0.0010474620029265434
+maize,crop_rainfed_land_2015,191|PAKISTAN,year,Mha,0.007723765983719379
+maize,irrigation_yield,191|PAKISTAN,year,kton DW/ Mha,535.1358271942363
+maize,rain-fed_yield,191|PAKISTAN,year,kton DW/ Mha,220.74774330878003
+pulses,crop_irr_land_2015,191|PAKISTAN,year,Mha,0.0034085539972372346
+pulses,crop_rainfed_land_2015,191|PAKISTAN,year,Mha,0.045730263029884095
+pulses,irrigation_yield,191|PAKISTAN,year,kton DW/ Mha,305.52367036112014
+pulses,rain-fed_yield,191|PAKISTAN,year,kton DW/ Mha,255.37518531125332
+rice,crop_irr_land_2015,191|PAKISTAN,year,Mha,0.2006821793878931
+rice,crop_rainfed_land_2015,191|PAKISTAN,year,Mha,0.005378139055732489
+rice,irrigation_yield,191|PAKISTAN,year,kton DW/ Mha,1169.5981753490566
+rice,rain-fed_yield,191|PAKISTAN,year,kton DW/ Mha,658.0577979727534
+sugarcane,crop_irr_land_2015,191|PAKISTAN,year,Mha,0.0008120639999634772
+sugarcane,crop_rainfed_land_2015,191|PAKISTAN,year,Mha,0.0
+sugarcane,irrigation_yield,191|PAKISTAN,year,kton DW/ Mha,5198.9481194693035
+sugarcane,rain-fed_yield,191|PAKISTAN,year,kton DW/ Mha,4416.654289857164
+vegetables,crop_irr_land_2015,191|PAKISTAN,year,Mha,0.03890912404256665
+vegetables,crop_rainfed_land_2015,191|PAKISTAN,year,Mha,1.3706000183895231e-05
+vegetables,irrigation_yield,191|PAKISTAN,year,kton DW/ Mha,1467.3624602377836
+vegetables,rain-fed_yield,191|PAKISTAN,year,kton DW/ Mha,1342.3440552369589
+wheat,crop_irr_land_2015,191|PAKISTAN,year,Mha,0.15913404225612818
+wheat,crop_rainfed_land_2015,191|PAKISTAN,year,Mha,0.13345030564170898
+wheat,irrigation_yield,191|PAKISTAN,year,kton DW/ Mha,841.9825768743374
+wheat,rain-fed_yield,191|PAKISTAN,year,kton DW/ Mha,193.37808453315643
+cotton,crop_irr_land_2015,192|PAKISTAN,year,Mha,0.021267533832100626
+cotton,crop_rainfed_land_2015,192|PAKISTAN,year,Mha,1.8000000268220903e-08
+cotton,irrigation_yield,192|PAKISTAN,year,kton DW/ Mha,645.8816649729754
+cotton,rain-fed_yield,192|PAKISTAN,year,kton DW/ Mha,262.38572400618233
+fodder,crop_irr_land_2015,192|PAKISTAN,year,Mha,0.06274337500003532
+fodder,crop_rainfed_land_2015,192|PAKISTAN,year,Mha,0.006676163095850572
+fodder,irrigation_yield,192|PAKISTAN,year,kton DW/ Mha,338.05821325919084
+fodder,rain-fed_yield,192|PAKISTAN,year,kton DW/ Mha,375.62143104216057
+fruit,crop_irr_land_2015,192|PAKISTAN,year,Mha,0.036671616046803523
+fruit,crop_rainfed_land_2015,192|PAKISTAN,year,Mha,1.6099999725818632e-07
+fruit,irrigation_yield,192|PAKISTAN,year,kton DW/ Mha,764.6734643726937
+fruit,rain-fed_yield,192|PAKISTAN,year,kton DW/ Mha,590.7679683682061
+maize,crop_irr_land_2015,192|PAKISTAN,year,Mha,0.000507001995583698
+maize,crop_rainfed_land_2015,192|PAKISTAN,year,Mha,0.0007256050031256677
+maize,irrigation_yield,192|PAKISTAN,year,kton DW/ Mha,502.6591677426733
+maize,rain-fed_yield,192|PAKISTAN,year,kton DW/ Mha,102.33052715699898
+pulses,crop_irr_land_2015,192|PAKISTAN,year,Mha,0.010304665002917202
+pulses,crop_rainfed_land_2015,192|PAKISTAN,year,Mha,0.0024883829932098086
+pulses,irrigation_yield,192|PAKISTAN,year,kton DW/ Mha,323.72601568792857
+pulses,rain-fed_yield,192|PAKISTAN,year,kton DW/ Mha,216.79202428848083
+rice,crop_irr_land_2015,192|PAKISTAN,year,Mha,0.4327874435708695
+rice,crop_rainfed_land_2015,192|PAKISTAN,year,Mha,0.0
+rice,irrigation_yield,192|PAKISTAN,year,kton DW/ Mha,1150.2797979171594
+sugarcane,crop_irr_land_2015,192|PAKISTAN,year,Mha,0.006235151024134233
+sugarcane,crop_rainfed_land_2015,192|PAKISTAN,year,Mha,0.0
+sugarcane,irrigation_yield,192|PAKISTAN,year,kton DW/ Mha,4622.557524869405
+sugarcane,rain-fed_yield,192|PAKISTAN,year,kton DW/ Mha,4523.5508841773035
+vegetables,crop_irr_land_2015,192|PAKISTAN,year,Mha,0.023944793943663834
+vegetables,crop_rainfed_land_2015,192|PAKISTAN,year,Mha,0.0
+vegetables,irrigation_yield,192|PAKISTAN,year,kton DW/ Mha,1173.1482681829145
+wheat,crop_irr_land_2015,192|PAKISTAN,year,Mha,0.2021630956146699
+wheat,crop_rainfed_land_2015,192|PAKISTAN,year,Mha,0.005476878956757784
+wheat,irrigation_yield,192|PAKISTAN,year,kton DW/ Mha,721.5013060539465
+wheat,rain-fed_yield,192|PAKISTAN,year,kton DW/ Mha,157.64199579333894
+cotton,crop_irr_land_2015,201|PAKISTAN,year,Mha,7.686500053167344e-05
+cotton,crop_rainfed_land_2015,201|PAKISTAN,year,Mha,4.010000059753656e-07
+cotton,irrigation_yield,201|PAKISTAN,year,kton DW/ Mha,382.79407724171324
+cotton,rain-fed_yield,201|PAKISTAN,year,kton DW/ Mha,224.94997567879284
+fodder,crop_irr_land_2015,201|PAKISTAN,year,Mha,0.001942236030479595
+fodder,crop_rainfed_land_2015,201|PAKISTAN,year,Mha,0.03181695775667951
+fodder,irrigation_yield,201|PAKISTAN,year,kton DW/ Mha,228.5832507884802
+fodder,rain-fed_yield,201|PAKISTAN,year,kton DW/ Mha,451.15750261494514
+fruit,crop_irr_land_2015,201|PAKISTAN,year,Mha,0.022042052084150613
+fruit,crop_rainfed_land_2015,201|PAKISTAN,year,Mha,3.914300022974611e-05
+fruit,irrigation_yield,201|PAKISTAN,year,kton DW/ Mha,478.25605636217216
+fruit,rain-fed_yield,201|PAKISTAN,year,kton DW/ Mha,1140.7766380906246
+maize,crop_irr_land_2015,201|PAKISTAN,year,Mha,1.661399970985949e-05
+maize,crop_rainfed_land_2015,201|PAKISTAN,year,Mha,0.0024508939920637757
+maize,irrigation_yield,201|PAKISTAN,year,kton DW/ Mha,563.9498753726988
+maize,rain-fed_yield,201|PAKISTAN,year,kton DW/ Mha,230.2985697389442
+pulses,crop_irr_land_2015,201|PAKISTAN,year,Mha,5.998999981209636e-06
+pulses,crop_rainfed_land_2015,201|PAKISTAN,year,Mha,0.0009315110046815127
+pulses,irrigation_yield,201|PAKISTAN,year,kton DW/ Mha,303.6621565640621
+pulses,rain-fed_yield,201|PAKISTAN,year,kton DW/ Mha,147.10489988792742
+rice,crop_irr_land_2015,201|PAKISTAN,year,Mha,0.0003822239981079101
+rice,crop_rainfed_land_2015,201|PAKISTAN,year,Mha,0.0015371840235637129
+rice,irrigation_yield,201|PAKISTAN,year,kton DW/ Mha,1140.332169367746
+rice,rain-fed_yield,201|PAKISTAN,year,kton DW/ Mha,657.976430987541
+sugarcane,crop_irr_land_2015,201|PAKISTAN,year,Mha,3.510999979972839e-06
+sugarcane,crop_rainfed_land_2015,201|PAKISTAN,year,Mha,0.0
+sugarcane,irrigation_yield,201|PAKISTAN,year,kton DW/ Mha,5198.9481194693035
+vegetables,crop_irr_land_2015,201|PAKISTAN,year,Mha,0.007085850051539987
+vegetables,crop_rainfed_land_2015,201|PAKISTAN,year,Mha,1.277400003015995e-05
+vegetables,irrigation_yield,201|PAKISTAN,year,kton DW/ Mha,829.4141008746551
+vegetables,rain-fed_yield,201|PAKISTAN,year,kton DW/ Mha,1243.7238932604312
+wheat,crop_irr_land_2015,201|PAKISTAN,year,Mha,0.00010716299743339418
+wheat,crop_rainfed_land_2015,201|PAKISTAN,year,Mha,0.013246104000725447
+wheat,irrigation_yield,201|PAKISTAN,year,kton DW/ Mha,663.5228881414498
+wheat,rain-fed_yield,201|PAKISTAN,year,kton DW/ Mha,163.3877803041012
+cotton,crop_irr_land_2015,202|PAKISTAN,year,Mha,2.7570000319927927e-06
+cotton,crop_rainfed_land_2015,202|PAKISTAN,year,Mha,0.0
+cotton,irrigation_yield,202|PAKISTAN,year,kton DW/ Mha,481.0191465299842
+fodder,crop_irr_land_2015,202|PAKISTAN,year,Mha,0.0009324450032501668
+fodder,crop_rainfed_land_2015,202|PAKISTAN,year,Mha,0.0011183560014382003
+fodder,irrigation_yield,202|PAKISTAN,year,kton DW/ Mha,556.9012072115459
+fodder,rain-fed_yield,202|PAKISTAN,year,kton DW/ Mha,242.4020172478757
+fruit,crop_irr_land_2015,202|PAKISTAN,year,Mha,0.0011551980057680608
+fruit,crop_rainfed_land_2015,202|PAKISTAN,year,Mha,5.969000091701746e-06
+fruit,irrigation_yield,202|PAKISTAN,year,kton DW/ Mha,1324.0164240513438
+fruit,rain-fed_yield,202|PAKISTAN,year,kton DW/ Mha,590.7679683682061
+maize,crop_irr_land_2015,202|PAKISTAN,year,Mha,0.020733458050521018
+maize,crop_rainfed_land_2015,202|PAKISTAN,year,Mha,9.297699962511658e-05
+maize,irrigation_yield,202|PAKISTAN,year,kton DW/ Mha,432.10034861963146
+maize,rain-fed_yield,202|PAKISTAN,year,kton DW/ Mha,392.8842439936249
+pulses,crop_irr_land_2015,202|PAKISTAN,year,Mha,3.867000008344651e-05
+pulses,crop_rainfed_land_2015,202|PAKISTAN,year,Mha,4.8754000006616114e-05
+pulses,irrigation_yield,202|PAKISTAN,year,kton DW/ Mha,280.75900013883296
+pulses,rain-fed_yield,202|PAKISTAN,year,kton DW/ Mha,309.2707815698022
+rice,crop_irr_land_2015,202|PAKISTAN,year,Mha,0.004795536929321289
+rice,crop_rainfed_land_2015,202|PAKISTAN,year,Mha,0.0
+rice,irrigation_yield,202|PAKISTAN,year,kton DW/ Mha,625.3529499779527
+sugarcane,crop_irr_land_2015,202|PAKISTAN,year,Mha,0.0026574280438897762
+sugarcane,crop_rainfed_land_2015,202|PAKISTAN,year,Mha,0.0
+sugarcane,irrigation_yield,202|PAKISTAN,year,kton DW/ Mha,4377.112957705768
+vegetables,crop_irr_land_2015,202|PAKISTAN,year,Mha,0.0008804979973923415
+vegetables,crop_rainfed_land_2015,202|PAKISTAN,year,Mha,0.0
+vegetables,irrigation_yield,202|PAKISTAN,year,kton DW/ Mha,1135.6750254775238
+vegetables,rain-fed_yield,202|PAKISTAN,year,kton DW/ Mha,2094.5480827833935
+wheat,crop_irr_land_2015,202|PAKISTAN,year,Mha,0.011720328055789467
+wheat,crop_rainfed_land_2015,202|PAKISTAN,year,Mha,0.003049231009470001
+wheat,irrigation_yield,202|PAKISTAN,year,kton DW/ Mha,618.1324101409137
+wheat,rain-fed_yield,202|PAKISTAN,year,kton DW/ Mha,155.80868958813386
+cotton,crop_irr_land_2015,203|PAKISTAN,year,Mha,0.0
+cotton,crop_rainfed_land_2015,203|PAKISTAN,year,Mha,0.0
+cotton,irrigation_yield,203|PAKISTAN,year,kton DW/ Mha,447.45354343706384
+fodder,crop_irr_land_2015,203|PAKISTAN,year,Mha,0.00010145399909526109
+fodder,crop_rainfed_land_2015,203|PAKISTAN,year,Mha,0.0007958449839019776
+fodder,irrigation_yield,203|PAKISTAN,year,kton DW/ Mha,368.90018564378244
+fodder,rain-fed_yield,203|PAKISTAN,year,kton DW/ Mha,359.0619461135479
+fruit,crop_irr_land_2015,203|PAKISTAN,year,Mha,4.162400027371942e-05
+fruit,crop_rainfed_land_2015,203|PAKISTAN,year,Mha,6.600000098347664e-08
+fruit,irrigation_yield,203|PAKISTAN,year,kton DW/ Mha,1182.7490493229118
+fruit,rain-fed_yield,203|PAKISTAN,year,kton DW/ Mha,590.7679683682061
+maize,crop_irr_land_2015,203|PAKISTAN,year,Mha,0.004272584136749505
+maize,crop_rainfed_land_2015,203|PAKISTAN,year,Mha,0.001912903993832618
+maize,irrigation_yield,203|PAKISTAN,year,kton DW/ Mha,1183.101897986295
+maize,rain-fed_yield,203|PAKISTAN,year,kton DW/ Mha,260.47958181397036
+pulses,crop_irr_land_2015,203|PAKISTAN,year,Mha,6.661000146195292e-06
+pulses,crop_rainfed_land_2015,203|PAKISTAN,year,Mha,8.161700095675886e-05
+pulses,irrigation_yield,203|PAKISTAN,year,kton DW/ Mha,184.11244457028081
+pulses,rain-fed_yield,203|PAKISTAN,year,kton DW/ Mha,129.48348736278143
+rice,crop_irr_land_2015,203|PAKISTAN,year,Mha,0.0
+rice,crop_rainfed_land_2015,203|PAKISTAN,year,Mha,0.0
+rice,irrigation_yield,203|PAKISTAN,year,kton DW/ Mha,728.3276722415344
+sugarcane,crop_irr_land_2015,203|PAKISTAN,year,Mha,0.0
+sugarcane,crop_rainfed_land_2015,203|PAKISTAN,year,Mha,0.0
+sugarcane,irrigation_yield,203|PAKISTAN,year,kton DW/ Mha,5198.9481194693035
+vegetables,crop_irr_land_2015,203|PAKISTAN,year,Mha,5.0745998066663735e-05
+vegetables,crop_rainfed_land_2015,203|PAKISTAN,year,Mha,0.0
+vegetables,irrigation_yield,203|PAKISTAN,year,kton DW/ Mha,1355.7675657650616
+vegetables,rain-fed_yield,203|PAKISTAN,year,kton DW/ Mha,1451.1303665220864
+wheat,crop_irr_land_2015,203|PAKISTAN,year,Mha,0.010514419862372651
+wheat,crop_rainfed_land_2015,203|PAKISTAN,year,Mha,0.00863767089826584
+wheat,irrigation_yield,203|PAKISTAN,year,kton DW/ Mha,342.3654351793256
+wheat,rain-fed_yield,203|PAKISTAN,year,kton DW/ Mha,220.15984084634047
+cotton,crop_irr_land_2015,204|PAKISTAN,year,Mha,0.0017892289809399097
+cotton,crop_rainfed_land_2015,204|PAKISTAN,year,Mha,0.0
+cotton,irrigation_yield,204|PAKISTAN,year,kton DW/ Mha,481.075800582055
+fodder,crop_irr_land_2015,204|PAKISTAN,year,Mha,0.13071899494568037
+fodder,crop_rainfed_land_2015,204|PAKISTAN,year,Mha,0.03119810485996358
+fodder,irrigation_yield,204|PAKISTAN,year,kton DW/ Mha,206.2458786881724
+fodder,rain-fed_yield,204|PAKISTAN,year,kton DW/ Mha,298.47935315303414
+fruit,crop_irr_land_2015,204|PAKISTAN,year,Mha,0.01741783100234851
+fruit,crop_rainfed_land_2015,204|PAKISTAN,year,Mha,0.00025883799234330653
+fruit,irrigation_yield,204|PAKISTAN,year,kton DW/ Mha,1550.6320335195544
+fruit,rain-fed_yield,204|PAKISTAN,year,kton DW/ Mha,590.7679683682061
+maize,crop_irr_land_2015,204|PAKISTAN,year,Mha,0.07138532057552621
+maize,crop_rainfed_land_2015,204|PAKISTAN,year,Mha,0.04655230412875049
+maize,irrigation_yield,204|PAKISTAN,year,kton DW/ Mha,616.866023761767
+maize,rain-fed_yield,204|PAKISTAN,year,kton DW/ Mha,129.44562202746656
+pulses,crop_irr_land_2015,204|PAKISTAN,year,Mha,0.014395840991303475
+pulses,crop_rainfed_land_2015,204|PAKISTAN,year,Mha,0.03408059814039066
+pulses,irrigation_yield,204|PAKISTAN,year,kton DW/ Mha,280.7772244958838
+pulses,rain-fed_yield,204|PAKISTAN,year,kton DW/ Mha,159.98875793075038
+rice,crop_irr_land_2015,204|PAKISTAN,year,Mha,0.022176001172133687
+rice,crop_rainfed_land_2015,204|PAKISTAN,year,Mha,3.127000112533569e-06
+rice,irrigation_yield,204|PAKISTAN,year,kton DW/ Mha,597.2565098932231
+rice,rain-fed_yield,204|PAKISTAN,year,kton DW/ Mha,667.8845849489929
+sugarcane,crop_irr_land_2015,204|PAKISTAN,year,Mha,0.0347411211966332
+sugarcane,crop_rainfed_land_2015,204|PAKISTAN,year,Mha,6.610000085830688e-07
+sugarcane,irrigation_yield,204|PAKISTAN,year,kton DW/ Mha,3871.8830403211427
+sugarcane,rain-fed_yield,204|PAKISTAN,year,kton DW/ Mha,4523.5508841773035
+vegetables,crop_irr_land_2015,204|PAKISTAN,year,Mha,0.022950995071085546
+vegetables,crop_rainfed_land_2015,204|PAKISTAN,year,Mha,5.040000042319298e-07
+vegetables,irrigation_yield,204|PAKISTAN,year,kton DW/ Mha,1009.2654211787325
+vegetables,rain-fed_yield,204|PAKISTAN,year,kton DW/ Mha,1190.0016751300832
+wheat,crop_irr_land_2015,204|PAKISTAN,year,Mha,0.12924586641815722
+wheat,crop_rainfed_land_2015,204|PAKISTAN,year,Mha,0.16590136595769847
+wheat,irrigation_yield,204|PAKISTAN,year,kton DW/ Mha,446.5443731409059
+wheat,rain-fed_yield,204|PAKISTAN,year,kton DW/ Mha,83.5574426920476
+cotton,crop_irr_land_2015,205|PAKISTAN,year,Mha,0.018164033151445165
+cotton,crop_rainfed_land_2015,205|PAKISTAN,year,Mha,0.0
+cotton,irrigation_yield,205|PAKISTAN,year,kton DW/ Mha,373.40583302426677
+cotton,rain-fed_yield,205|PAKISTAN,year,kton DW/ Mha,262.38572400618233
+fodder,crop_irr_land_2015,205|PAKISTAN,year,Mha,0.01287228912714921
+fodder,crop_rainfed_land_2015,205|PAKISTAN,year,Mha,0.11498579402661674
+fodder,irrigation_yield,205|PAKISTAN,year,kton DW/ Mha,316.33219944133003
+fodder,rain-fed_yield,205|PAKISTAN,year,kton DW/ Mha,138.85161247937188
+fruit,crop_irr_land_2015,205|PAKISTAN,year,Mha,0.010138119009652509
+fruit,crop_rainfed_land_2015,205|PAKISTAN,year,Mha,3.5610000441223387e-06
+fruit,irrigation_yield,205|PAKISTAN,year,kton DW/ Mha,1304.1387303132858
+fruit,rain-fed_yield,205|PAKISTAN,year,kton DW/ Mha,419.70162112591174
+maize,crop_irr_land_2015,205|PAKISTAN,year,Mha,0.005036804041031301
+maize,crop_rainfed_land_2015,205|PAKISTAN,year,Mha,0.07189882614645823
+maize,irrigation_yield,205|PAKISTAN,year,kton DW/ Mha,493.7190993382136
+maize,rain-fed_yield,205|PAKISTAN,year,kton DW/ Mha,150.5641969346608
+pulses,crop_irr_land_2015,205|PAKISTAN,year,Mha,0.07506856644446538
+pulses,crop_rainfed_land_2015,205|PAKISTAN,year,Mha,0.16390926625069382
+pulses,irrigation_yield,205|PAKISTAN,year,kton DW/ Mha,165.86024848116628
+pulses,rain-fed_yield,205|PAKISTAN,year,kton DW/ Mha,201.98003095624645
+rice,crop_irr_land_2015,205|PAKISTAN,year,Mha,0.006005969991872311
+rice,crop_rainfed_land_2015,205|PAKISTAN,year,Mha,0.0
+rice,irrigation_yield,205|PAKISTAN,year,kton DW/ Mha,584.2539042676837
+sugarcane,crop_irr_land_2015,205|PAKISTAN,year,Mha,0.051567992504251745
+sugarcane,crop_rainfed_land_2015,205|PAKISTAN,year,Mha,0.0
+sugarcane,irrigation_yield,205|PAKISTAN,year,kton DW/ Mha,4008.9909944012693
+vegetables,crop_irr_land_2015,205|PAKISTAN,year,Mha,0.006529260984338372
+vegetables,crop_rainfed_land_2015,205|PAKISTAN,year,Mha,0.0
+vegetables,irrigation_yield,205|PAKISTAN,year,kton DW/ Mha,1114.8830519019227
+vegetables,rain-fed_yield,205|PAKISTAN,year,kton DW/ Mha,1958.3254038217822
+wheat,crop_irr_land_2015,205|PAKISTAN,year,Mha,0.12970560985685253
+wheat,crop_rainfed_land_2015,205|PAKISTAN,year,Mha,0.49754311713367816
+wheat,irrigation_yield,205|PAKISTAN,year,kton DW/ Mha,608.172139166468
+wheat,rain-fed_yield,205|PAKISTAN,year,kton DW/ Mha,98.25823619689024
+cotton,crop_irr_land_2015,206|PAKISTAN,year,Mha,0.10429857276542423
+cotton,crop_rainfed_land_2015,206|PAKISTAN,year,Mha,0.0
+cotton,irrigation_yield,206|PAKISTAN,year,kton DW/ Mha,500.2791266796686
+cotton,rain-fed_yield,206|PAKISTAN,year,kton DW/ Mha,132.17657155205194
+fodder,crop_irr_land_2015,206|PAKISTAN,year,Mha,0.01752100999588646
+fodder,crop_rainfed_land_2015,206|PAKISTAN,year,Mha,0.01533216289469622
+fodder,irrigation_yield,206|PAKISTAN,year,kton DW/ Mha,336.8855804333278
+fodder,rain-fed_yield,206|PAKISTAN,year,kton DW/ Mha,323.7216497612651
+fruit,crop_irr_land_2015,206|PAKISTAN,year,Mha,0.012629119062220156
+fruit,crop_rainfed_land_2015,206|PAKISTAN,year,Mha,9.72999990284443e-07
+fruit,irrigation_yield,206|PAKISTAN,year,kton DW/ Mha,1600.206630652254
+fruit,rain-fed_yield,206|PAKISTAN,year,kton DW/ Mha,590.7679683682061
+maize,crop_irr_land_2015,206|PAKISTAN,year,Mha,0.004611629998707473
+maize,crop_rainfed_land_2015,206|PAKISTAN,year,Mha,0.014749289970083833
+maize,irrigation_yield,206|PAKISTAN,year,kton DW/ Mha,617.8510613911344
+maize,rain-fed_yield,206|PAKISTAN,year,kton DW/ Mha,155.10723196195468
+pulses,crop_irr_land_2015,206|PAKISTAN,year,Mha,0.031809976981698566
+pulses,crop_rainfed_land_2015,206|PAKISTAN,year,Mha,0.018229696943281515
+pulses,irrigation_yield,206|PAKISTAN,year,kton DW/ Mha,266.4452239546701
+pulses,rain-fed_yield,206|PAKISTAN,year,kton DW/ Mha,322.2276454461715
+rice,crop_irr_land_2015,206|PAKISTAN,year,Mha,0.0568803308822155
+rice,crop_rainfed_land_2015,206|PAKISTAN,year,Mha,3.747999908402562e-05
+rice,irrigation_yield,206|PAKISTAN,year,kton DW/ Mha,689.9448801766595
+rice,rain-fed_yield,206|PAKISTAN,year,kton DW/ Mha,667.8845849489929
+sugarcane,crop_irr_land_2015,206|PAKISTAN,year,Mha,0.02340059407883495
+sugarcane,crop_rainfed_land_2015,206|PAKISTAN,year,Mha,0.0
+sugarcane,irrigation_yield,206|PAKISTAN,year,kton DW/ Mha,5370.937142898197
+vegetables,crop_irr_land_2015,206|PAKISTAN,year,Mha,0.004782929024229943
+vegetables,crop_rainfed_land_2015,206|PAKISTAN,year,Mha,0.0
+vegetables,irrigation_yield,206|PAKISTAN,year,kton DW/ Mha,808.5228058547763
+vegetables,rain-fed_yield,206|PAKISTAN,year,kton DW/ Mha,1683.3477042553
+wheat,crop_irr_land_2015,206|PAKISTAN,year,Mha,0.26365345997511586
+wheat,crop_rainfed_land_2015,206|PAKISTAN,year,Mha,0.2384087019391742
+wheat,irrigation_yield,206|PAKISTAN,year,kton DW/ Mha,740.9864657203307
+wheat,rain-fed_yield,206|PAKISTAN,year,kton DW/ Mha,148.89918745733382
+cotton,crop_irr_land_2015,211|PAKISTAN,year,Mha,5.900800099633634e-05
+cotton,crop_rainfed_land_2015,211|PAKISTAN,year,Mha,0.0
+cotton,irrigation_yield,211|PAKISTAN,year,kton DW/ Mha,481.0191465299842
+cotton,rain-fed_yield,211|PAKISTAN,year,kton DW/ Mha,262.38572400618233
+fodder,crop_irr_land_2015,211|PAKISTAN,year,Mha,0.12129298913727166
+fodder,crop_rainfed_land_2015,211|PAKISTAN,year,Mha,0.012568906987052262
+fodder,irrigation_yield,211|PAKISTAN,year,kton DW/ Mha,791.8617089886585
+fodder,rain-fed_yield,211|PAKISTAN,year,kton DW/ Mha,188.0570628602489
+fruit,crop_irr_land_2015,211|PAKISTAN,year,Mha,0.04191975201169319
+fruit,crop_rainfed_land_2015,211|PAKISTAN,year,Mha,0.00010262900042712688
+fruit,irrigation_yield,211|PAKISTAN,year,kton DW/ Mha,1067.303042894984
+fruit,rain-fed_yield,211|PAKISTAN,year,kton DW/ Mha,590.7679683682061
+maize,crop_irr_land_2015,211|PAKISTAN,year,Mha,0.21089117515555264
+maize,crop_rainfed_land_2015,211|PAKISTAN,year,Mha,0.005071691001245156
+maize,irrigation_yield,211|PAKISTAN,year,kton DW/ Mha,672.3773888604254
+maize,rain-fed_yield,211|PAKISTAN,year,kton DW/ Mha,387.7317538749934
+pulses,crop_irr_land_2015,211|PAKISTAN,year,Mha,0.0025449310114149747
+pulses,crop_rainfed_land_2015,211|PAKISTAN,year,Mha,0.0033592570134397598
+pulses,irrigation_yield,211|PAKISTAN,year,kton DW/ Mha,280.75900013883296
+pulses,rain-fed_yield,211|PAKISTAN,year,kton DW/ Mha,238.83278992714838
+rice,crop_irr_land_2015,211|PAKISTAN,year,Mha,0.03488734585560143
+rice,crop_rainfed_land_2015,211|PAKISTAN,year,Mha,0.0
+rice,irrigation_yield,211|PAKISTAN,year,kton DW/ Mha,636.1941554671114
+sugarcane,crop_irr_land_2015,211|PAKISTAN,year,Mha,0.07862484848673224
+sugarcane,crop_rainfed_land_2015,211|PAKISTAN,year,Mha,4.699999988079071e-08
+sugarcane,irrigation_yield,211|PAKISTAN,year,kton DW/ Mha,4506.000882480314
+sugarcane,rain-fed_yield,211|PAKISTAN,year,kton DW/ Mha,4523.5508841773035
+vegetables,crop_irr_land_2015,211|PAKISTAN,year,Mha,0.04876974002787501
+vegetables,crop_rainfed_land_2015,211|PAKISTAN,year,Mha,1.5009999462962152e-06
+vegetables,irrigation_yield,211|PAKISTAN,year,kton DW/ Mha,1235.9383174508591
+vegetables,rain-fed_yield,211|PAKISTAN,year,kton DW/ Mha,1513.263747308717
+wheat,crop_irr_land_2015,211|PAKISTAN,year,Mha,0.25986263937616216
+wheat,crop_rainfed_land_2015,211|PAKISTAN,year,Mha,0.07778822298902863
+wheat,irrigation_yield,211|PAKISTAN,year,kton DW/ Mha,470.1544872886843
+wheat,rain-fed_yield,211|PAKISTAN,year,kton DW/ Mha,113.38653833192484
+cotton,crop_irr_land_2015,221|PAKISTAN,year,Mha,2.900000043213367e-07
+cotton,crop_rainfed_land_2015,221|PAKISTAN,year,Mha,0.0
+cotton,irrigation_yield,221|PAKISTAN,year,kton DW/ Mha,447.45354343706384
+fodder,crop_irr_land_2015,221|PAKISTAN,year,Mha,0.00010260399885565043
+fodder,crop_rainfed_land_2015,221|PAKISTAN,year,Mha,1.738299993865192e-05
+fodder,irrigation_yield,221|PAKISTAN,year,kton DW/ Mha,368.90018564378244
+fodder,rain-fed_yield,221|PAKISTAN,year,kton DW/ Mha,359.0619461135479
+fruit,crop_irr_land_2015,221|PAKISTAN,year,Mha,2.602600001528859e-05
+fruit,crop_rainfed_land_2015,221|PAKISTAN,year,Mha,0.00016059999972581863
+fruit,irrigation_yield,221|PAKISTAN,year,kton DW/ Mha,1182.7490493229118
+fruit,rain-fed_yield,221|PAKISTAN,year,kton DW/ Mha,590.7679683682061
+maize,crop_irr_land_2015,221|PAKISTAN,year,Mha,0.002809405957069993
+maize,crop_rainfed_land_2015,221|PAKISTAN,year,Mha,2.900000043213367e-07
+maize,irrigation_yield,221|PAKISTAN,year,kton DW/ Mha,1367.3055483463
+maize,rain-fed_yield,221|PAKISTAN,year,kton DW/ Mha,190.17553520277417
+pulses,crop_irr_land_2015,221|PAKISTAN,year,Mha,5.8640000285208225e-06
+pulses,crop_rainfed_land_2015,221|PAKISTAN,year,Mha,2.5200000375509265e-07
+pulses,irrigation_yield,221|PAKISTAN,year,kton DW/ Mha,184.11244457028081
+pulses,rain-fed_yield,221|PAKISTAN,year,kton DW/ Mha,184.7745881476978
+rice,crop_irr_land_2015,221|PAKISTAN,year,Mha,1.3434000101089478e-05
+rice,crop_rainfed_land_2015,221|PAKISTAN,year,Mha,0.0
+rice,irrigation_yield,221|PAKISTAN,year,kton DW/ Mha,728.3276722415344
+sugarcane,crop_irr_land_2015,221|PAKISTAN,year,Mha,0.0
+sugarcane,crop_rainfed_land_2015,221|PAKISTAN,year,Mha,0.0
+sugarcane,irrigation_yield,221|PAKISTAN,year,kton DW/ Mha,5198.9481194693035
+vegetables,crop_irr_land_2015,221|PAKISTAN,year,Mha,0.0004081680020222067
+vegetables,crop_rainfed_land_2015,221|PAKISTAN,year,Mha,4.4527000350132584e-05
+vegetables,irrigation_yield,221|PAKISTAN,year,kton DW/ Mha,1355.7675657650616
+vegetables,rain-fed_yield,221|PAKISTAN,year,kton DW/ Mha,1451.1303665220864
+wheat,crop_irr_land_2015,221|PAKISTAN,year,Mha,4.326000111997128e-06
+wheat,crop_rainfed_land_2015,221|PAKISTAN,year,Mha,0.003452918015746027
+wheat,irrigation_yield,221|PAKISTAN,year,kton DW/ Mha,901.0996696959284
+wheat,rain-fed_yield,221|PAKISTAN,year,kton DW/ Mha,118.87782379012388
+cotton,crop_irr_land_2015,222|PAKISTAN,year,Mha,6.36300011858344e-06
+cotton,crop_rainfed_land_2015,222|PAKISTAN,year,Mha,0.0
+cotton,irrigation_yield,222|PAKISTAN,year,kton DW/ Mha,481.0191465299842
+fodder,crop_irr_land_2015,222|PAKISTAN,year,Mha,0.005267997968598157
+fodder,crop_rainfed_land_2015,222|PAKISTAN,year,Mha,0.012200210042499752
+fodder,irrigation_yield,222|PAKISTAN,year,kton DW/ Mha,447.00022311157113
+fodder,rain-fed_yield,222|PAKISTAN,year,kton DW/ Mha,242.4020172478757
+fruit,crop_irr_land_2015,222|PAKISTAN,year,Mha,0.005391438952576815
+fruit,crop_rainfed_land_2015,222|PAKISTAN,year,Mha,2.5382000355273484e-05
+fruit,irrigation_yield,222|PAKISTAN,year,kton DW/ Mha,1320.1276898040137
+fruit,rain-fed_yield,222|PAKISTAN,year,kton DW/ Mha,590.7679683682061
+maize,crop_irr_land_2015,222|PAKISTAN,year,Mha,0.12093498734992265
+maize,crop_rainfed_land_2015,222|PAKISTAN,year,Mha,0.00880877500023745
+maize,irrigation_yield,222|PAKISTAN,year,kton DW/ Mha,454.9544601547962
+maize,rain-fed_yield,222|PAKISTAN,year,kton DW/ Mha,387.0474062758343
+pulses,crop_irr_land_2015,222|PAKISTAN,year,Mha,0.00011680500079080463
+pulses,crop_rainfed_land_2015,222|PAKISTAN,year,Mha,0.00042341100125506523
+pulses,irrigation_yield,222|PAKISTAN,year,kton DW/ Mha,280.75900013883296
+pulses,rain-fed_yield,222|PAKISTAN,year,kton DW/ Mha,151.70558118264927
+rice,crop_irr_land_2015,222|PAKISTAN,year,Mha,0.007746180019907654
+rice,crop_rainfed_land_2015,222|PAKISTAN,year,Mha,0.0
+rice,irrigation_yield,222|PAKISTAN,year,kton DW/ Mha,625.3529499779527
+sugarcane,crop_irr_land_2015,222|PAKISTAN,year,Mha,0.0016045099788223952
+sugarcane,crop_rainfed_land_2015,222|PAKISTAN,year,Mha,0.0
+sugarcane,irrigation_yield,222|PAKISTAN,year,kton DW/ Mha,3001.8126636765583
+vegetables,crop_irr_land_2015,222|PAKISTAN,year,Mha,0.007332882040755079
+vegetables,crop_rainfed_land_2015,222|PAKISTAN,year,Mha,4.850000079721212e-07
+vegetables,irrigation_yield,222|PAKISTAN,year,kton DW/ Mha,1135.6750254775238
+vegetables,rain-fed_yield,222|PAKISTAN,year,kton DW/ Mha,1424.282128030255
+wheat,crop_irr_land_2015,222|PAKISTAN,year,Mha,0.014328892762140036
+wheat,crop_rainfed_land_2015,222|PAKISTAN,year,Mha,0.04016612014197685
+wheat,irrigation_yield,222|PAKISTAN,year,kton DW/ Mha,476.113109043559
+wheat,rain-fed_yield,222|PAKISTAN,year,kton DW/ Mha,119.4897871177328
+cotton,crop_irr_land_2015,223|PAKISTAN,year,Mha,8.07600016221404e-06
+cotton,crop_rainfed_land_2015,223|PAKISTAN,year,Mha,0.0
+cotton,irrigation_yield,223|PAKISTAN,year,kton DW/ Mha,481.0191465299842
+cotton,rain-fed_yield,223|PAKISTAN,year,kton DW/ Mha,262.38572400618233
+fodder,crop_irr_land_2015,223|PAKISTAN,year,Mha,0.017678252962523254
+fodder,crop_rainfed_land_2015,223|PAKISTAN,year,Mha,0.005445702961982265
+fodder,irrigation_yield,223|PAKISTAN,year,kton DW/ Mha,452.65437574214445
+fodder,rain-fed_yield,223|PAKISTAN,year,kton DW/ Mha,177.708876751236
+fruit,crop_irr_land_2015,223|PAKISTAN,year,Mha,0.002300092003793344
+fruit,crop_rainfed_land_2015,223|PAKISTAN,year,Mha,1.3552000245675444e-05
+fruit,irrigation_yield,223|PAKISTAN,year,kton DW/ Mha,1320.1276898040137
+fruit,rain-fed_yield,223|PAKISTAN,year,kton DW/ Mha,590.7679683682061
+maize,crop_irr_land_2015,223|PAKISTAN,year,Mha,0.06306594444589436
+maize,crop_rainfed_land_2015,223|PAKISTAN,year,Mha,0.0160095660286881
+maize,irrigation_yield,223|PAKISTAN,year,kton DW/ Mha,476.81322183992285
+maize,rain-fed_yield,223|PAKISTAN,year,kton DW/ Mha,303.0074875372062
+pulses,crop_irr_land_2015,223|PAKISTAN,year,Mha,0.00017602900038681923
+pulses,crop_rainfed_land_2015,223|PAKISTAN,year,Mha,0.0002695490019784867
+pulses,irrigation_yield,223|PAKISTAN,year,kton DW/ Mha,280.75900013883296
+pulses,rain-fed_yield,223|PAKISTAN,year,kton DW/ Mha,148.85751599660313
+rice,crop_irr_land_2015,223|PAKISTAN,year,Mha,0.0005700509967517853
+rice,crop_rainfed_land_2015,223|PAKISTAN,year,Mha,0.0
+rice,irrigation_yield,223|PAKISTAN,year,kton DW/ Mha,625.3529499779527
+sugarcane,crop_irr_land_2015,223|PAKISTAN,year,Mha,0.001358233995056227
+sugarcane,crop_rainfed_land_2015,223|PAKISTAN,year,Mha,0.0
+sugarcane,irrigation_yield,223|PAKISTAN,year,kton DW/ Mha,3599.794126401989
+vegetables,crop_irr_land_2015,223|PAKISTAN,year,Mha,0.0024224580041106794
+vegetables,crop_rainfed_land_2015,223|PAKISTAN,year,Mha,0.0
+vegetables,irrigation_yield,223|PAKISTAN,year,kton DW/ Mha,1135.6750254775238
+vegetables,rain-fed_yield,223|PAKISTAN,year,kton DW/ Mha,1480.653971832623
+wheat,crop_irr_land_2015,223|PAKISTAN,year,Mha,0.02793474995078802
+wheat,crop_rainfed_land_2015,223|PAKISTAN,year,Mha,0.038134775091183036
+wheat,irrigation_yield,223|PAKISTAN,year,kton DW/ Mha,359.4739727236637
+wheat,rain-fed_yield,223|PAKISTAN,year,kton DW/ Mha,90.08564972290208
+cotton,crop_irr_land_2015,231|PAKISTAN,year,Mha,0.0
+cotton,crop_rainfed_land_2015,231|PAKISTAN,year,Mha,0.0
+cotton,irrigation_yield,231|PAKISTAN,year,kton DW/ Mha,447.45354343706384
+fodder,crop_irr_land_2015,231|PAKISTAN,year,Mha,0.0
+fodder,crop_rainfed_land_2015,231|PAKISTAN,year,Mha,0.0
+fodder,irrigation_yield,231|PAKISTAN,year,kton DW/ Mha,368.90018564378244
+fruit,crop_irr_land_2015,231|PAKISTAN,year,Mha,0.0
+fruit,crop_rainfed_land_2015,231|PAKISTAN,year,Mha,0.0
+fruit,irrigation_yield,231|PAKISTAN,year,kton DW/ Mha,1182.7490493229118
+maize,crop_irr_land_2015,231|PAKISTAN,year,Mha,0.0
+maize,crop_rainfed_land_2015,231|PAKISTAN,year,Mha,2.8899999199807647e-06
+maize,irrigation_yield,231|PAKISTAN,year,kton DW/ Mha,1367.3055483463
+maize,rain-fed_yield,231|PAKISTAN,year,kton DW/ Mha,190.17553520277417
+pulses,crop_irr_land_2015,231|PAKISTAN,year,Mha,0.0
+pulses,crop_rainfed_land_2015,231|PAKISTAN,year,Mha,5.740000140666962e-07
+pulses,irrigation_yield,231|PAKISTAN,year,kton DW/ Mha,184.11244457028081
+pulses,rain-fed_yield,231|PAKISTAN,year,kton DW/ Mha,184.7745881476978
+rice,crop_irr_land_2015,231|PAKISTAN,year,Mha,0.0
+rice,crop_rainfed_land_2015,231|PAKISTAN,year,Mha,0.0
+rice,irrigation_yield,231|PAKISTAN,year,kton DW/ Mha,728.3276722415344
+sugarcane,crop_irr_land_2015,231|PAKISTAN,year,Mha,0.0
+sugarcane,crop_rainfed_land_2015,231|PAKISTAN,year,Mha,0.0
+sugarcane,irrigation_yield,231|PAKISTAN,year,kton DW/ Mha,5198.9481194693035
+vegetables,crop_irr_land_2015,231|PAKISTAN,year,Mha,0.0
+vegetables,crop_rainfed_land_2015,231|PAKISTAN,year,Mha,6.509999949485064e-07
+vegetables,irrigation_yield,231|PAKISTAN,year,kton DW/ Mha,1355.7675657650616
+vegetables,rain-fed_yield,231|PAKISTAN,year,kton DW/ Mha,1451.1303665220864
+wheat,crop_irr_land_2015,231|PAKISTAN,year,Mha,0.0
+wheat,crop_rainfed_land_2015,231|PAKISTAN,year,Mha,2.2399000670015808e-05
+wheat,irrigation_yield,231|PAKISTAN,year,kton DW/ Mha,901.0996696959284
+wheat,rain-fed_yield,231|PAKISTAN,year,kton DW/ Mha,114.87407262997145
+cotton,crop_irr_land_2015,241|PAKISTAN,year,Mha,0.0
+cotton,crop_rainfed_land_2015,241|PAKISTAN,year,Mha,0.0
+cotton,irrigation_yield,241|PAKISTAN,year,kton DW/ Mha,447.45354343706384
+fodder,crop_irr_land_2015,241|PAKISTAN,year,Mha,0.0
+fodder,crop_rainfed_land_2015,241|PAKISTAN,year,Mha,0.0
+fodder,irrigation_yield,241|PAKISTAN,year,kton DW/ Mha,368.90018564378244
+fruit,crop_irr_land_2015,241|PAKISTAN,year,Mha,0.0
+fruit,crop_rainfed_land_2015,241|PAKISTAN,year,Mha,0.0
+fruit,irrigation_yield,241|PAKISTAN,year,kton DW/ Mha,1182.7490493229118
+maize,crop_irr_land_2015,241|PAKISTAN,year,Mha,0.0
+maize,crop_rainfed_land_2015,241|PAKISTAN,year,Mha,3.5958999019861225e-05
+maize,irrigation_yield,241|PAKISTAN,year,kton DW/ Mha,1367.3055483463
+maize,rain-fed_yield,241|PAKISTAN,year,kton DW/ Mha,190.17553520277417
+pulses,crop_irr_land_2015,241|PAKISTAN,year,Mha,0.0
+pulses,crop_rainfed_land_2015,241|PAKISTAN,year,Mha,2.0760000807046886e-06
+pulses,irrigation_yield,241|PAKISTAN,year,kton DW/ Mha,184.11244457028081
+pulses,rain-fed_yield,241|PAKISTAN,year,kton DW/ Mha,184.7745881476978
+rice,crop_irr_land_2015,241|PAKISTAN,year,Mha,0.0
+rice,crop_rainfed_land_2015,241|PAKISTAN,year,Mha,4.270000076293945e-07
+rice,irrigation_yield,241|PAKISTAN,year,kton DW/ Mha,728.3276722415344
+rice,rain-fed_yield,241|PAKISTAN,year,kton DW/ Mha,667.8845849489929
+sugarcane,crop_irr_land_2015,241|PAKISTAN,year,Mha,0.0
+sugarcane,crop_rainfed_land_2015,241|PAKISTAN,year,Mha,0.0
+sugarcane,irrigation_yield,241|PAKISTAN,year,kton DW/ Mha,5198.9481194693035
+vegetables,crop_irr_land_2015,241|PAKISTAN,year,Mha,0.0
+vegetables,crop_rainfed_land_2015,241|PAKISTAN,year,Mha,2.307000000700355e-06
+vegetables,irrigation_yield,241|PAKISTAN,year,kton DW/ Mha,1355.7675657650616
+vegetables,rain-fed_yield,241|PAKISTAN,year,kton DW/ Mha,1451.1303665220864
+wheat,crop_irr_land_2015,241|PAKISTAN,year,Mha,0.0
+wheat,crop_rainfed_land_2015,241|PAKISTAN,year,Mha,0.0003883219978450984
+wheat,irrigation_yield,241|PAKISTAN,year,kton DW/ Mha,901.0996696959284
+wheat,rain-fed_yield,241|PAKISTAN,year,kton DW/ Mha,114.87407262997145
+cotton,crop_irr_land_2015,251|PAKISTAN,year,Mha,0.2641931607616425
+cotton,crop_rainfed_land_2015,251|PAKISTAN,year,Mha,0.0
+cotton,irrigation_yield,251|PAKISTAN,year,kton DW/ Mha,571.264676263066
+cotton,rain-fed_yield,251|PAKISTAN,year,kton DW/ Mha,262.38572400618233
+fodder,crop_irr_land_2015,251|PAKISTAN,year,Mha,0.11051765293980882
+fodder,crop_rainfed_land_2015,251|PAKISTAN,year,Mha,0.016134480037608
+fodder,irrigation_yield,251|PAKISTAN,year,kton DW/ Mha,369.38164725325277
+fodder,rain-fed_yield,251|PAKISTAN,year,kton DW/ Mha,629.8252253829393
+fruit,crop_irr_land_2015,251|PAKISTAN,year,Mha,0.056748635815086886
+fruit,crop_rainfed_land_2015,251|PAKISTAN,year,Mha,9.600000143051147e-08
+fruit,irrigation_yield,251|PAKISTAN,year,kton DW/ Mha,986.1984545605704
+fruit,rain-fed_yield,251|PAKISTAN,year,kton DW/ Mha,590.7679683682061
+maize,crop_irr_land_2015,251|PAKISTAN,year,Mha,0.0017160029922345282
+maize,crop_rainfed_land_2015,251|PAKISTAN,year,Mha,0.0021387609770039465
+maize,irrigation_yield,251|PAKISTAN,year,kton DW/ Mha,349.69136875056216
+maize,rain-fed_yield,251|PAKISTAN,year,kton DW/ Mha,106.24659725703964
+pulses,crop_irr_land_2015,251|PAKISTAN,year,Mha,0.005345420999511183
+pulses,crop_rainfed_land_2015,251|PAKISTAN,year,Mha,0.003226620016392619
+pulses,irrigation_yield,251|PAKISTAN,year,kton DW/ Mha,399.98399933088507
+pulses,rain-fed_yield,251|PAKISTAN,year,kton DW/ Mha,230.09779198206786
+rice,crop_irr_land_2015,251|PAKISTAN,year,Mha,0.03114138286755502
+rice,crop_rainfed_land_2015,251|PAKISTAN,year,Mha,0.0
+rice,irrigation_yield,251|PAKISTAN,year,kton DW/ Mha,834.7923819257313
+sugarcane,crop_irr_land_2015,251|PAKISTAN,year,Mha,0.11368470711954116
+sugarcane,crop_rainfed_land_2015,251|PAKISTAN,year,Mha,0.0
+sugarcane,irrigation_yield,251|PAKISTAN,year,kton DW/ Mha,5173.826710122291
+vegetables,crop_irr_land_2015,251|PAKISTAN,year,Mha,0.04249109796630531
+vegetables,crop_rainfed_land_2015,251|PAKISTAN,year,Mha,3.744000091552734e-06
+vegetables,irrigation_yield,251|PAKISTAN,year,kton DW/ Mha,1215.7801394112817
+vegetables,rain-fed_yield,251|PAKISTAN,year,kton DW/ Mha,1451.1303665220864
+wheat,crop_irr_land_2015,251|PAKISTAN,year,Mha,0.30713872562027195
+wheat,crop_rainfed_land_2015,251|PAKISTAN,year,Mha,0.06430069613997713
+wheat,irrigation_yield,251|PAKISTAN,year,kton DW/ Mha,891.2997801680687
+wheat,rain-fed_yield,251|PAKISTAN,year,kton DW/ Mha,209.4564368722268
+cotton,crop_irr_land_2015,252|PAKISTAN,year,Mha,0.04552693708833724
+cotton,crop_rainfed_land_2015,252|PAKISTAN,year,Mha,2.3000000342726707e-08
+cotton,irrigation_yield,252|PAKISTAN,year,kton DW/ Mha,693.4340438344318
+cotton,rain-fed_yield,252|PAKISTAN,year,kton DW/ Mha,262.38572400618233
+fodder,crop_irr_land_2015,252|PAKISTAN,year,Mha,0.07977518774059787
+fodder,crop_rainfed_land_2015,252|PAKISTAN,year,Mha,0.012896073223812953
+fodder,irrigation_yield,252|PAKISTAN,year,kton DW/ Mha,357.47937486680377
+fodder,rain-fed_yield,252|PAKISTAN,year,kton DW/ Mha,490.41653134044617
+fruit,crop_irr_land_2015,252|PAKISTAN,year,Mha,0.02991818503250964
+fruit,crop_rainfed_land_2015,252|PAKISTAN,year,Mha,1.8700000189244746e-06
+fruit,irrigation_yield,252|PAKISTAN,year,kton DW/ Mha,896.1952392877048
+fruit,rain-fed_yield,252|PAKISTAN,year,kton DW/ Mha,590.7679683682061
+maize,crop_irr_land_2015,252|PAKISTAN,year,Mha,0.0014917940013831853
+maize,crop_rainfed_land_2015,252|PAKISTAN,year,Mha,0.0008165890004158766
+maize,irrigation_yield,252|PAKISTAN,year,kton DW/ Mha,447.54600360212714
+maize,rain-fed_yield,252|PAKISTAN,year,kton DW/ Mha,98.0288577384012
+pulses,crop_irr_land_2015,252|PAKISTAN,year,Mha,0.0025035609969123454
+pulses,crop_rainfed_land_2015,252|PAKISTAN,year,Mha,0.0010429410024466366
+pulses,irrigation_yield,252|PAKISTAN,year,kton DW/ Mha,399.98399933088507
+pulses,rain-fed_yield,252|PAKISTAN,year,kton DW/ Mha,190.44266289539058
+rice,crop_irr_land_2015,252|PAKISTAN,year,Mha,0.1708147218339959
+rice,crop_rainfed_land_2015,252|PAKISTAN,year,Mha,0.0
+rice,irrigation_yield,252|PAKISTAN,year,kton DW/ Mha,1022.0071988606593
+sugarcane,crop_irr_land_2015,252|PAKISTAN,year,Mha,0.08677846652806527
+sugarcane,crop_rainfed_land_2015,252|PAKISTAN,year,Mha,0.0
+sugarcane,irrigation_yield,252|PAKISTAN,year,kton DW/ Mha,5472.921211169604
+sugarcane,rain-fed_yield,252|PAKISTAN,year,kton DW/ Mha,4523.5508841773035
+vegetables,crop_irr_land_2015,252|PAKISTAN,year,Mha,0.022206404028603584
+vegetables,crop_rainfed_land_2015,252|PAKISTAN,year,Mha,0.0
+vegetables,irrigation_yield,252|PAKISTAN,year,kton DW/ Mha,950.5189054084859
+wheat,crop_irr_land_2015,252|PAKISTAN,year,Mha,0.0491334257305269
+wheat,crop_rainfed_land_2015,252|PAKISTAN,year,Mha,0.04146541391895651
+wheat,irrigation_yield,252|PAKISTAN,year,kton DW/ Mha,830.1329289093131
+wheat,rain-fed_yield,252|PAKISTAN,year,kton DW/ Mha,167.66546648512139
+cotton,crop_irr_land_2015,253|PAKISTAN,year,Mha,0.02004322718870878
+cotton,crop_rainfed_land_2015,253|PAKISTAN,year,Mha,5.840699934005738e-05
+cotton,irrigation_yield,253|PAKISTAN,year,kton DW/ Mha,510.8355625414875
+cotton,rain-fed_yield,253|PAKISTAN,year,kton DW/ Mha,262.38572400618233
+fodder,crop_irr_land_2015,253|PAKISTAN,year,Mha,0.05589040134709462
+fodder,crop_rainfed_land_2015,253|PAKISTAN,year,Mha,0.036921641174602504
+fodder,irrigation_yield,253|PAKISTAN,year,kton DW/ Mha,345.81530865002736
+fodder,rain-fed_yield,253|PAKISTAN,year,kton DW/ Mha,656.8974439401534
+fruit,crop_irr_land_2015,253|PAKISTAN,year,Mha,0.023494354085072278
+fruit,crop_rainfed_land_2015,253|PAKISTAN,year,Mha,0.0002251609945040196
+fruit,irrigation_yield,253|PAKISTAN,year,kton DW/ Mha,750.717379112439
+fruit,rain-fed_yield,253|PAKISTAN,year,kton DW/ Mha,590.7679683682061
+maize,crop_irr_land_2015,253|PAKISTAN,year,Mha,0.003161344008470401
+maize,crop_rainfed_land_2015,253|PAKISTAN,year,Mha,0.027238146321447117
+maize,irrigation_yield,253|PAKISTAN,year,kton DW/ Mha,436.63095142099274
+maize,rain-fed_yield,253|PAKISTAN,year,kton DW/ Mha,79.81583760817426
+pulses,crop_irr_land_2015,253|PAKISTAN,year,Mha,0.001217655998270437
+pulses,crop_rainfed_land_2015,253|PAKISTAN,year,Mha,0.00780450801088579
+pulses,irrigation_yield,253|PAKISTAN,year,kton DW/ Mha,399.98399933088507
+pulses,rain-fed_yield,253|PAKISTAN,year,kton DW/ Mha,182.1740427438094
+rice,crop_irr_land_2015,253|PAKISTAN,year,Mha,0.049802621075974995
+rice,crop_rainfed_land_2015,253|PAKISTAN,year,Mha,0.0
+rice,irrigation_yield,253|PAKISTAN,year,kton DW/ Mha,1111.6006592696524
+sugarcane,crop_irr_land_2015,253|PAKISTAN,year,Mha,0.0025867169942855833
+sugarcane,crop_rainfed_land_2015,253|PAKISTAN,year,Mha,0.0
+sugarcane,irrigation_yield,253|PAKISTAN,year,kton DW/ Mha,4871.373601553359
+vegetables,crop_irr_land_2015,253|PAKISTAN,year,Mha,0.01430503893606931
+vegetables,crop_rainfed_land_2015,253|PAKISTAN,year,Mha,4.121999918594956e-06
+vegetables,irrigation_yield,253|PAKISTAN,year,kton DW/ Mha,1039.4661501812939
+vegetables,rain-fed_yield,253|PAKISTAN,year,kton DW/ Mha,1451.1303665220864
+wheat,crop_irr_land_2015,253|PAKISTAN,year,Mha,4.730100076891482e-05
+wheat,crop_rainfed_land_2015,253|PAKISTAN,year,Mha,0.043591887833876984
+wheat,irrigation_yield,253|PAKISTAN,year,kton DW/ Mha,801.7300828929616
+wheat,rain-fed_yield,253|PAKISTAN,year,kton DW/ Mha,202.47000378699838
+cotton,crop_irr_land_2015,254|PAKISTAN,year,Mha,0.0
+cotton,crop_rainfed_land_2015,254|PAKISTAN,year,Mha,0.0
+cotton,irrigation_yield,254|PAKISTAN,year,kton DW/ Mha,606.9867658054362
+fodder,crop_irr_land_2015,254|PAKISTAN,year,Mha,0.0001132799970703572
+fodder,crop_rainfed_land_2015,254|PAKISTAN,year,Mha,0.0048735041399526596
+fodder,irrigation_yield,254|PAKISTAN,year,kton DW/ Mha,364.087749017149
+fodder,rain-fed_yield,254|PAKISTAN,year,kton DW/ Mha,581.5495728716102
+fruit,crop_irr_land_2015,254|PAKISTAN,year,Mha,4.1999998860061165e-07
+fruit,crop_rainfed_land_2015,254|PAKISTAN,year,Mha,0.0
+fruit,irrigation_yield,254|PAKISTAN,year,kton DW/ Mha,753.6649162765428
+fruit,rain-fed_yield,254|PAKISTAN,year,kton DW/ Mha,590.7679683682061
+maize,crop_irr_land_2015,254|PAKISTAN,year,Mha,6.000000089406967e-09
+maize,crop_rainfed_land_2015,254|PAKISTAN,year,Mha,7.1659999383240935e-06
+maize,irrigation_yield,254|PAKISTAN,year,kton DW/ Mha,432.65234966897066
+maize,rain-fed_yield,254|PAKISTAN,year,kton DW/ Mha,149.1284760392023
+pulses,crop_irr_land_2015,254|PAKISTAN,year,Mha,2.10000005364418e-08
+pulses,crop_rainfed_land_2015,254|PAKISTAN,year,Mha,1.6229000129699708e-05
+pulses,irrigation_yield,254|PAKISTAN,year,kton DW/ Mha,399.98399933088507
+pulses,rain-fed_yield,254|PAKISTAN,year,kton DW/ Mha,200.1502694741315
+rice,crop_irr_land_2015,254|PAKISTAN,year,Mha,0.0
+rice,crop_rainfed_land_2015,254|PAKISTAN,year,Mha,0.0
+rice,irrigation_yield,254|PAKISTAN,year,kton DW/ Mha,1111.6006592696524
+sugarcane,crop_irr_land_2015,254|PAKISTAN,year,Mha,0.0
+sugarcane,crop_rainfed_land_2015,254|PAKISTAN,year,Mha,0.0
+sugarcane,irrigation_yield,254|PAKISTAN,year,kton DW/ Mha,5385.732911227428
+sugarcane,rain-fed_yield,254|PAKISTAN,year,kton DW/ Mha,4523.5508841773035
+vegetables,crop_irr_land_2015,254|PAKISTAN,year,Mha,1.2300000339746475e-07
+vegetables,crop_rainfed_land_2015,254|PAKISTAN,year,Mha,0.0
+vegetables,irrigation_yield,254|PAKISTAN,year,kton DW/ Mha,737.0388950835345
+wheat,crop_irr_land_2015,254|PAKISTAN,year,Mha,0.0
+wheat,crop_rainfed_land_2015,254|PAKISTAN,year,Mha,0.0009999089967405795
+wheat,irrigation_yield,254|PAKISTAN,year,kton DW/ Mha,719.0041005589861
+wheat,rain-fed_yield,254|PAKISTAN,year,kton DW/ Mha,190.75221000571472
+cotton,crop_irr_land_2015,255|PAKISTAN,year,Mha,0.3069553252368164
+cotton,crop_rainfed_land_2015,255|PAKISTAN,year,Mha,0.0
+cotton,irrigation_yield,255|PAKISTAN,year,kton DW/ Mha,464.7486370015949
+cotton,rain-fed_yield,255|PAKISTAN,year,kton DW/ Mha,135.55316258501875
+fodder,crop_irr_land_2015,255|PAKISTAN,year,Mha,0.013963832996779384
+fodder,crop_rainfed_land_2015,255|PAKISTAN,year,Mha,0.0005119510095208138
+fodder,irrigation_yield,255|PAKISTAN,year,kton DW/ Mha,371.30375194574776
+fodder,rain-fed_yield,255|PAKISTAN,year,kton DW/ Mha,458.3506087715488
+fruit,crop_irr_land_2015,255|PAKISTAN,year,Mha,0.029890466156567184
+fruit,crop_rainfed_land_2015,255|PAKISTAN,year,Mha,2.4499000129699708e-05
+fruit,irrigation_yield,255|PAKISTAN,year,kton DW/ Mha,2128.0551239621745
+fruit,rain-fed_yield,255|PAKISTAN,year,kton DW/ Mha,590.7679683682061
+maize,crop_irr_land_2015,255|PAKISTAN,year,Mha,0.021548130988901407
+maize,crop_rainfed_land_2015,255|PAKISTAN,year,Mha,0.011182669955100715
+maize,irrigation_yield,255|PAKISTAN,year,kton DW/ Mha,801.9343738841839
+maize,rain-fed_yield,255|PAKISTAN,year,kton DW/ Mha,163.12797224737346
+pulses,crop_irr_land_2015,255|PAKISTAN,year,Mha,0.003947906004291177
+pulses,crop_rainfed_land_2015,255|PAKISTAN,year,Mha,0.001021392993345037
+pulses,irrigation_yield,255|PAKISTAN,year,kton DW/ Mha,250.3900219862505
+pulses,rain-fed_yield,255|PAKISTAN,year,kton DW/ Mha,249.46189604462924
+rice,crop_irr_land_2015,255|PAKISTAN,year,Mha,0.06190627201339721
+rice,crop_rainfed_land_2015,255|PAKISTAN,year,Mha,0.0
+rice,irrigation_yield,255|PAKISTAN,year,kton DW/ Mha,567.8973079028173
+sugarcane,crop_irr_land_2015,255|PAKISTAN,year,Mha,0.15860180047950745
+sugarcane,crop_rainfed_land_2015,255|PAKISTAN,year,Mha,0.0
+sugarcane,irrigation_yield,255|PAKISTAN,year,kton DW/ Mha,6201.046806102975
+vegetables,crop_irr_land_2015,255|PAKISTAN,year,Mha,0.013234982007216215
+vegetables,crop_rainfed_land_2015,255|PAKISTAN,year,Mha,0.00013666200033523142
+vegetables,irrigation_yield,255|PAKISTAN,year,kton DW/ Mha,1122.988899024698
+vegetables,rain-fed_yield,255|PAKISTAN,year,kton DW/ Mha,1683.3477042553
+wheat,crop_irr_land_2015,255|PAKISTAN,year,Mha,0.4373974860059306
+wheat,crop_rainfed_land_2015,255|PAKISTAN,year,Mha,0.216529786305221
+wheat,irrigation_yield,255|PAKISTAN,year,kton DW/ Mha,712.5833472621617
+wheat,rain-fed_yield,255|PAKISTAN,year,kton DW/ Mha,179.4838799229583
+cotton,crop_irr_land_2015,256|PAKISTAN,year,Mha,5.5044999628216036e-05
+cotton,crop_rainfed_land_2015,256|PAKISTAN,year,Mha,0.0
+cotton,irrigation_yield,256|PAKISTAN,year,kton DW/ Mha,382.79407724171324
+cotton,rain-fed_yield,256|PAKISTAN,year,kton DW/ Mha,268.6857987732087
+fodder,crop_irr_land_2015,256|PAKISTAN,year,Mha,0.010493282959288433
+fodder,crop_rainfed_land_2015,256|PAKISTAN,year,Mha,0.01235479593817115
+fodder,irrigation_yield,256|PAKISTAN,year,kton DW/ Mha,419.20153679651537
+fodder,rain-fed_yield,256|PAKISTAN,year,kton DW/ Mha,354.93329524577877
+fruit,crop_irr_land_2015,256|PAKISTAN,year,Mha,0.05804679440713695
+fruit,crop_rainfed_land_2015,256|PAKISTAN,year,Mha,3.1548000463247296e-05
+fruit,irrigation_yield,256|PAKISTAN,year,kton DW/ Mha,803.8639748827977
+fruit,rain-fed_yield,256|PAKISTAN,year,kton DW/ Mha,1140.7766380906246
+maize,crop_irr_land_2015,256|PAKISTAN,year,Mha,3.240700030036271e-05
+maize,crop_rainfed_land_2015,256|PAKISTAN,year,Mha,0.00017920800036840142
+maize,irrigation_yield,256|PAKISTAN,year,kton DW/ Mha,563.9498753726988
+maize,rain-fed_yield,256|PAKISTAN,year,kton DW/ Mha,221.14305735191587
+pulses,crop_irr_land_2015,256|PAKISTAN,year,Mha,2.0989000074267386e-05
+pulses,crop_rainfed_land_2015,256|PAKISTAN,year,Mha,8.92850015245378e-05
+pulses,irrigation_yield,256|PAKISTAN,year,kton DW/ Mha,303.6621565640621
+pulses,rain-fed_yield,256|PAKISTAN,year,kton DW/ Mha,441.3438163566711
+rice,crop_irr_land_2015,256|PAKISTAN,year,Mha,0.0001314239994521439
+rice,crop_rainfed_land_2015,256|PAKISTAN,year,Mha,6.3e-07
+rice,irrigation_yield,256|PAKISTAN,year,kton DW/ Mha,1140.332169367746
+rice,rain-fed_yield,256|PAKISTAN,year,kton DW/ Mha,657.976430987541
+sugarcane,crop_irr_land_2015,256|PAKISTAN,year,Mha,2.976000008732081e-06
+sugarcane,crop_rainfed_land_2015,256|PAKISTAN,year,Mha,0.0
+sugarcane,irrigation_yield,256|PAKISTAN,year,kton DW/ Mha,5198.9481194693035
+sugarcane,rain-fed_yield,256|PAKISTAN,year,kton DW/ Mha,4525.975883462316
+vegetables,crop_irr_land_2015,256|PAKISTAN,year,Mha,0.00468728298325263
+vegetables,crop_rainfed_land_2015,256|PAKISTAN,year,Mha,1.2062000197395683e-05
+vegetables,irrigation_yield,256|PAKISTAN,year,kton DW/ Mha,1387.888128857542
+vegetables,rain-fed_yield,256|PAKISTAN,year,kton DW/ Mha,1442.0475465577272
+wheat,crop_irr_land_2015,256|PAKISTAN,year,Mha,1.2107000063136221e-05
+wheat,crop_rainfed_land_2015,256|PAKISTAN,year,Mha,0.011699371923579125
+wheat,irrigation_yield,256|PAKISTAN,year,kton DW/ Mha,790.9513927905683
+wheat,rain-fed_yield,256|PAKISTAN,year,kton DW/ Mha,158.36068242369618
+cotton,crop_irr_land_2015,257|PAKISTAN,year,Mha,0.0022112790060210222
+cotton,crop_rainfed_land_2015,257|PAKISTAN,year,Mha,0.0004003099975757301
+cotton,irrigation_yield,257|PAKISTAN,year,kton DW/ Mha,382.79407724171324
+cotton,rain-fed_yield,257|PAKISTAN,year,kton DW/ Mha,300.31580308733066
+fodder,crop_irr_land_2015,257|PAKISTAN,year,Mha,0.0008632040027864278
+fodder,crop_rainfed_land_2015,257|PAKISTAN,year,Mha,0.013538015066669361
+fodder,irrigation_yield,257|PAKISTAN,year,kton DW/ Mha,228.5832507884802
+fodder,rain-fed_yield,257|PAKISTAN,year,kton DW/ Mha,348.3863238073324
+fruit,crop_irr_land_2015,257|PAKISTAN,year,Mha,0.018089291169159413
+fruit,crop_rainfed_land_2015,257|PAKISTAN,year,Mha,1.2423000213429332e-05
+fruit,irrigation_yield,257|PAKISTAN,year,kton DW/ Mha,261.8201791996501
+fruit,rain-fed_yield,257|PAKISTAN,year,kton DW/ Mha,1140.7766380906246
+maize,crop_irr_land_2015,257|PAKISTAN,year,Mha,0.00012236400078594685
+maize,crop_rainfed_land_2015,257|PAKISTAN,year,Mha,0.0006857770061850547
+maize,irrigation_yield,257|PAKISTAN,year,kton DW/ Mha,563.9498753726988
+maize,rain-fed_yield,257|PAKISTAN,year,kton DW/ Mha,277.54096210604047
+pulses,crop_irr_land_2015,257|PAKISTAN,year,Mha,5.1228000273257496e-05
+pulses,crop_rainfed_land_2015,257|PAKISTAN,year,Mha,0.0006062879995726048
+pulses,irrigation_yield,257|PAKISTAN,year,kton DW/ Mha,303.6621565640621
+pulses,rain-fed_yield,257|PAKISTAN,year,kton DW/ Mha,370.94740955641555
+rice,crop_irr_land_2015,257|PAKISTAN,year,Mha,0.0023704020244222877
+rice,crop_rainfed_land_2015,257|PAKISTAN,year,Mha,1.1400000169873239e-07
+rice,irrigation_yield,257|PAKISTAN,year,kton DW/ Mha,1140.332169367746
+rice,rain-fed_yield,257|PAKISTAN,year,kton DW/ Mha,657.976430987541
+sugarcane,crop_irr_land_2015,257|PAKISTAN,year,Mha,1.5610000146180392e-05
+sugarcane,crop_rainfed_land_2015,257|PAKISTAN,year,Mha,0.0
+sugarcane,irrigation_yield,257|PAKISTAN,year,kton DW/ Mha,5198.9481194693035
+vegetables,crop_irr_land_2015,257|PAKISTAN,year,Mha,0.009268381019040046
+vegetables,crop_rainfed_land_2015,257|PAKISTAN,year,Mha,1.9200000405311583e-07
+vegetables,irrigation_yield,257|PAKISTAN,year,kton DW/ Mha,1635.471534588341
+vegetables,rain-fed_yield,257|PAKISTAN,year,kton DW/ Mha,1342.3440552369589
+wheat,crop_irr_land_2015,257|PAKISTAN,year,Mha,0.0004614739992270619
+wheat,crop_rainfed_land_2015,257|PAKISTAN,year,Mha,0.03067515387552775
+wheat,irrigation_yield,257|PAKISTAN,year,kton DW/ Mha,629.1445152261808
+wheat,rain-fed_yield,257|PAKISTAN,year,kton DW/ Mha,160.8389950218415
+cotton,crop_irr_land_2015,258|PAKISTAN,year,Mha,0.0007842750109434128
+cotton,crop_rainfed_land_2015,258|PAKISTAN,year,Mha,4.763000085875392e-06
+cotton,irrigation_yield,258|PAKISTAN,year,kton DW/ Mha,382.79407724171324
+cotton,rain-fed_yield,258|PAKISTAN,year,kton DW/ Mha,742.3895087924091
+fodder,crop_irr_land_2015,258|PAKISTAN,year,Mha,4.4500000417232517e-05
+fodder,crop_rainfed_land_2015,258|PAKISTAN,year,Mha,2.7519999809563163e-06
+fodder,irrigation_yield,258|PAKISTAN,year,kton DW/ Mha,228.5832507884802
+fodder,rain-fed_yield,258|PAKISTAN,year,kton DW/ Mha,618.7332895679706
+fruit,crop_irr_land_2015,258|PAKISTAN,year,Mha,0.028144955986945927
+fruit,crop_rainfed_land_2015,258|PAKISTAN,year,Mha,7.848499997325241e-05
+fruit,irrigation_yield,258|PAKISTAN,year,kton DW/ Mha,261.98390494647856
+fruit,rain-fed_yield,258|PAKISTAN,year,kton DW/ Mha,1140.7766380906246
+maize,crop_irr_land_2015,258|PAKISTAN,year,Mha,9.109999994933605e-05
+maize,crop_rainfed_land_2015,258|PAKISTAN,year,Mha,0.00027753600084379313
+maize,irrigation_yield,258|PAKISTAN,year,kton DW/ Mha,563.9498753726988
+maize,rain-fed_yield,258|PAKISTAN,year,kton DW/ Mha,221.14305735191587
+pulses,crop_irr_land_2015,258|PAKISTAN,year,Mha,4.822500041127205e-05
+pulses,crop_rainfed_land_2015,258|PAKISTAN,year,Mha,0.00035754500033319
+pulses,irrigation_yield,258|PAKISTAN,year,kton DW/ Mha,303.6621565640621
+pulses,rain-fed_yield,258|PAKISTAN,year,kton DW/ Mha,252.06064528278523
+rice,crop_irr_land_2015,258|PAKISTAN,year,Mha,0.0010045000032559038
+rice,crop_rainfed_land_2015,258|PAKISTAN,year,Mha,2.1816000325083736e-05
+rice,irrigation_yield,258|PAKISTAN,year,kton DW/ Mha,1140.332169367746
+rice,rain-fed_yield,258|PAKISTAN,year,kton DW/ Mha,657.976430987541
+sugarcane,crop_irr_land_2015,258|PAKISTAN,year,Mha,1.964999995008111e-05
+sugarcane,crop_rainfed_land_2015,258|PAKISTAN,year,Mha,0.0
+sugarcane,irrigation_yield,258|PAKISTAN,year,kton DW/ Mha,5198.9481194693035
+vegetables,crop_irr_land_2015,258|PAKISTAN,year,Mha,0.002596525009393692
+vegetables,crop_rainfed_land_2015,258|PAKISTAN,year,Mha,4.289999943226576e-07
+vegetables,irrigation_yield,258|PAKISTAN,year,kton DW/ Mha,1391.52822303557
+vegetables,rain-fed_yield,258|PAKISTAN,year,kton DW/ Mha,1342.3440552369589
+wheat,crop_irr_land_2015,258|PAKISTAN,year,Mha,8.500000163912773e-06
+wheat,crop_rainfed_land_2015,258|PAKISTAN,year,Mha,0.00307249597764045
+wheat,irrigation_yield,258|PAKISTAN,year,kton DW/ Mha,583.5520437417682
+wheat,rain-fed_yield,258|PAKISTAN,year,kton DW/ Mha,159.34141662061344
+cotton,crop_irr_land_2015,259|PAKISTAN,year,Mha,0.015976824866740853
+cotton,crop_rainfed_land_2015,259|PAKISTAN,year,Mha,2.8950000505894424e-06
+cotton,irrigation_yield,259|PAKISTAN,year,kton DW/ Mha,382.79407724171324
+cotton,rain-fed_yield,259|PAKISTAN,year,kton DW/ Mha,163.60328262142482
+fodder,crop_irr_land_2015,259|PAKISTAN,year,Mha,0.03005717214540556
+fodder,crop_rainfed_land_2015,259|PAKISTAN,year,Mha,0.021686629009781855
+fodder,irrigation_yield,259|PAKISTAN,year,kton DW/ Mha,228.5832507884802
+fodder,rain-fed_yield,259|PAKISTAN,year,kton DW/ Mha,368.9368210315591
+fruit,crop_irr_land_2015,259|PAKISTAN,year,Mha,0.024908473083006068
+fruit,crop_rainfed_land_2015,259|PAKISTAN,year,Mha,0.00011880599800966681
+fruit,irrigation_yield,259|PAKISTAN,year,kton DW/ Mha,699.1050701245523
+fruit,rain-fed_yield,259|PAKISTAN,year,kton DW/ Mha,1140.7766380906246
+maize,crop_irr_land_2015,259|PAKISTAN,year,Mha,0.0004856800011793524
+maize,crop_rainfed_land_2015,259|PAKISTAN,year,Mha,0.001243345999760851
+maize,irrigation_yield,259|PAKISTAN,year,kton DW/ Mha,563.9498753726988
+maize,rain-fed_yield,259|PAKISTAN,year,kton DW/ Mha,258.8874774969712
+pulses,crop_irr_land_2015,259|PAKISTAN,year,Mha,0.00024448200099222363
+pulses,crop_rainfed_land_2015,259|PAKISTAN,year,Mha,0.002244261999640316
+pulses,irrigation_yield,259|PAKISTAN,year,kton DW/ Mha,303.6621565640621
+pulses,rain-fed_yield,259|PAKISTAN,year,kton DW/ Mha,247.98870806434033
+rice,crop_irr_land_2015,259|PAKISTAN,year,Mha,0.005290787987260669
+rice,crop_rainfed_land_2015,259|PAKISTAN,year,Mha,4.2000000625848774e-08
+rice,irrigation_yield,259|PAKISTAN,year,kton DW/ Mha,1140.332169367746
+rice,rain-fed_yield,259|PAKISTAN,year,kton DW/ Mha,639.4708467825392
+sugarcane,crop_irr_land_2015,259|PAKISTAN,year,Mha,7.269300000168382e-05
+sugarcane,crop_rainfed_land_2015,259|PAKISTAN,year,Mha,0.0
+sugarcane,irrigation_yield,259|PAKISTAN,year,kton DW/ Mha,5198.9481194693035
+sugarcane,rain-fed_yield,259|PAKISTAN,year,kton DW/ Mha,4525.975883462316
+vegetables,crop_irr_land_2015,259|PAKISTAN,year,Mha,0.01641765297235735
+vegetables,crop_rainfed_land_2015,259|PAKISTAN,year,Mha,0.0
+vegetables,irrigation_yield,259|PAKISTAN,year,kton DW/ Mha,1649.755575775817
+vegetables,rain-fed_yield,259|PAKISTAN,year,kton DW/ Mha,1342.3440552369589
+wheat,crop_irr_land_2015,259|PAKISTAN,year,Mha,0.01758771380478539
+wheat,crop_rainfed_land_2015,259|PAKISTAN,year,Mha,0.03751832368211858
+wheat,irrigation_yield,259|PAKISTAN,year,kton DW/ Mha,676.3001067577416
+wheat,rain-fed_yield,259|PAKISTAN,year,kton DW/ Mha,165.25144850858263

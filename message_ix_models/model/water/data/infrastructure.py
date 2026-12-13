@@ -729,6 +729,43 @@ def prepare_input_dataframe(
     return result_dc
 
 
+def _complete_desal_bound(bound_up: pd.DataFrame, nodes, years) -> pd.DataFrame:
+    """Give every (node, year) a ``bound_total_capacity_up`` on saline extraction.
+
+    Years after the last one in the potential file keep the node's last value; a
+    node absent from the file gets 0 (never unlimited).
+    """
+    nodes = pd.Series(nodes).drop_duplicates().tolist()
+    if not len(nodes) or not len(years):
+        return bound_up
+    missing = sorted(set(nodes) - set(bound_up["node_loc"]))
+    if missing:
+        log.warning(
+            f"No desalination potential for {len(missing)} nodes; their saline "
+            f"extraction is bounded to 0: {missing[:8]}"
+        )
+    grid = pd.MultiIndex.from_product([nodes, sorted(years)], names=["node_loc", "year_act"])
+    val = (
+        bound_up.groupby(["node_loc", "year_act"])["value"]
+        .sum()
+        .reindex(grid.union(pd.MultiIndex.from_frame(bound_up[["node_loc", "year_act"]])))
+        .sort_index()
+        .groupby(level="node_loc")
+        .ffill()
+        .reindex(grid)
+        .fillna(0.0)
+    )
+    out = make_df(
+        "bound_total_capacity_up",
+        node_loc=val.index.get_level_values("node_loc"),
+        technology="extract_salinewater_basin",
+        year_act=val.index.get_level_values("year_act"),
+        value=val.values,
+        unit="MCM/year",
+    )
+    return out
+
+
 def add_desalination(context: "Context") -> dict[str, pd.DataFrame]:
     """Add desalination infrastructure
     Two types of desalination are considered;
@@ -780,7 +817,8 @@ def add_desalination(context: "Context") -> dict[str, pd.DataFrame]:
         df_proj = df_proj[df_proj["rcp"] == f"{context.RCP}"]
     if "desal_km3_year" in df_proj.columns and "cap_km3_year" not in df_proj.columns:
         df_proj = df_proj.rename(columns={"desal_km3_year": "cap_km3_year"})
-    df_proj = df_proj[~(df_proj["year"] == 2065) & ~(df_proj["year"] == 2075)]
+    # (2065/2075 rows used to be dropped here; the model-year filter below does
+    # that when they are not model years, and keeps them when they are.)
     df_proj.reset_index(inplace=True, drop=True)
     df_proj = df_proj[df_proj["year"].isin(info.Y)]
 
@@ -892,6 +930,11 @@ def add_desalination(context: "Context") -> dict[str, pd.DataFrame]:
     bound_up["value"] = bound_up["value"].clip(lower=0)
     # Bound should start from 2025
     bound_up = bound_up[bound_up["year_act"] >= firstyear]
+    # Every node and model year gets a bound: extract_salinewater_basin exists at
+    # every node, so a missing (node, year) would mean unlimited saline extraction.
+    bound_up = _complete_desal_bound(
+        bound_up, df_node["node"], [y for y in info.Y if y >= firstyear]
+    )
 
     results["bound_total_capacity_up"] = bound_up
     # Investment costs

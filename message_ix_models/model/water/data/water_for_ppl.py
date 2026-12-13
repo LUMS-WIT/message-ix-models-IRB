@@ -10,7 +10,12 @@ from message_ix import make_df
 
 from message_ix_models import Context
 from message_ix_models.model.water.data.water_supply import map_basin_region_wat
-from message_ix_models.model.water.utils import get_vintage_and_active_years
+from message_ix_models.model.water.utils import (
+    energy_region_code,
+    get_vintage_and_active_years,
+    read_cooling_cost_shares,
+    region_node_map,
+)
 from message_ix_models.util import (
     broadcast,
     make_matched_dfs,
@@ -47,9 +52,6 @@ def _load_scenario_and_cooling_data(
     tech_perf_path = package_data_path(
         "water", "ppl_cooling_tech", "tech_water_performance_ssp_msg.csv"
     )
-    suffix = "ssp_msg_" + context.regions if context.type_reg == "global" else "country"
-    cost_share_file = f"cooltech_cost_and_shares_{suffix}.csv"
-    cost_share_path = package_data_path("water", "ppl_cooling_tech", cost_share_file)
     basin_path = package_data_path(
         "water", "delineation", f"basins_by_region_simpl_{context.regions}.csv"
     )
@@ -68,8 +70,7 @@ def _load_scenario_and_cooling_data(
     #     else f"{context.regions}_" + df_node["REGION"].astype(str)
     # )
     # Map raw CSV REGION names to MESSAGEix node IDs (must match IRB.yaml / build.py)
-    REGION_NODE_MAP = {"PAKISTAN": "R12_PAK"}
-    df_node["region"] = df_node["REGION"].replace(REGION_NODE_MAP)
+    df_node["region"] = df_node["REGION"].replace(region_node_map(context))
     node_region = df_node["region"].unique()
 
     # Load cooling technology specs
@@ -97,7 +98,7 @@ def _load_scenario_and_cooling_data(
             ref_input = pd.concat([ref_input, ref_output], ignore_index=True)
 
     # Load cost/share data for later use
-    cost_share_df = pd.read_csv(cost_share_path)
+    cost_share_df = read_cooling_cost_shares(context)
 
     return cooling_df, ref_input, df_node, list(node_region), scen, cost_share_df
 
@@ -333,6 +334,29 @@ def _make_technical_lifetime(
     )
 
 
+def _impact_to_model_nodes(df_impact: pd.DataFrame, context: "Context") -> pd.DataFrame:
+    """Map the ``node`` of a cooling-impact file to model node ids, keep valid rows.
+
+    Basin files name countries in lower case (``pakistan``); they are mapped
+    through :func:`.region_node_map` (``PAKISTAN`` -> ``R12_PAK``). Until 2026-12
+    they were compared with ``R12_PAK`` directly, so the impact was never applied.
+    Rows whose values are not capacity-factor multipliers in (0, 1.5] are dropped
+    with a warning rather than applied.
+    """
+    nmap = {k.lower(): v for k, v in region_node_map(context).items()}
+    nmap.update({k: v for k, v in region_node_map(context).items()})
+    df = df_impact.copy()
+    df["node"] = df["node"].astype(str).map(lambda n: nmap.get(n, nmap.get(n.lower(), n)))
+    cols = ["2025s", "2050s", "2070s"]
+    ok = df[cols].gt(0).all(axis=1) & df[cols].le(1.5).all(axis=1)
+    if (~ok).any():
+        log.warning(
+            "Cooling climate impact: ignoring rows that are not capacity-factor "
+            f"multipliers (0-1.5): {df.loc[~ok, ['node'] + cols].round(3).values.tolist()}"
+        )
+    return df[ok].reset_index(drop=True)
+
+
 def _make_capacity_factor(inp: pd.DataFrame, context: "Context") -> pd.DataFrame:
     """Generate capacity_factor parameter with optional climate impacts."""
     cap_fact = make_matched_dfs(inp, capacity_factor=1)["capacity_factor"]
@@ -354,7 +378,10 @@ def _make_capacity_factor(inp: pd.DataFrame, context: "Context") -> pd.DataFrame
             "ppl_cooling_tech",
             f"power_plant_cooling_impact_MESSAGE_{context.regions}_{context.RCP}.csv",
         )
-    df_impact = pd.read_csv(impact_path)
+    if not impact_path.exists():
+        log.warning(f"No {impact_path.name}; no climate impact on cooling capacity")
+        return cap_fact
+    df_impact = _impact_to_model_nodes(pd.read_csv(impact_path), context)
 
     for node in df_impact["node"]:
         is_fresh = cap_fact["technology"].str.contains("fresh")
@@ -388,7 +415,7 @@ def _make_investment_cost(context: "Context") -> pd.DataFrame:
 
     # Cooling parent technologies in the IRB workflow still live on R12_* power nodes
     # (e.g. R12_PAK), so use R12 cost projections as the compatible source.
-    cost_node = "R12" if context.regions == "IRB" else context.regions
+    cost_node = energy_region_code(context)
 
     cfg = Config(
         module=MODULE.cooling,
@@ -416,7 +443,7 @@ def _make_investment_cost(context: "Context") -> pd.DataFrame:
             if n
             not in {
                 "World",
-                f"{'R12' if context.regions == 'IRB' else context.regions}_GLB",
+                f"{energy_region_code(context)}_GLB",
                 "B" + context.regions,
             }
             and not str(n).startswith("B")
@@ -624,6 +651,36 @@ def _add_saline_bounds(results: dict, info) -> None:
         )
 
 
+def _ppl_basin_shares(context: "Context", nodes) -> "pd.DataFrame | None":
+    """Shares of the region's cooling return flow by basin from power-plant locations.
+
+    ``ppl_cooling_tech/ppl_basin_share_<regions>.csv`` (node = BCU_name, cooling,
+    share). ``reg_to_basin`` carries the return water of every cooling type, so the
+    ``freshwater`` row (else ``all_thermal``) is used, renormalised over `nodes`.
+    Returns None (keep the runoff share) if the file is absent or has no plants there.
+    """
+    path = package_data_path(
+        "water", "ppl_cooling_tech", f"ppl_basin_share_{context.regions}.csv"
+    )
+    if not path.exists():
+        return None
+    df = pd.read_csv(path)
+    for cooling in ("freshwater", "all_thermal"):
+        sel = df[df["cooling"] == cooling]
+        if not sel.empty:
+            break
+    s = (
+        pd.Series(sel["share"].values, index="B" + sel["node"].astype(str))
+        .groupby(level=0).sum()
+        .reindex(pd.Index(nodes).unique(), fill_value=0.0)
+    )
+    if s.sum() <= 0:
+        return None
+    s = s / s.sum()
+    log.info(f"cooling return flow by basin from {path.name} ({cooling}, {int((s > 0).sum())} basins)")
+    return pd.DataFrame({"node_dest": s.index, "share": s.values})
+
+
 def _add_nexus_params(
     results: dict, context: "Context", node_region: list, info
 ) -> None:
@@ -686,6 +743,9 @@ def _add_nexus_params(
             .pipe(broadcast, node_dest=basins["node_dest"].unique())
         )
         basin_shares = basins.drop_duplicates("node_dest")[["node_dest", "share"]]
+        plant_shares = _ppl_basin_shares(context, basin_shares["node_dest"])
+        if plant_shares is not None:
+            basin_shares = plant_shares
         out = out.merge(basin_shares, on="node_dest", how="left")
         out["value"] *= out["share"]
         outputs.append(out.drop(columns=["share"]).dropna(subset=["value"]))
@@ -749,12 +809,12 @@ def cool_tech(
     input_cool = input_cool[~is_hpl]
 
     # Handle global region swapping
-    # NOTE: context.regions is "IRB" for this model, but the actual scenario
+    # NOTE: context.regions is the basin code (IRB, IRBP), but the actual scenario
     # node uses the "R12" naming convention (e.g. "R12_GLB"), not "IRB_GLB".
     # Using context.regions directly here silently never matches any real
     # node, making this swap (and the two similar checks elsewhere in this
     # file) a no-op.
-    glb = f"{'R12' if context.regions == 'IRB' else context.regions}_GLB"
+    glb = f"{energy_region_code(context)}_GLB"
     is_glb_loc = input_cool["node_loc"] == glb
     is_glb_origin = input_cool["node_origin"] == glb
     input_cool.loc[is_glb_loc, "node_loc"] = input_cool["node_origin"]
@@ -859,14 +919,14 @@ def non_cooling_tec(context: "Context", scenario=None) -> dict[str, pd.DataFrame
     non_cool["value"] = withdrawal * CONFIG["m3_gj_to_mcm_gwa"]
 
     output_data = scen.par("output", {"technology": non_cool["technology"].unique()})
-    # NOTE: context.regions is "IRB" for this model, but the actual scenario
+    # NOTE: context.regions is the basin code (IRB, IRBP), but the actual scenario
     # node uses "R12" (e.g. "R12_GLB"), not "IRB_GLB" -- see the matching note
     # in cool_tech() above. Using context.regions directly here silently
     # never matched R12_GLB, so global-node technologies (e.g. uran2u5) were
     # getting a "surfacewater" input at R12_GLB even though R12_GLB is a
     # dummy/virtual trade node with no basin or water-supply infrastructure,
     # making it structurally infeasible for them to ever satisfy that input.
-    glb_node = f"{'R12' if context.regions == 'IRB' else context.regions}_GLB"
+    glb_node = f"{energy_region_code(context)}_GLB"
     output_data = output_data[
         (output_data["node_loc"] != glb_node) & (output_data["node_dest"] != glb_node)
     ]

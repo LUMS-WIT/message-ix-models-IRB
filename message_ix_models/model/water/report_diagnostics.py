@@ -67,7 +67,7 @@ TECH_CATEGORIES: dict[str, str] = {
     # patterns are kept in case a build uses the shorter tech-name form.
     "irrigation": r"^irr_|^irrigation_",
     "crop land": r"^crop_|^rainfed_",
-    "network transfer": r"^canal_conv\||^river\||^trs_",
+    "network transfer": r"^canal_conv\||^canal_feeder\||^river\||^trs_",
     "desalination": r"^membrane$|^distillation$|^desal_",
     "water extraction": r"^extract_",
     # NOT storage -- verified against their own definition

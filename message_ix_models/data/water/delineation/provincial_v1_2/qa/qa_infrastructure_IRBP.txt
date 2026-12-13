@@ -1,0 +1,211 @@
+qa_infrastructure_IRBP.txt  (build_infrastructure_IRBP.py, node set v1.2, 2026-12-12)
+
+STORAGE
+  2020: IRBP Pakistan total 27,801.3 Mm3; inside the old IRB footprint 26,368.3; IRB Pakistan 26,368.3
+  2030: IRBP Pakistan total 42,176.3 Mm3; inside the old IRB footprint 40,743.3; IRB Pakistan 55,168.3
+  2030 difference to IRB = -Kalabagh 7500 - Akhori 8600 + Gomal Zam 1410 + Satpara 115 + Darawat 150 (D6)
+  parent PAK_1   2020: IRB    7382.3  IRBP children    7382.3  diff +0.00
+  parent PAK_10  2020: IRB     148.8  IRBP children     148.8  diff +0.00
+  parent PAK_12  2020: IRB    1790.6  IRBP children    1790.6  diff +0.00
+  parent PAK_2   2020: IRB     271.1  IRBP children     271.1  diff +0.00
+  parent PAK_4   2020: IRB    2526.5  IRBP children    2526.5  diff +0.00
+  parent PAK_7   2020: IRB      49.3  IRBP children      49.3  diff +0.00
+  parent PAK_8   2020: IRB   13940.0  IRBP children   13940.0  diff +0.00
+  parent PAK_9   2020: IRB     259.7  IRBP children     259.7  diff +0.00
+  dams in the table: 49; in the model: 28; duplicated dams: 0; each dam has exactly one node: True
+  Tarbela -> PAK_8_HZ (222|PAKISTAN); Mangla -> PAK_1_JK (132|PAKISTAN)
+  Diamer-Bhasha Dam: PAK_8_GB (within), 10500 Mm3, status future_baseline
+  Dasu Dam: PAK_8_HZ (within), 800 Mm3, status future_baseline
+  Bunji Hydropower Project: PAK_8_GB (within), 200 Mm3, status future_baseline
+  Munda Dam: PAK_7_KP (within), 900 Mm3, status future_baseline
+  Sharmai Hydropower: PAK_7_KP (within), 300 Mm3, status future_baseline
+  Kalabagh Dam: PAK_12_PB (within), 7500 Mm3, status excluded_D6 (new-dams scenario only)
+  Akhori Dam: PAK_12_PB (within), 8600 Mm3, status excluded_D6 (new-dams scenario only)
+  Node capacity 2020 / 2030 (Mm3):
+    PAK_9_PB           121|PAKISTAN          259.7      259.7
+    PAK_1_JK           132|PAKISTAN         7250.0     7250.0
+    PAK_1_PB           133|PAKISTAN          132.3      132.3
+    PAK_2_PB           141|PAKISTAN          271.1      271.1
+    PAK_10_BW          161|PAKISTAN           32.2       32.2
+    PAK_10_PB          162|PAKISTAN          116.6      116.6
+    PAK_4_SD           171|PAKISTAN         2526.5     2676.5
+    PAK_12_HZ          202|PAKISTAN          132.0      132.0
+    PAK_12_IS          203|PAKISTAN           58.6       58.6
+    PAK_12_KP          204|PAKISTAN          217.6     1627.6
+    PAK_12_PB          205|PAKISTAN         1382.4     1382.4
+    PAK_7_KP           211|PAKISTAN           49.3     1249.3
+    PAK_8_GB           221|PAKISTAN            0.0    10815.0
+    PAK_8_HZ           222|PAKISTAN        13940.0    14740.0
+    BA_Makran          258|PAKISTAN          373.0      373.0
+    BA_HingolHub       259|PAKISTAN         1060.0     1060.0
+    AFG_2              2|AFGHAN_NORTH        625.0      625.0
+    IND_3              6|INDIA_WEST         3670.0     3670.0
+    IND_2              8|INDIA_WEST          285.0      985.0
+    IND_4              9|INDIA_EAST        18279.3    18279.3
+  Evaporation: E_ow = CWatM potevap (gfdl-esm4) x K_OW 1.1; value = E_ow x A/V x 1.0 (IRB used 0.5)
+  Annual loss (SUM of 12 months, mean over years) for reservoir nodes, % of stored volume per year:
+    PAK_9_PB           hist   8.41  ssp126   8.66  ssp370   8.17   A/V(2020) 0.0560 1/m
+    PAK_1_JK           hist   2.04  ssp126   2.09  ssp370   2.01   A/V(2020) 0.0192 1/m
+    PAK_1_PB           hist  57.51  ssp126  59.20  ssp370  55.99   A/V(2020) 0.4182 1/m
+    PAK_2_PB           hist  15.47  ssp126  15.92  ssp370  14.99   A/V(2020) 0.1069 1/m
+    PAK_10_BW          hist  10.10  ssp126  10.37  ssp370   9.89   A/V(2020) 0.0579 1/m
+    PAK_10_PB          hist   8.69  ssp126   8.96  ssp370   8.47   A/V(2020) 0.0539 1/m
+    PAK_4_SD           hist   9.62  ssp126   9.73  ssp370   9.55   A/V(2020) 0.0487 1/m
+    PAK_12_HZ          hist   3.54  ssp126   3.63  ssp370   3.47   A/V(2020) 0.0283 1/m
+    PAK_12_IS          hist   9.54  ssp126   9.79  ssp370   9.33   A/V(2020) 0.0763 1/m
+    PAK_12_KP          hist   4.18  ssp126   4.24  ssp370   4.13   A/V(2020) 0.0390 1/m
+    PAK_12_PB          hist  12.90  ssp126  13.24  ssp370  12.63   A/V(2020) 0.0964 1/m
+    PAK_7_KP           hist   8.44  ssp126   8.53  ssp370   8.34   A/V(2020) 0.1738 1/m
+    PAK_8_GB           hist   2.24  ssp126   2.27  ssp370   2.22   A/V(2020) 0.0282 1/m
+    PAK_8_HZ           hist   1.52  ssp126   1.55  ssp370   1.51   A/V(2020) 0.0150 1/m
+    BA_Makran          hist  33.18  ssp126  33.31  ssp370  32.93   A/V(2020) 0.1685 1/m
+    BA_HingolHub       hist   2.31  ssp126   2.32  ssp370   2.29   A/V(2020) 0.0131 1/m
+  PAK_8_HZ node-mean potevap 2015-24: 897 mm/yr; node mean includes the Kohistan mountains, so Tarbela's loss (~1.5 %/yr) is at the low end of the 2-3 %/yr expected at the dam site (flag)
+  Nodes with loss > 20 %/yr (shallow barrage ponds / flat reservoirs, physical but large): ['PAK_1_PB', 'BA_Makran']
+  National capacity-weighted A/V (2020 set) 0.0282 1/m used for nodes without dams and for future dams without area (flagged)
+
+TRANSMISSION
+  current IRBP transmission rows 55: kept foreign-foreign 16, CASA-1000 1, dropped 15 (PAK-IND/AFG + no-line rows)
+    dropped: AFG_1_kurram|PAK_12_KP
+    dropped: AFG_2|PAK_12_KP
+    dropped: IND_1|PAK_1_JK
+    dropped: IND_1|PAK_11_GB
+    dropped: IND_1|PAK_2_PB
+    dropped: IND_2|PAK_1_JK
+    dropped: IND_2|PAK_2_PB
+    dropped: IND_2|PAK_9_PB
+    dropped: IND_3|PAK_9_PB
+    dropped: IND_4|PAK_10_PB
+    dropped: IND_4|PAK_9_PB
+    dropped: IND_5|PAK_13_GB
+    dropped: IND_6|PAK_11_GB
+    dropped: IND_6|PAK_13_GB
+    dropped: PAK_1_PB|PAK_11_GB
+  OSM Pakistani pairs with capacity: 62 (total 83,396 MW); candidates (blank) 5
+    PAK_9_PB           PAK_2_PB              2964 MW  s), max 500 kV
+    PAK_9_PB           PAK_3_PB              4513 MW  s), max 500 kV
+    PAK_9_PB           PAK_10_PB             2639 MW  s), max 500 kV
+    PAK_9_PB           PAK_10_SP             1549 MW  s), max 500 kV
+    PAK_1_HZ           PAK_1_JK               736 MW  s), max 500 kV
+    PAK_1_HZ           PAK_8_HZ                31 MW  s), max 132 kV
+    PAK_1_JK           PAK_1_PB              1445 MW  s), max 500 kV
+    PAK_1_PB           PAK_2_PB              4297 MW  s), max 500 kV
+    PAK_1_PB           PAK_3_PB               139 MW  s), max 220 kV
+    PAK_1_PB           PAK_12_PB             3251 MW  s), max 500 kV
+    PAK_2_PB           PAK_3_PB              3958 MW  s), max 500 kV
+    PAK_3_PB           PAK_3_SP               797 MW  s), max 500 kV
+    PAK_3_PB           PAK_10_BW               31 MW  s), max 132 kV
+    PAK_3_PB           PAK_12_PB              592 MW  s), max 220 kV
+    PAK_3_SP           PAK_10_SP             5219 MW  s), max 500 kV
+    PAK_3_SP           PAK_12_SP             3066 MW  s), max 500 kV
+    PAK_10_BW          PAK_10_PB               61 MW  s), max 132 kV
+    PAK_10_BW          PAK_10_SP              432 MW  s), max 220 kV
+    PAK_10_BW          PB_SutlejPanjnadLB     276 MW  s), max 220 kV
+    PAK_10_PB          PAK_10_SP             1075 MW  s), max 500 kV
+    PAK_4_SD           PAK_5_SD              1540 MW  s), max 500 kV
+    PAK_4_SD           PAK_6_SD              1441 MW  s), max 500 kV
+    PAK_4_SD           SD_GudduSukkurLB       767 MW  s), max 500 kV
+    PAK_4_SD           SD_KotriLB            5505 MW  s), max 500 kV
+    PAK_5_BA           PAK_5_SD               108 MW  s), max 220 kV
+    PAK_5_BA           PAK_5_SP               285 MW  s), max 220 kV
+    PAK_5_BA           PAK_6_BA               153 MW  s), max 220 kV
+    PAK_5_BA           PAK_12_BA              139 MW  s), max 220 kV
+    PAK_5_SD           PAK_5_SP              1834 MW  s), max 500 kV
+    PAK_5_SD           PAK_6_SD              4158 MW  s), max 500 kV
+    PAK_5_SD           SD_GudduSukkurLB       974 MW  s), max 500 kV
+    PAK_5_SP           PAK_12_SP             3710 MW  s), max 500 kV
+    PAK_5_SP           PB_SutlejPanjnadLB     736 MW  s), max 500 kV
+    PAK_6_BA           PAK_6_SD               579 MW  s), max 220 kV
+    PAK_6_BA           PAK_12_BA              200 MW  s), max 220 kV
+    PAK_6_BA           BA_PishinLora          170 MW  s), max 220 kV
+    PAK_6_BA           BA_HingolHub           154 MW  s), max 132 kV
+    PAK_12_BA          PAK_12_KP              108 MW  s), max 220 kV
+    PAK_12_BA          BA_PishinLora           61 MW  s), max 132 kV
+    PAK_12_HZ          PAK_12_PB              200 MW  s), max 220 kV
+    PAK_12_HZ          PAK_8_HZ               200 MW  s), max 220 kV
+    PAK_12_IS          PAK_12_PB             1415 MW  s), max 500 kV
+    PAK_12_KP          PAK_12_PB              572 MW  s), max 220 kV
+    PAK_12_KP          PAK_12_SP               31 MW  s), max 132 kV
+    PAK_12_KP          PAK_7_KP               339 MW  s), max 220 kV
+    PAK_12_KP          PAK_8_KP                31 MW  s), max 132 kV
+    PAK_12_PB          PAK_8_HZ              2332 MW  s), max 500 kV
+    PAK_12_PB          PAK_8_KP                31 MW  s), max 132 kV
+    PAK_7_KP           PAK_8_KP               851 MW  s), max 500 kV
+    PAK_8_HZ           PAK_8_KP               875 MW  s), max 500 kV
+    SD_GudduSukkurLB   SD_KotriLB            2215 MW  s), max 500 kV
+    SD_GudduSukkurLB   SD_Thar               1510 MW  s), max 500 kV
+    SD_GudduSukkurLB   PB_SutlejPanjnadLB     767 MW  s), max 500 kV
+    SD_KotriLB         SD_Thar                  7 MW  s), max 66 kV
+    SD_KotriLB         SD_Karachi            3037 MW  s), max 500 kV
+    SD_Karachi         BA_HingolHub          5075 MW  s), max 500 kV
+    BA_PishinLora      BA_KharanChagai         31 MW  s), max 132 kV
+    BA_PishinLora      BA_HingolHub            61 MW  s), max 132 kV
+    BA_KharanChagai    BA_Makran               31 MW  s), max 132 kV
+    BA_KharanChagai    BA_HingolHub            61 MW  s), max 132 kV
+    BA_Makran          BA_HingolHub            31 MW  s), max 132 kV
+    PAK_9_PB           SD_KotriLB            4000 MW  long link, non-adjacent) PAK_9_PB|SD_KotriLB
+  all endpoints exist in basins_by_region_simpl_IRBP.csv: True
+  SD_Karachi: >=220 kV links: 2
+  SD_Thar: >=220 kV links: 1
+  PB_SutlejPanjnadLB: >=220 kV links: 3
+  IRB parent pair (2017 OSM clip) vs sum of IRBP child pairs (2026 OSM):
+    PAK_1|PAK_12: IRB    2118  IRBP    3251
+    PAK_1|PAK_2: IRB    1412  IRBP    4297
+    PAK_10|PAK_3: IRB    4560  IRBP    5250
+    PAK_10|PAK_9: IRB    2149  IRBP    4188
+    PAK_12|PAK_3: IRB    2334  IRBP    3658
+    PAK_12|PAK_5: IRB    2118  IRBP    3849
+    PAK_12|PAK_7: IRB      31  IRBP     339
+    PAK_12|PAK_8: IRB    2118  IRBP    2594
+    PAK_2|PAK_3: IRB    1412  IRBP    3958
+    PAK_2|PAK_9: IRB    1844  IRBP    2964
+    PAK_3|PAK_9: IRB    3040  IRBP    4513
+    PAK_4|PAK_6: IRB    1412  IRBP    1441
+    PAK_5|PAK_6: IRB    3040  IRBP    4311
+    PAK_7|PAK_8: IRB     706  IRBP     851
+
+POWER PLANTS / COOLING
+  OSM thermal plants >= 10 MW kept: 55; 32,320 MW (hydro/solar/wind not cooling-relevant, not listed)
+  node override: Guddu Thermal Power Station -> PAK_5_SD (Guddu TPS is in Kashmore district (Sindh); point falls in PAK_5_SP)
+  node override: Hub Power Plant -> BA_HingolHub (HUBCO is at Hub, Lasbela (Balochistan); point falls in SD_Karachi)
+  Thermal capacity (MW) by province and fuel (OSM; NEPRA list not available -> flagged):
+    PK-BA  coal    1320  gas    1145  nuclear       0  oil    1418  total    3883
+    PK-PB  coal    1530  gas    7174  nuclear    1228  oil    5175  total   15107
+    PK-SD  coal    4770  gas    5498  nuclear    2034  oil    1028  total   13330
+  Thermal capacity by node (MW, cooling):
+    PAK_9_PB              5527  cl_fresh 5527
+    PAK_1_PB                50  cl_fresh 50
+    PAK_3_PB              3923  cl_fresh 2695, ot_fresh 1228
+    PAK_3_SP              3797  cl_fresh 3797
+    PAK_10_PB             1448  cl_fresh 1448
+    PAK_10_SP              157  cl_fresh 157
+    PAK_4_SD              1278  cl_fresh 1278
+    PAK_5_SD              1792  cl_fresh 1792
+    PAK_6_BA               990  cl_fresh 990
+    PAK_12_PB              205  cl_fresh 205
+    SD_GudduSukkurLB       641  cl_fresh 641
+    SD_Thar               2640  cl_fresh 2640
+    SD_Karachi            6979  air 363, ot_saline 6616
+    BA_PishinLora          155  cl_fresh 155
+    BA_HingolHub          2738  air 126, ot_saline 2612
+  mix_PAK coal: ot_saline 0.433, ot_fresh 0.000, cl_fresh 0.567 (of 7,620 MW); IRB file had coal ot_saline 0, nuc_hc ot_saline 0.511
+  mix_PAK nuclear: ot_saline 0.624, ot_fresh 0.376, cl_fresh 0.000 (of 3,262 MW); IRB file had coal ot_saline 0, nuc_hc ot_saline 0.511
+
+ENERGY MODEL COMPARISON
+  Energy model (24-node snapshot LTS_nexus_crop2, R12_PAK) installed 2020 ~ sum(historical_new_capacity x 5) over vintages 2020-lifetime+5..2020, GW:
+    coal     model   5.03 GW   OSM list   7.62 GW
+    gas      model  13.15 GW   OSM list  13.82 GW
+    oil      model   4.68 GW   OSM list   7.62 GW
+    nuclear  model   1.23 GW   OSM list   3.26 GW
+    hydro    model   9.81 GW   OSM list   0.00 GW (hydro not listed)
+  Gap: the snapshot's 2020 vintages miss post-2020 plants (Thar 2.6 GW coal, K-2/K-3 2.2 GW nuclear, Port Qasim/CPH counted?) and the OSM list includes retired/standby units (Muzaffargarh, Guddu old blocks, Jamshoro). Shares, not totals, are used from the plant list. Province split in the energy model: none (single node R12_PAK), so the province check is OSM vs NEPRA, which is not on disk (flag).
+
+FLAGS / ASSUMPTIONS
+  F1 Capacity basis = IRB (GRanD v1.1) so the 2020 old-footprint total equals IRB 26 368 Mm3: Mangla kept at 7 250 (GDW v1.3: 9 120 after the 2012 raising); Tarbela gross 13 940 (no sedimentation); dams with an estimated GDW capacity (CAP_REP -99: Jinnah, Kalri/Keenjhar, Balloki, Islam, Sulemanki, Darunta) absorb the residual of their IRB parent.
+  F2 Gomal Zam (2013), Satpara (2011), Darawat (2013) exist today but enter from 2030 (D6 'Gomal Zam in the 2030 baseline'; keeps the 2020 parity). Kalabagh, Akhori out of the baseline (D6). Nai Gaj, Kurram Tangi: excluded candidates (U2). Allai Khwar excluded (implausible GDW storage).
+  F3 Hub (BA_HingolHub, 1 060 Mm3 CAP_REP) and Mirani (BA_Makran, 373) are new-node dams in 2020: the IRBP Pakistan total is 26 368 + 1 433 = 27 801 Mm3.
+  F4 Hydropower MW: GDW POWER_MW is -99 for all Pakistani dams; MW from WAPDA (HYDRO_MW in the script) and the IRB future-projects list. Flagged in dams_IRBP.csv (hydro_MW_source).
+  F5 Evaporation: PET = the hydrology agent's availability/pet_monthly_IRBP.csv (CWatM potevap gfdl-esm4, 2p6/7p0, node area-weighted mean); an independent aggregation in this script (--own-pet) agrees to within 0.3 % per node. 'historical' = 2015-2024 mean of both SSPs (ISIMIP3b future files have no historical run); year 2010 uses 2015-2019. K_OW = 1.10 (range 1.05-1.2); area factor 1.0 instead of IRB's 0.5; node-mean PET (mountain nodes understate the valley-floor reservoir PET). Value is per MONTH: the reader must SUM the 12 months (storage.py:198-201 fix).
+  F6 Future dams without area (Diamer-Bhasha, Dasu, Bunji, Munda, Sharmai): area = capacity x national A/V.
+  F7 Transmission capacities from the 2026 OSM (not the 2017 clip used for IRB): lines built after 2015 are counted as existing (historical_new_capacity 2015). Parallel circuits mapped as separate OSM ways count separately; double-circuit lines mapped as one way count once (as IRB).
+  F8 Power plants: NEPRA/NTDC list not available; curated from OSM (>= 10 MW, deduplicated). Cooling: coastal plants in SD_Karachi/BA_HingolHub = ot_saline by name list; Chashma nuclear = ot_fresh; all other inland thermal = cl_fresh (assumption). mix_PAK for coal/nuclear in cooltech_cost_and_shares_country_IRBP set from this list (U5 default); other techs unchanged from IRB.

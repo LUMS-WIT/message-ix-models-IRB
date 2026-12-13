@@ -62,7 +62,7 @@ def _build_and_solve(test_context, monkeypatch, bottom_up_enabled: bool, bottom_
     )
     monkeypatch.setattr(
         common_mod, "read_irr_tech_data",
-        lambda: pd.DataFrame([
+        lambda context=None: pd.DataFrame([
             {"irr_tech": "irr_flood", "par": "water_efficiency", "value": 0.5},
             {"irr_tech": "irr_flood", "par": "life_exp", "value": 10.0},
             {"irr_tech": "irr_flood", "par": "cap_factor", "value": 1.0},
@@ -76,7 +76,7 @@ def _build_and_solve(test_context, monkeypatch, bottom_up_enabled: bool, bottom_
         common_mod, "read_historical_irrigation_withdrawals",
         lambda context: pd.DataFrame([{"node": basin, "tec": "irrigation_sw_diversion", "value": 8.0}]),
     )
-    monkeypatch.setattr(common_mod, "basins_with_crop_data", lambda: {basin})
+    monkeypatch.setattr(common_mod, "basins_with_crop_data", lambda context=None: {basin})
     for name in [
         "read_crop_input_data", "read_crop_irrigation_water_annual",
         "read_irr_tech_data", "read_historical_irrigation_withdrawals", "basins_with_crop_data",

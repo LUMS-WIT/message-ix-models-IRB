@@ -89,7 +89,7 @@ from message_ix_models.model.water.utils import REGION_NODE_MAP as _DEFAULT_REGI
 from message_ix_models.model.water.utils import get_vintage_and_active_years, region_node_map
 from message_ix_models.util import broadcast, package_data_path, same_node, same_time
 
-from .common import basins_with_crop_data, read_historical_irrigation_withdrawals
+from .common import basin_code, basins_with_crop_data, read_historical_irrigation_withdrawals
 
 log = logging.getLogger(__name__)
 
@@ -170,11 +170,36 @@ def irrigation_source_enabled(context: "Context") -> bool:
 
 
 def _valid_basins(context: "Context") -> set[str]:
-    return set(getattr(context, "valid_basins", None) or set()) & basins_with_crop_data()
+    return set(getattr(context, "valid_basins", None) or set()) & basins_with_crop_data(context)
 
 
 def _sanitize(basin: str) -> str:
     return basin.replace("|", "_")
+
+
+#: Groundwater diversions counted by the per-node groundwater floor.
+GW_FLOOR_TECHS = ["irrigation_gw_diversion", "smart_irrigation_gw_diversion"]
+
+#: Default of ``context.irrigation_gw_share_per_node`` per basin code (decision D2:
+#: the gw share is enforced per node for IRBP; IRB keeps one sw+gw floor per node
+#: so that it stays comparable with the 2026-12-02 baseline).
+GW_SHARE_PER_NODE_DEFAULT = {"IRB": False, "IRBP": True}
+
+
+def gw_share_per_node(context: "Context") -> bool:
+    """Whether the groundwater part of the floor is enforced per node."""
+    value = getattr(context, "irrigation_gw_share_per_node", None)
+    if value is None:
+        value = GW_SHARE_PER_NODE_DEFAULT.get(basin_code(context), False)
+    return bool(value) and irrigation_source_enabled(context)
+
+
+def gw_floor_relation_names(context: "Context") -> list[str]:
+    """``hist_irr_gw_withdrawal_<basin>``: one per basin when
+    :func:`gw_share_per_node` is on, else none."""
+    if not gw_share_per_node(context):
+        return []
+    return [f"hist_irr_gw_withdrawal_{_sanitize(b)}" for b in sorted(_valid_basins(context))]
 
 
 def irrigation_source_technology_names(context: "Context") -> list[str]:
@@ -233,6 +258,7 @@ def add_irrigation_source_techs(context: "Context") -> dict[str, pd.DataFrame]:
     hist = hist[hist["node"].isin(basins)].groupby(["node", "tec"], as_index=False)["value"].sum()
 
     frames: dict[str, list[pd.DataFrame]] = {}
+    gw_on = gw_share_per_node(context)
 
     def add(par: str, df: pd.DataFrame) -> None:
         frames.setdefault(par, []).append(df)
@@ -299,6 +325,28 @@ def add_irrigation_source_techs(context: "Context") -> dict[str, pd.DataFrame]:
                     relation=[f"hist_irr_withdrawal_{_sanitize(n)}" for n in nodes],
                     node_rel=node_loc, node_loc=node_loc,
                 ).pipe(broadcast, year_act=ya).assign(year_rel=lambda d: d["year_act"]))
+                # Per-node groundwater floor (D2): gw diversions, both modes.
+                if gw_on and tech in GW_FLOOR_TECHS:
+                    add("relation_activity", make_df(
+                        "relation_activity", technology=tech, mode=mode, value=1.0, unit="MCM",
+                        relation=[f"hist_irr_gw_withdrawal_{_sanitize(n)}" for n in nodes],
+                        node_rel=node_loc, node_loc=node_loc,
+                    ).pipe(broadcast, year_act=ya).assign(year_rel=lambda d: d["year_act"]))
+
+    # relation_lower of the groundwater floor = the gw rows of the (scaled)
+    # historical withdrawals. Soft like the combined floor (the solve's
+    # SLACK_RELATION_BOUND_LO applies to every relation_lower).
+    if gw_on:
+        from .irrigation_tech import irrigation_floor_mode
+
+        gw = hist[(hist["tec"] == "irrigation_gw_diversion") & (hist["value"] > 0)]
+        ya = [y for y in info.Y if y >= firstyear]
+        if not gw.empty and irrigation_floor_mode(context) == "historical":
+            add("relation_lower", make_df(
+                "relation_lower",
+                relation=[f"hist_irr_gw_withdrawal_{_sanitize(n)}" for n in gw["node"]],
+                node_rel=["B" + n for n in gw["node"]], value=gw["value"].values, unit="MCM",
+            ).pipe(broadcast, year_rel=ya))
 
     return {
         par: pd.concat(dfs).drop_duplicates().reset_index(drop=True)
