@@ -1,0 +1,129 @@
+IRBP hydrology build, reliability=irb, gcms=['gfdl-esm4']
+nodes: 49 (rows in basins_by_region_simpl_IRBP.csv order)
+weights: 1027 cell-node pairs; max coverage sum per cell 1.0000 (1 = no overlap)
+weights area vs polygon area_km2: max |diff| 0.25 %
+nodes with < 3 equivalent 0.5 deg cells: AFG_1_gomal (1.55), PAK_1_HZ (1.07), PAK_10_BW (2.91), PAK_5_BA (2.74), PAK_12_HZ (0.39), PAK_12_IS (0.35), PAK_8_KP (1.72), PAK_11_GB (2.53), SD_Karachi (1.27)
+
+== Old-footprint parity (24 IRB polygons, IRB method, gfdl-esm4) vs existing *_IRB files ==
+file | total mine | total IRB | rel diff total | max |rel diff| per row (rows with |IRB|>0.01)
+qtot_monthly_2p6_IRB.csv | 237.968 | 237.950 | +0.008 % | 0.137 %
+qtot_5y_m_2p6_low_IRB.csv | 234.748 | 234.730 | +0.008 % | 0.138 %
+e-flow_qtot_2p6_IRB.csv | 62.109 | 62.103 | +0.010 % | 0.123 %
+e-flow_2p6_IRB.csv | 62.109 | 62.103 | +0.010 % | 0.123 %
+e-flow_qtot_5y_m_2p6_IRB.csv | 62.076 | 62.073 | +0.006 % | 0.119 %
+e-flow_5y_m_2p6_IRB.csv | 62.076 | 62.073 | +0.006 % | 0.119 %
+qtot_monthly_7p0_IRB.csv | 230.128 | 230.110 | +0.008 % | 0.139 %
+qtot_5y_m_7p0_low_IRB.csv | 226.080 | 226.061 | +0.008 % | 0.141 %
+e-flow_qtot_7p0_IRB.csv | 59.733 | 59.727 | +0.011 % | 0.193 %
+e-flow_7p0_IRB.csv | 59.733 | 59.727 | +0.011 % | 0.193 %
+e-flow_qtot_5y_m_7p0_IRB.csv | 61.002 | 60.999 | +0.006 % | 0.123 %
+e-flow_5y_m_7p0_IRB.csv | 61.002 | 60.999 | +0.006 % | 0.123 %
+qtot_5y_m_no_climate_low_IRB.csv | 216.512 | 216.494 | +0.008 % | 0.141 %
+e-flow_qtot_no_climate_IRB.csv | 51.916 | 51.913 | +0.006 % | 0.136 %
+e-flow_no_climate_IRB.csv | 51.916 | 51.913 | +0.006 % | 0.136 %
+e-flow_qtot_5y_m_no_climate_IRB.csv | 58.556 | 58.552 | +0.006 % | 0.119 %
+e-flow_5y_m_no_climate_IRB.csv | 58.556 | 58.552 | +0.006 % | 0.119 %
+qtot_5y_2p6_low_IRB.csv | 144.312 | 144.307 | +0.004 % | 0.134 %
+qtot_5y_2p6_med_IRB.csv | 87.202 | 87.202 | +0.001 % | 0.090 %
+qtot_5y_2p6_high_IRB.csv | 54.750 | 54.751 | -0.001 % | 0.094 %
+qtot_5y_7p0_low_IRB.csv | 133.378 | 133.374 | +0.003 % | 0.078 %
+qtot_5y_7p0_med_IRB.csv | 81.072 | 81.071 | +0.001 % | 0.092 %
+qtot_5y_7p0_high_IRB.csv | 52.892 | 52.892 | -0.002 % | 0.097 %
+qtot_5y_no_climate_low_IRB.csv | 216.512 | 216.494 | +0.008 % | 0.141 %
+qtot_5y_no_climate_med_IRB.csv | 216.512 | 216.494 | +0.008 % | 0.141 %
+qtot_5y_no_climate_high_IRB.csv | 216.512 | 216.494 | +0.008 % | 0.141 %
+qr_monthly_2p6_IRB.csv | 34.878 | 34.878 | +0.000 % | 0.231 %
+qr_5y_m_2p6_low_IRB.csv | 34.254 | 34.254 | +0.000 % | 0.225 %
+e-flow_qr_2p6_IRB.csv | 9.599 | 9.599 | +0.002 % | 0.216 %
+e-flow_qr_5y_m_2p6_IRB.csv | 9.533 | 9.533 | +0.001 % | 0.225 %
+qr_monthly_7p0_IRB.csv | 34.032 | 34.031 | +0.000 % | 0.232 %
+qr_5y_m_7p0_low_IRB.csv | 33.826 | 33.826 | +0.000 % | 0.239 %
+e-flow_qr_7p0_IRB.csv | 9.367 | 9.367 | +0.000 % | 0.218 %
+e-flow_qr_5y_m_7p0_IRB.csv | 9.526 | 9.525 | +0.008 % | 0.187 %
+qr_5y_m_no_climate_low_IRB.csv | 33.232 | 33.232 | +0.000 % | 0.234 %
+e-flow_qr_no_climate_IRB.csv | 7.531 | 7.531 | +0.001 % | 0.192 %
+e-flow_qr_5y_m_no_climate_IRB.csv | 9.617 | 9.617 | +0.001 % | 0.233 %
+qr_5y_2p6_low_IRB.csv | 19.796 | 19.796 | +0.001 % | 0.193 %
+qr_5y_2p6_med_IRB.csv | 13.932 | 13.932 | -0.000 % | 0.268 %
+qr_5y_2p6_high_IRB.csv | 10.362 | 10.362 | +0.002 % | 0.323 %
+qr_5y_7p0_low_IRB.csv | 18.681 | 18.681 | -0.001 % | 0.207 %
+qr_5y_7p0_med_IRB.csv | 13.517 | 13.517 | -0.002 % | 0.291 %
+qr_5y_7p0_high_IRB.csv | 10.203 | 10.203 | +0.000 % | 0.372 %
+qr_5y_no_climate_low_IRB.csv | 33.232 | 33.232 | +0.000 % | 0.234 %
+qr_5y_no_climate_med_IRB.csv | 33.232 | 33.232 | +0.000 % | 0.234 %
+qr_5y_no_climate_high_IRB.csv | 33.232 | 33.232 | +0.000 % | 0.234 %
+port check: thesis Output/*_output.csv (24 basins) through this post-processing reproduces all 46 qtot/qr/e-flow *_IRB files, max rel diff 7.3e-13 (exact port)
+
+foreign rows copied from IRB (method-identical files): ['2|AFGHAN_NORTH', '3|CHINA', '4|CHINA', '5|CHINA', '6|INDIA_WEST', '7|INDIA_WEST', '8|INDIA_WEST', '9|INDIA_EAST', '10|INDIA_WEST', '11|INDIA_WEST']
+zero e-flow nodes (canal_fed/city/closed_basin): ['SD_GudduSukkurLB', 'SD_KotriLB', 'SD_Thar', 'SD_Karachi', 'PB_SutlejPanjnadLB', 'BA_PishinLora', 'BA_KharanChagai', 'BA_Makran', 'BA_HingolHub']
+qtot: AFG_1 split rescale factor 0.999931 (per rcp 0.999934, 0.999928); gomal share of AFG_1 11.1 %
+qr: AFG_1 split rescale factor 1.000000 (per rcp 1.000000, 1.000000); gomal share of AFG_1 0.0 %
+
+written 46 availability files (dis not built, D3)
+
+== H6: qr clipped at 0 per node and month (gfdl-esm4 raw series, before post-processing) ==
+2p6: clipped 0.369 km3/yr (mean 2015-2100) of 38.31 km3/yr positive recharge; nodes > 0.01: BA_KharanChagai 0.091, PB_SutlejPanjnadLB 0.066, SD_Thar 0.044, PAK_3_PB 0.038, PAK_1_PB 0.023, PAK_12_SP 0.019, PAK_7_KP 0.016, PAK_12_KP 0.015, PAK_2_PB 0.013, PAK_12_PB 0.013
+7p0: clipped 0.377 km3/yr (mean 2015-2100) of 37.45 km3/yr positive recharge; nodes > 0.01: BA_KharanChagai 0.071, PAK_3_PB 0.064, PB_SutlejPanjnadLB 0.059, PAK_1_PB 0.035, SD_Thar 0.035, PAK_12_SP 0.021, PAK_2_PB 0.019, PAK_12_KP 0.015, PAK_12_PB 0.014, PAK_7_KP 0.011
+
+== National totals (km3/yr) ==
+raw gfdl ssp126 qtot 2015-2034 mean: Pakistan (37 nodes) 102.7 (spec 102.7); 9 canal/city/closed nodes 20.3 (spec 20.3); all 49 250.8 (spec 250.8 for 51)
+raw gfdl ssp126 qtot 2015: Pakistan 101.8 (spec 101.8); all 229.4 (spec 229.4)
+AQUASTAT Pakistan internal renewable ~55 km3/yr: local qtot is ~2x (glacier/snow melt + GHM bias): FLAG
+qtot_5y 2p6: low 2020 235.0 2050 154.2 | med 2020 235.0 2050 87.2 | high 2020 235.0 2050 47.6 | 5y_m mean 2020 234.9 2050 231.6
+qtot_5y 7p0: low 2020 235.0 2050 132.0 | med 2020 235.0 2050 75.7 | high 2020 235.0 2050 45.3 | 5y_m mean 2020 234.9 2050 239.6
+qtot_5y no_climate: low 2020 235.0 2050 235.0 | med 2020 235.0 2050 235.0 | high 2020 235.0 2050 235.0 | 5y_m mean 2020 234.9 2050 234.9
+qr_5y 2p6: low 2050 22.3 | med 2050 14.4 | high 2050 9.6 | Pakistan low 2020 16.0
+qr_5y 7p0: low 2050 19.8 | med 2050 13.4 | high 2050 9.9 | Pakistan low 2020 16.0
+qr_5y no_climate: low 2050 36.9 | med 2050 36.9 | high 2050 36.9 | Pakistan low 2020 16.0
+e-flow 2p6: total 2020 56.28, 2050 55.48; Pakistan 2050 17.78
+e-flow 7p0: total 2020 51.81, 2050 57.17; Pakistan 2050 19.19
+e-flow no_climate: total 2020 51.81, 2050 51.81; Pakistan 2050 16.64
+
+== IRBP vs IRB totals (same file, all rows; IRBP has 9 new nodes and larger PAK_8/PAK_13) ==
+qtot_5y_2p6_low_IRBP.csv: IRBP 144.64 vs IRB 144.31 (mean over columns of the column total)
+qtot_5y_m_2p6_low_IRBP.csv: IRBP 258.12 vs IRB 234.73 (mean over columns of the column total)
+qr_5y_2p6_low_IRBP.csv: IRBP 21.08 vs IRB 19.80 (mean over columns of the column total)
+e-flow_2p6_IRBP.csv: IRBP 62.01 vs IRB 62.10 (mean over columns of the column total)
+old-footprint nodes (40) qtot_monthly_2p6_IRBP.csv: 238.27 vs IRB 237.95 (+0.13 %; known offset from polygons larger than the old parents: PAK_13 +9.8 %, PAK_8 +2 %)
+old-footprint nodes (40) qtot_5y_m_7p0_low_IRBP.csv: 226.39 vs IRB 226.06 (+0.14 %; known offset from polygons larger than the old parents: PAK_13 +9.8 %, PAK_8 +2 %)
+kharif (Apr-Sep) share of Pakistani qtot 2015-2034 2p6: 69.1 % (observed rim 80-85 %)
+kharif (Apr-Sep) share of Pakistani qtot 2015-2034 7p0: 67.2 % (observed rim 80-85 %)
+
+== Rim-station benchmark: routed naturalised local qtot (raw gfdl ssp126 2015-2034) vs WAPDA ==
+Indus at Tarbela (PAK_8_HZ incl. upstream): 32.7 km3/yr; nodes ['CHN_2', 'CHN_3', 'IND_5', 'IND_6', 'PAK_11_GB', 'PAK_13_GB', 'PAK_8_GB', 'PAK_8_HZ', 'PAK_8_KP']
+Kabul at Nowshera (PAK_7_KP incl. upstream): 25.8 km3/yr; nodes ['AFG_2', 'PAK_7_KP']
+Jhelum at Mangla (PAK_1_JK + PAK_1_HZ + IND_1): 15.9 km3/yr; nodes ['IND_1', 'PAK_1_HZ', 'PAK_1_JK']
+Chenab at Marala (IND_2): 20.5 km3/yr; nodes ['IND_2']
+WAPDA rim inflows (complete years 1990-2025, n=36) km3/yr: Tarbela__inflow 74.0, Kabul_at_Nowshehra__inflow 26.4, Mangla__inflow 26.5, Marala__upstream 30.2; sum 157.1
+routed sum 94.8 vs observed 157.1 km3/yr (-40 %; GHM local runoff, no losses/withdrawals upstream)
+
+== Plausibility: canal-fed / city / closed nodes (raw gfdl ssp126 qtot, 2015-2034) ==
+SD_GudduSukkurLB (canal_fed): mean 2.31 km3/yr = 59 mm/yr; annual range 0.37-8.92; e-flow 0 
+SD_KotriLB (canal_fed): mean 2.79 km3/yr = 115 mm/yr; annual range 0.31-6.78; e-flow 0 FLAG high for arid/desert
+SD_Thar (canal_fed): mean 3.26 km3/yr = 132 mm/yr; annual range 0.07-8.50; e-flow 0 FLAG high for arid/desert
+SD_Karachi (city): mean 0.19 km3/yr = 55 mm/yr; annual range 0.00-0.65; e-flow 0 
+PB_SutlejPanjnadLB (canal_fed): mean 2.10 km3/yr = 59 mm/yr; annual range 0.27-8.07; e-flow 0 
+BA_PishinLora (closed_basin): mean 1.15 km3/yr = 62 mm/yr; annual range 0.07-4.30; e-flow 0 
+BA_KharanChagai (closed_basin): mean 3.35 km3/yr = 28 mm/yr; annual range 0.50-9.14; e-flow 0 
+BA_Makran (closed_basin): mean 1.84 km3/yr = 48 mm/yr; annual range 0.21-6.34; e-flow 0 
+BA_HingolHub (closed_basin): mean 3.29 km3/yr = 54 mm/yr; annual range 0.21-12.84; e-flow 0 
+
+weights table: provincial_v1_2/weights_05deg_IRBP.csv (node, BCU_name, lon, lat, row_global/col_global = 0-based index in the global 720x360 grid from 89.75N/-179.75E, frac = share of the 0.5 deg cell inside the node, cell_km2 = spherical cell area, cwatm_landarea_km2, node_km2_in_cell = frac x cell_km2)
+
+== File checks ==
+46 files: 49 rows, IRB columns, no NaN: OK
+foreign rows 2-11 identical to IRB in the method-identical files (qr clipped at 0): True
+AFG_1 pieces vs IRB AFG_1, qtot_monthly_2p6_IRBP.csv: total -3.11e-06, max per column 9.36e-04 (linear file; rescaled with one factor per var)
+AFG_1 pieces vs IRB AFG_1, qtot_5y_m_7p0_low_IRBP.csv: total +4.66e-06, max per column 3.84e-04 (linear file; rescaled with one factor per var)
+AFG_1 pieces vs IRB AFG_1, qtot_5y_m_no_climate_low_IRBP.csv: total +2.10e-06, max per column 5.33e-05 (linear file; rescaled with one factor per var)
+negative values left: qr 0; qtot monthly/5y_m rates 258 (CWatM negative local runoff in single dry months, e.g. SD_Karachi, PAK_4_SD, BA_HingolHub, as in IRB; not clipped (not in H6); the readers clip surface supply at 0 (water_supply.py dmd_df))
+
+== Notes / deviations ==
+- dis_* and e-flow_dis_* not built (D3; no model reader: grep of model/water finds none; only project/nest_pakistan/basin_data.py:58 lists dis_5y as an inventory item -> shows 'missing' for IRBP).
+- Annual low/med/high = inter-annual percentiles of annual totals (20-yr window), D3. The IRB artefact (--reliability irb) puts 'low' 30-40 % below the mean; the new 'low' (p50) is within a few % of the 5-yr mean.
+  IRBP annual supply is therefore much larger than IRB's (qtot_5y_2p6_low total 240 vs 144 km3/yr).
+- Bias correction kept as IRB: the ssp370 delta is applied to both SSPs (a quirk of hydro_agg_basin.py).
+- 5y_m / monthly / e-flow keep the IRB method exactly (5y_m = 5-yr mean per calendar month at step years).
+- E-flow = local-runoff VMF rule; it does not protect the delta (Kotri minimum flow = separate scenario, D3).
+- Foreign rows: annual percentile files are recomputed (not copied) because the method changed.
+- Only gfdl-esm4 (D3). --gcms accepts the 5 GCMs (linear products from the ensemble-mean series, percentiles pooled over GCMs x years); not run yet.

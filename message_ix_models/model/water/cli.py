@@ -6,6 +6,7 @@ from sdmx.model.v21 import Code
 
 from message_ix_models import Context
 from message_ix_models.model.structure import get_codes
+from message_ix_models.model.water.utils import is_basin_code
 from message_ix_models.util.click import common_params, scenario_param
 
 if TYPE_CHECKING:
@@ -62,7 +63,7 @@ def water_ini(context: "Context", regions, time):
     # Distinguish global, single-country, and custom basin aggregations.
     if regions in ["R11", "R12", "R14", "R32", "RCP"]:
         context.type_reg = "global"
-    elif regions == "IRB":
+    elif is_basin_code(regions):
         context.type_reg = "basin"
     else:
         context.type_reg = "country"

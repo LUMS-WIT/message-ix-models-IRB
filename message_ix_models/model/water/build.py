@@ -184,13 +184,9 @@ def cat_tec_cooling_calib(
             - 'tec': Name of the cooling technology.
         - regions_df: A list of unique region nodes from the scenario.
     """
-    FILE1 = (
-        "cooltech_cost_and_shares_"
-        + (f"ssp_msg_{context.regions}" if context.type_reg == "global" else "country")
-        + ".csv"
-    )
-    path1 = package_data_path("water", "ppl_cooling_tech", FILE1)
-    cool_df = pd.read_csv(path1)
+    from .utils import read_cooling_cost_shares
+
+    cool_df = read_cooling_cost_shares(context)
 
     # Extract region nodes
     # read columns that start with "mix_" from cool_df
@@ -378,6 +374,10 @@ def get_spec(context: Context) -> Mapping[str, ScenarioInfo]:
             # The historical-withdrawal demand-pull relation (see
             # irrigation_tech.py module docstring) -- one per basin.
             add.set["relation"].extend(irrigation_relation_names(context))
+            # Per-node groundwater floor (decision D2; on for IRBP by default).
+            from .data.crops.irrigation_source import gw_floor_relation_names
+
+            add.set["relation"].extend(gw_floor_relation_names(context))
             # Cropland limit per basin and month (R model's crop_land
             # balance) -- see crops/land_limit.py.
             from .data.crops.land_limit import land_limit_relation_names

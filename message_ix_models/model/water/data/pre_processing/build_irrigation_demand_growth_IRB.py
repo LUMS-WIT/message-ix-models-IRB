@@ -51,7 +51,7 @@ Usage
 -----
 ::
 
-    python build_irrigation_demand_growth_IRB.py
+    python build_irrigation_demand_growth_IRB.py [--code IRBP]
 """
 
 from __future__ import annotations
@@ -109,7 +109,17 @@ def build(
 
 
 if __name__ == "__main__":
+    import argparse
+
+    ap = argparse.ArgumentParser(description="Build irrigation_demand_growth_<code>.csv")
+    ap.add_argument("--code", "--basin", dest="code", default="IRB",
+                    help="basin code, e.g. IRB or IRBP (default IRB)")
+    args = ap.parse_args()
     logging.basicConfig(level=logging.INFO)
-    result = build()
-    result.to_csv(DEFAULT_OUT, index=False)
-    print(f"Wrote {len(result)} rows covering {result['region'].nunique()} regions to {DEFAULT_OUT}")
+    out = _CROPS_DATA_DIR / f"irrigation_demand_growth_{args.code}.csv"
+    result = build(
+        population_csv=_CROPS_DATA_DIR / f"population_group_{args.code}.csv",
+        gdp_per_capita_csv=_CROPS_DATA_DIR / f"gdp_per_capita_group_{args.code}.csv",
+    )
+    result.to_csv(out, index=False)
+    print(f"Wrote {len(result)} rows covering {result['region'].nunique()} regions to {out}")

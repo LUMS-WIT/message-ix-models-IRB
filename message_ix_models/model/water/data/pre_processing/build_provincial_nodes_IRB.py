@@ -3,7 +3,8 @@
 Standalone pre-processing script (not imported by the package). Run with the
 ``nest-pak`` environment::
 
-    python build_provincial_nodes_IRB.py              # build v1_1 (+ live IRBP files)
+    python build_provincial_nodes_IRB.py              # build v1_2 (+ live IRBP files)
+    python build_provincial_nodes_IRB.py --version v1_1 # rebuild v1_1 (IRBP copy in provincial_v1_1/irbp/)
     python build_provincial_nodes_IRB.py --version v1 # rebuild v1 (IRBP copy in provincial_v1/irbp/)
     python build_provincial_nodes_IRB.py --map        # SVG maps (add --version for older)
     python build_provincial_nodes_IRB.py --version v0 # rebuild v0 as before
@@ -72,8 +73,8 @@ HERE = Path(__file__).resolve()
 PKG = HERE.parents[4]  # .../message_ix_models
 WATER = PKG / "data" / "water"
 WIT = PKG.parents[1]  # .../WIT-WORK
-VERSION = "v1_1"
-OUT = WATER / "delineation" / f"provincial_{VERSION}"  # reset by set_version()
+VERSION = "v1_2"
+OUT =WATER / "delineation" / f"provincial_{VERSION}"  # reset by set_version()
 GB =WATER / "delineation" / "raw" / "geoboundaries"
 LDD = WIT / "NEST" / "Community_Water_Model" / "riverMasking" / "ldd5min.map"
 POP = Path.home() / "Downloads" / "Population_data" / "Pakistan_district_population_all_SSP.csv"
@@ -106,16 +107,16 @@ OUTSIDE_GROUPS = {
 # Supply links: (from node or point, to node or point, link_type, name)
 # A point is (lon, lat) and is resolved to the node containing it.
 SUPPLY_LINKS = [
-    ("PAK_5_SD", "SD_GudduSukkurLB", "canal_conv", "Guddu+Sukkur left bank (Ghotki feeder, Rohri, Nara, Khairpur feeders)"),
-    ("PAK_5_SD", "SD_Thar", "canal_conv", "Nara canal tail (Thar, Umerkot)"),
-    ("PAK_4_SD", "SD_KotriLB", "canal_conv", "Kotri left bank (Fuleli, Pinyari, Akram Wah)"),
+    ("PAK_5_SD", "SD_GudduSukkurLB", "canal_feeder", "Guddu+Sukkur left bank (Ghotki feeder, Rohri, Nara, Khairpur feeders)"),
+    ("PAK_5_SD", "SD_Thar", "canal_feeder", "Nara canal tail (Thar, Umerkot)"),
+    ("PAK_4_SD", "SD_KotriLB", "canal_feeder", "Kotri left bank (Fuleli, Pinyari, Akram Wah)"),
     ("PAK_4_SD", "SD_Karachi", "municipal_conv", "KB feeder / Keenjhar to Karachi"),
-    ("PAK_10_PB", "PB_SutlejPanjnadLB", "canal_conv", "Sutlej Valley + Panjnad/Abbasia canals"),
+    ("PAK_10_PB", "PB_SutlejPanjnadLB", "canal_feeder", "Sutlej Valley + Panjnad/Abbasia canals"),
     ("BA_HingolHub", "SD_Karachi", "municipal_conv", "Hub dam to Karachi"),
-    ((70.86, 30.51), (69.15, 29.03), "canal_conv", "Kachhi canal (Taunsa -> Dera Bugti/Kachhi)"),
-    ((69.70, 28.42), (68.20, 28.30), "canal_conv", "Pat Feeder + Desert canal (Guddu -> Nasirabad/Jafarabad)"),
-    ((68.85, 27.69), (67.95, 28.05), "canal_conv", "Kirthar canal (Sukkur -> Jhal Magsi/Usta Muhammad)"),
-    ((71.38, 32.43), (70.90, 31.85), "canal_conv", "Chashma Right Bank canal (Chashma -> D.I. Khan)"),
+    ((70.86, 30.51), (69.15, 29.03), "canal_feeder", "Kachhi canal (Taunsa -> Dera Bugti/Kachhi)"),
+    ((69.70, 28.42), (68.20, 28.30), "canal_feeder", "Pat Feeder + Desert canal (Guddu -> Nasirabad/Jafarabad)"),
+    ((68.85, 27.69), (67.95, 28.05), "canal_feeder", "Kirthar canal (Sukkur -> Jhal Magsi/Usta Muhammad)"),
+    ((71.38, 32.43), (70.90, 31.85), "canal_feeder", "Chashma Right Bank canal (Chashma -> D.I. Khan)"),
 ]
 
 # ---- v1 additions ---------------------------------------------------------
@@ -179,8 +180,8 @@ REVIEW_NOTES = {
 }
 
 # ---- v1_1 additions (user decisions of 2026-12-02) ----------------------------
-VERSIONS = ["v0", "v1", "v1_1"]
-IRBP_VERSION = "v1_1"  # the version whose IRBP files are written to the package data
+VERSIONS = ["v0", "v1", "v1_1", "v1_2"]
+IRBP_VERSION = "v1_2"  # the version whose IRBP files are written to the package data
 
 # Manual DOWN overrides: node -> (new DOWN, reason)
 MANUAL_DOWN = {
@@ -214,6 +215,65 @@ REVIEW_NOTES_V11 = {
                 "back to India (IND_3). DOWN fits.",
     "IND_4": "Sutlej enters Pakistan near Kasur (PB); the lower border reach drains to Bahawalnagar (BW). DOWN fits.",
 }
+
+# ---- v1_2 (user decision D1, 2026-12-12; data_plan/07_MASTER_PLAN.md, specs 04 sec 4b, 06 sec 4.3) ----
+# Node merges: absorbed node -> receiving node
+V12_MERGES = {
+    "PAK_5_BW": ("PAK_5_SP", "pass-through river strip, 927 km2, no dam/plant (spec 06)"),
+    "PAK_9_SP": ("PAK_9_PB", "694 km2, no dam/plant (spec 06)"),
+}
+# Detached exclaves: node -> receiving node for every part except the largest
+V12_EXCLAVES = {"PAK_8_GB": "PAK_12_PB"}  # 456 km2 at Attock / Ghazi-Barotha (Punjab)
+MANUAL_DOWN_V12 = {
+    "PAK_8_GB": ("PAK_8_HZ", "manual override (D1, v1.2): the upper Indus passes Kohistan (Dasu) to Tarbela; "
+                             "the LDD route to PAK_12_KP bypassed Tarbela"),
+    "PAK_8_KP": ("PAK_8_HZ", "manual override (D1, v1.2): Shangla bank drains to the Indus above Tarbela"),
+    "PAK_8_HZ": ("PAK_12_KP", "manual override (D1, v1.2): Tarbela (PAK_8_HZ) is the outlet of the PAK_8 chain"),
+    "PAK_3_PB": ("PAK_3_SP", "manual override (D1, v1.2): Chenab Trimmu -> Multan/Muzaffargarh (SP) -> Panjnad"),
+    "PAK_3_SP": ("PAK_10_SP", "manual override (D1, v1.2): Chenab joins the Sutlej at Panjnad"),
+    "PAK_10_SP": ("PAK_5_SP", "manual override (D1, v1.2): Panjnad -> Indus at Mithankot (PAK_5_BW merged)"),
+    "PAK_9_PB": ("PAK_3_SP", "manual override (D1, v1.2): Ravi joins the Chenab above Sidhnai (PAK_9_SP merged)"),
+    "BA_PishinLora": ("BA_KharanChagai", "manual override (D1, v1.2): Pishin Lora drains to Hamun-i-Lora "
+                                         "(Chagai); CWatM 30' LDD agrees"),
+}
+# Supply-link changes (spec 04 sec 4b topology issues): drop by name, then add
+V12_DROP_LINKS = {"Nara canal tail (Thar, Umerkot)"}
+V12_ADD_LINKS = [
+    ("SD_GudduSukkurLB", "SD_Thar", "canal_feeder", "Nara canal tail (Sukkur LB -> Thar, Umerkot)"),
+    ("SD_GudduSukkurLB", "SD_KotriLB", "canal_feeder", "Rohri + Nara tail commands (Hyderabad, Matiari, Sanghar, Mirpurkhas)"),
+    ("PAK_10_SP", "PB_SutlejPanjnadLB", "canal_feeder", "Panjnad + Abbasia canals (Panjnad barrage LB)"),
+    ("IND_4", None, "interbasin_canal", "Indian exports out of the basin (Indira Gandhi canal + SYL, ~8.6 km3/yr)"),
+]
+V12_LINK_CAPACITY_MCM = {"Indian exports out of the basin (Indira Gandhi canal + SYL, ~8.6 km3/yr)": 8600.0}
+
+
+def merge_v12(nodes, log):
+    """D1 merges: absorb small nodes and re-home detached exclaves."""
+    nodes = nodes.copy()
+    for src, (dst, why) in V12_MERGES.items():
+        if src in set(nodes.node) and dst in set(nodes.node):
+            j = nodes.index[nodes.node == dst][0]
+            g = nodes.loc[nodes.node == src, "geometry"].iloc[0]
+            nodes.loc[j, "geometry"] = nodes.loc[j, "geometry"].union(g).buffer(0)
+            nodes = nodes[nodes.node != src]
+            log.append(f"v1.2 merge: {src} -> {dst} ({why})")
+        else:
+            log.append(f"v1.2 merge not applied (node missing): {src} -> {dst}")
+    for src, dst in V12_EXCLAVES.items():
+        i = nodes.index[nodes.node == src][0]
+        parts = gpd.GeoSeries(list(getattr(nodes.loc[i, "geometry"], "geoms", [nodes.loc[i, "geometry"]])), crs=4326)
+        if len(parts) < 2:
+            log.append(f"v1.2 exclave: {src} is contiguous, nothing moved")
+            continue
+        a = km2(parts)
+        keep = a.idxmax()
+        moved = parts.drop(index=keep)
+        j = nodes.index[nodes.node == dst][0]
+        nodes.loc[i, "geometry"] = parts[keep]
+        nodes.loc[j, "geometry"] = nodes.loc[j, "geometry"].union(moved.union_all()).buffer(0)
+        log.append(f"v1.2 exclave: {len(moved)} part(s) of {src}, {a.drop(index=keep).sum():.0f} km2 -> {dst}")
+    return gpd.GeoDataFrame(nodes.reset_index(drop=True), crs=4326)
+
 
 # AFG_1 split along the CWatM drainage divide: piece -> downstream node its cells exit to
 AFG1_SPLIT = {"AFG_1_kurram": "PAK_12_KP", "AFG_1_gomal": "PAK_12_BA"}
@@ -694,6 +754,7 @@ def main(version=VERSION):
     set_version(version)
     v1 = version != "v0"
     v11 = at_least(version, "v1_1")
+    v12 = at_least(version, "v1_2")
     NESTED_ON = v11
     OUT.mkdir(parents=True, exist_ok=True)
     log: list[str] = []
@@ -710,13 +771,16 @@ def main(version=VERSION):
     if v11:
         nodes = split_afg1(nodes, log)
         nodes["geometry"] = nodes.make_valid().buffer(0)  # zone / split overlays can leave invalid rings
+    if v12:
+        nodes = merge_v12(nodes, log)
     nodes["area_km2"] = km2(nodes).round(0)
-    nodes = downstream_tree(nodes, old, log, overrides=MANUAL_DOWN if v11 else None)
+    overrides = ({**MANUAL_DOWN, **MANUAL_DOWN_V12} if v12 else MANUAL_DOWN) if v11 else None
+    nodes = downstream_tree(nodes, old, log, overrides=overrides)
     if v1:
         nodes, city_hits = node_labels(nodes)
     if v11:
         nodes = alt_provinces(nodes)
-        nodes["down_source"] = [MANUAL_DOWN[n][1] if n in MANUAL_DOWN and d == MANUAL_DOWN[n][0] else
+        nodes["down_source"] = [overrides[n][1] if n in overrides and d == overrides[n][0] else
                                 ("CWatM LDD tree" if isinstance(d, str) else "") for n, d in zip(nodes.node, nodes.DOWN)]
 
     # population (SSP2 2025), uniform density within district (placeholder for gridded pop)
@@ -751,10 +815,17 @@ def main(version=VERSION):
              for r in nodes.itertuples() if r.DOWN]
     if v11:
         for lk in links:
-            if lk["from_node"] in MANUAL_DOWN and MANUAL_DOWN[lk["from_node"]][0] == lk["to_node"]:
+            if lk["from_node"] in overrides and overrides[lk["from_node"]][0] == lk["to_node"]:
                 lk["name"] = "DOWN (manual override)"
-                lk["override_reason"] = MANUAL_DOWN[lk["from_node"]][1]
-    for a, b, t, nm in SUPPLY_LINKS:
+                lk["override_reason"] = overrides[lk["from_node"]][1]
+    supply = SUPPLY_LINKS
+    if v12:
+        supply = [s for s in SUPPLY_LINKS if s[3] not in V12_DROP_LINKS] + [s for s in V12_ADD_LINKS if s[1]]
+        for a, b, t, nm in V12_ADD_LINKS:
+            if b is None:  # sink: water leaves the modelled system
+                links.append(dict(from_node=resolve(a, nodes), to_node=None, link_type=t, name=nm,
+                                  capacity_mcm=V12_LINK_CAPACITY_MCM.get(nm)))
+    for a, b, t, nm in supply:
         fa, fb = resolve(a, nodes), resolve(b, nodes)
         if fa is None or fb is None or fa == fb:
             log.append(f"supply link not placed ({nm}): from={fa} to={fb}")
@@ -766,7 +837,7 @@ def main(version=VERSION):
     for r in old_canals.itertuples():
         fa, fb = resolve((r.in_x, r.in_y), nodes), resolve((r.out_x, r.out_y), nodes)
         if fa and fb and fa != fb:
-            links.append(dict(from_node=fa, to_node=fb, link_type="canal_conv", name=f"link canal: {r.name}",
+            links.append(dict(from_node=fa, to_node=fb, link_type="canal_feeder", name=f"link canal: {r.name}",
                               capacity_m3_per_sec=r.capacity_m3_per_sec, length_km=r.length_km))
         else:
             log.append(f"link canal internal to one node now: {r.name} ({fa})")
@@ -960,9 +1031,17 @@ def write_irbp(nodes, links, live=True):
     geoms = dict(zip(nodes.node, nodes.geometry))
     rows = []
     for r in links.itertuples():
+        if r.link_type == "interbasin_canal" and not isinstance(r.to_node, str):
+            cap = getattr(r, "capacity_mcm", np.nan)
+            rows.append(dict(from_basin=ids[r.from_node], to_basin=np.nan, link_type=r.link_type,
+                             name=f"sink: {r.from_node} ({r.name})", distance_km=100.0,
+                             existing_capacity=cap, capacity_unit="MCM/year", bidirectional="false",
+                             source=f"provincial_{VERSION}: spec 04 sec 4b; capacity approximate (literature), "
+                                    "not forced (no lower bound)"))
+            continue
         if not isinstance(r.to_node, str):
             continue  # terminal node: no sink row (IRB has none for its outlet either)
-        if r.link_type not in ("river", "canal_conv"):
+        if r.link_type not in ("river", "canal_conv", "canal_feeder"):
             qa.append(f"link not written (link type {r.link_type} not in network/config.yaml): {r.name}")
             continue
         cap = getattr(r, "capacity_m3_per_sec", np.nan)

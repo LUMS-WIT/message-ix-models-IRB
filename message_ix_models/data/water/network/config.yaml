@@ -30,13 +30,37 @@ link_types:
 
   canal_conv:
     description: >-
-      Unlined/conventional engineered canal transfer. 25% conveyance loss
-      (Wu et al., World Bank 2013), requires pumping electricity.
+      Unlined/conventional engineered canal transfer (a new, pumped
+      transfer). 25% conveyance loss (Wu et al., World Bank 2013), requires
+      pumping electricity. Existing gravity feeders/link canals use
+      canal_feeder instead.
     commodity: surfacewater_basin
     level: water_avail_basin
     conveyance_efficiency: 0.75
     electricity_input: true
-    electricity_intensity_gwa_per_mcm: 0.0033
+    # R model: 12 MW per MCM/day = 3.3e-5 GWa/MCM (0.29 kWh/m3). Was 0.0033
+    # (28.9 kWh/m3, ~100x too high) until 2026-12-12.
+    electricity_intensity_gwa_per_mcm: 0.000033
+    technical_lifetime_years: 50
+    construction_time_years: 2
+    investment_usd_per_mcm_km: 5000.0
+    fix_cost_usd_per_mcm: 50.0
+    var_cost_usd_per_mcm: 5.0
+
+  canal_feeder:
+    description: >-
+      Existing gravity canal that feeds a command area or links two rivers
+      (inter-river link canals, barrage feeders). Only the feeder's own
+      seepage (~5 %) is counted here: the distribution loss from canal head
+      to farm gate (25 %) is already in irrigation_sw_diversion, so using
+      canal_conv (0.75) for these rows counted the canal loss twice (56 % of
+      the water reached the field instead of ~70 %). Gravity flow: no
+      pumping electricity. Added 2026-12-12 (spec 04 sec 4b / B4).
+    commodity: surfacewater_basin
+    level: water_avail_basin
+    conveyance_efficiency: 0.95
+    electricity_input: false
+    electricity_intensity_gwa_per_mcm: 0.0
     technical_lifetime_years: 50
     construction_time_years: 2
     investment_usd_per_mcm_km: 5000.0
@@ -50,7 +74,9 @@ link_types:
     level: water_avail_basin
     conveyance_efficiency: 0.90
     electricity_input: true
-    electricity_intensity_gwa_per_mcm: 0.0033
+    # R model: 12 MW per MCM/day = 3.3e-5 GWa/MCM (0.29 kWh/m3). Was 0.0033
+    # (28.9 kWh/m3, ~100x too high) until 2026-12-12.
+    electricity_intensity_gwa_per_mcm: 0.000033
     technical_lifetime_years: 50
     construction_time_years: 2
     investment_usd_per_mcm_km: 8000.0
@@ -66,7 +92,9 @@ link_types:
     level: water_avail_basin
     conveyance_efficiency: 0.0
     electricity_input: true
-    electricity_intensity_gwa_per_mcm: 0.0033
+    # R model: 12 MW per MCM/day = 3.3e-5 GWa/MCM (0.29 kWh/m3). Was 0.0033
+    # (28.9 kWh/m3, ~100x too high) until 2026-12-12.
+    electricity_intensity_gwa_per_mcm: 0.000033
     technical_lifetime_years: 50
     construction_time_years: 2
     investment_usd_per_mcm_km: 5000.0
@@ -102,6 +130,7 @@ link_types:
 enabled_link_types:
   river: true
   canal_conv: true
+  canal_feeder: true
   canal_lined: true
   interbasin_canal: true
   transmission: true

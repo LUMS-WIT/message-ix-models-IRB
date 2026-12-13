@@ -1035,7 +1035,7 @@ def _build_water_report_df(sc: Scenario) -> pd.DataFrame:
         t for t in all_tecs
         if any(kw in t for kw in
                ["hydro", "__ot_fresh", "__cl_fresh", "__ot_saline", "__air"])
-        or t.startswith(("irr_", "crop_", "rainfed_", "river|", "canal_conv|", "trs_|"))
+        or t.startswith(("irr_", "crop_", "rainfed_", "river|", "canal_conv|", "canal_feeder|", "trs_|"))
     ]
     WATER_TECS = list(set(WATER_TECS))
     log.info(f"_build_water_report_df: {len(WATER_TECS)} technologies")

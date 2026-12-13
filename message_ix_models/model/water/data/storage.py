@@ -69,7 +69,11 @@ re-run, only its outputs ported):
 
 Node mapping
 ------------
-The CSVs use the legacy R model's PID node codes (``PAK_8``, ``AFG_2``,
+For a basin code other than IRB, each input is read from
+``<stem>_<code>.csv`` keyed by BCU_name (see :func:`_read_storage_csv`);
+the Indus (IRB) files below are the legacy exception.
+
+The IRB CSVs use the legacy R model's PID node codes (``PAK_8``, ``AFG_2``,
 ...). :data:`message_ix_models.model.water.data.pre_processing._pid_crosswalk.CROSSWALK`
 (the same crosswalk :mod:`build_basin_links_IRB` and the crop/irrigation
 build scripts use) converts these to this project's ``BCU_name`` values,
@@ -134,49 +138,81 @@ def _pid_to_node(context: "Context") -> pd.DataFrame:
     return pd.DataFrame(rows, columns=["PID", "BCU_name", "node"])
 
 
-def read_dam_capacity(context: "Context") -> pd.DataFrame:
-    """Dam storage capacity (Mm^3) per node per year, filtered to basins in scope."""
-    path = package_data_path(
-        "water", "storage", "dam_storage_capacity_GRANDv1.1_M_m3_PID.csv"
-    )
-    df = pd.read_csv(path)
+#: Basin code whose storage files use the legacy PID node codes.
+PID_BASIN_CODE = "IRB"
+
+
+def _read_storage_csv(pid_file: str, stem: str, context: "Context") -> pd.DataFrame:
+    """Read a storage input and return it with ``node`` = model node id.
+
+    For a basin code other than IRB, the file is ``<stem>_<code>.csv`` with
+    ``node`` holding BCU_names (e.g. ``"121|PAKISTAN"``), so a new node set
+    needs no PID crosswalk. For IRB, the legacy ``pid_file`` keyed by PID
+    codes (``PAK_8``) is mapped through :data:`CROSSWALK`. Rows outside the
+    basins in scope are dropped. A missing file gives an empty frame and a
+    warning (no reservoirs), never another basin's data.
+    """
+    code = getattr(context, "regions", None) or PID_BASIN_CODE
+    path = package_data_path("water", "storage", f"{stem}_{code}.csv")
+    if path.exists():
+        df = pd.read_csv(path)
+        in_scope = set(_basin_nodes(context)["BCU_name"])
+        df = df[df["node"].astype(str).isin(in_scope)]
+        return df.assign(node="B" + df["node"].astype(str)).reset_index(drop=True)
+    if code != PID_BASIN_CODE:
+        log.warning("No storage/%s_%s.csv; no reservoir data for basin code %s.", stem, code, code)
+        return pd.DataFrame(columns=pd.read_csv(package_data_path("water", "storage", pid_file), nrows=0).columns)
+    df = pd.read_csv(package_data_path("water", "storage", pid_file))
     crosswalk = _pid_to_node(context)
     df = df.merge(crosswalk, left_on="node", right_on="PID", how="inner")
-    return df[["node_y", "year", "value"]].rename(
-        columns={"node_y": "node", "value": "capacity_mcm"}
+    return df.drop(columns=["node_x", "PID", "BCU_name"]).rename(columns={"node_y": "node"})
+
+
+def read_dam_capacity(context: "Context") -> pd.DataFrame:
+    """Dam storage capacity (Mm^3) per node per year, filtered to basins in scope."""
+    df = _read_storage_csv(
+        "dam_storage_capacity_GRANDv1.1_M_m3_PID.csv", "dam_storage_capacity", context
     )
+    return df[["node", "year", "value"]].rename(columns={"value": "capacity_mcm"})
 
 
 def read_storage_initial_fraction(context: "Context") -> pd.DataFrame:
     """Average fraction of capacity held (storage_initial input), per node."""
-    path = package_data_path("water", "storage", "average_storage_multiplier.csv")
-    df = pd.read_csv(path)
-    crosswalk = _pid_to_node(context)
-    df = df.merge(crosswalk, left_on="node", right_on="PID", how="inner")
-    return df[["node_y", "avg_strg"]].rename(
-        columns={"node_y": "node", "avg_strg": "fraction"}
+    df = _read_storage_csv(
+        "average_storage_multiplier.csv", "average_storage_multiplier", context
     )
+    return df[["node", "avg_strg"]].rename(columns={"avg_strg": "fraction"})
 
 
 def read_self_discharge_fraction(context: "Context") -> pd.DataFrame:
     """Annual-mean evaporation loss fraction (storage_self_discharge input), per node.
 
     The source CSV is per (basin, year, month, climate model, climate
-    scenario); this model has no sub-annual time steps (see module
-    docstring), so months/models/scenarios are averaged into one annual
-    figure per basin.
+    scenario) and ``value`` is the loss fraction **per month**. This model has
+    no sub-annual time steps (see module docstring), so the 12 months are
+    **summed** to an annual fraction for each (basin, model, scenario, year), and
+    those annual fractions are averaged into one figure per basin. (Until
+    2026-12 the monthly values were averaged, i.e. the loss was ~12x too low.)
     """
-    path = package_data_path(
-        "water", "storage", "evapo_loss_reservoir_per_unit_volume.csv"
+    df = _read_storage_csv(
+        "evapo_loss_reservoir_per_unit_volume.csv", "evapo_loss_reservoir", context
     )
-    df = pd.read_csv(path)
-    crosswalk = _pid_to_node(context)
-    df = df.merge(crosswalk, left_on="node", right_on="PID", how="inner")
-    return (
-        df.groupby("node_y", as_index=False)["value"]
+    if df.empty:
+        return pd.DataFrame(columns=["node", "fraction"])
+    keys = [c for c in ("node", "scenario", "model", "year") if c in df.columns]
+    if "time" in df.columns and df["time"].astype(str).str.fullmatch(r"\d+").all():
+        # Average repeated (key, month) rows first: the IRB file holds every
+        # rcp60 month twice, which would otherwise count 24 months in a year.
+        monthly = df.groupby(keys + ["time"], as_index=False)["value"].mean()
+        annual = monthly.groupby(keys, as_index=False)["value"].sum()
+    else:
+        annual = df
+    out = (
+        annual.groupby("node", as_index=False)["value"]
         .mean()
-        .rename(columns={"node_y": "node", "value": "fraction"})
+        .rename(columns={"value": "fraction"})
     )
+    return out.assign(fraction=out["fraction"].clip(upper=1.0))
 
 
 def reservoir_node_list(context: "Context") -> list:
@@ -185,6 +221,32 @@ def reservoir_node_list(context: "Context") -> list:
     if cap.empty:
         return []
     return sorted(cap.loc[cap["capacity_mcm"] > 0, "node"].unique().tolist())
+
+
+#: Node (BCU_name) of the two dams with WAPDA rule curves, per basin code.
+#: IRB: PAK_8 / PAK_1 through the PID crosswalk; IRBP (v1.2): PAK_8_HZ / PAK_1_JK.
+NAMED_DAM_NODE = {
+    "IRB": {"Tarbela": "22|PAKISTAN", "Mangla": "13|PAKISTAN"},
+    "IRBP": {"Tarbela": "222|PAKISTAN", "Mangla": "132|PAKISTAN"},
+}
+
+
+def named_dam_nodes(context: "Context") -> dict:
+    """Dam name -> BCU_name for the rule-curve dams of this basin code.
+
+    ``storage/dams_<code>.csv`` (columns ``DAM_NAME`` or ``dam``, and ``BCU_name``),
+    if present, overrides :data:`NAMED_DAM_NODE` for the dams named there.
+    """
+    code = getattr(context, "regions", None) or PID_BASIN_CODE
+    out = dict(NAMED_DAM_NODE.get(code, {}))
+    path = package_data_path("water", "storage", f"dams_{code}.csv")
+    if path.exists():
+        df = pd.read_csv(path)
+        name = next((c for c in ("DAM_NAME", "dam") if c in df.columns), None)
+        if name and "BCU_name" in df.columns:
+            df = df[df[name].isin(out) | ~df[name].duplicated(keep=False)]
+            out.update({d: b for d, b in zip(df[name], df["BCU_name"].astype(str)) if d in out or not out})
+    return out
 
 
 def validate_storage_initial(context: "Context") -> None:
@@ -200,13 +262,9 @@ def validate_storage_initial(context: "Context") -> None:
         annual_ratio = rule_curves.groupby("DAM_NAME")["ratio_avg_max"].mean()
 
         fractions = read_storage_initial_fraction(context).set_index("node")["fraction"]
-        crosswalk = _pid_to_node(context).set_index("PID")["node"]
 
-        named_dam_pid = {"Tarbela": "PAK_8", "Mangla": "PAK_1"}
-        for dam, pid in named_dam_pid.items():
-            if pid not in crosswalk.index:
-                continue
-            node = crosswalk[pid]
+        for dam, bcu in named_dam_nodes(context).items():
+            node = "B" + bcu
             if node not in fractions.index:
                 continue
             modeled = fractions[node]

@@ -1,5 +1,6 @@
 """Prepare data for adding demands"""
 
+import logging
 import os
 from collections.abc import Sequence
 from typing import TYPE_CHECKING, Literal
@@ -14,6 +15,48 @@ from message_ix_models.util import broadcast, package_data_path
 
 if TYPE_CHECKING:
     from message_ix_models import Context
+
+log = logging.getLogger(__name__)
+
+_DEMAND_PREFIX = "ssp2_regional_"
+
+
+def _select_demand_files(path) -> dict:
+    """Map variable name -> file for the ``ssp2_regional_*`` demand files in `path`.
+
+    A ``.csv`` always takes precedence over an ``.xlsx`` with the same stem. (In IRB an
+    ``ssp2_regional_rural_withdrawal_baseline.xlsx`` with other node keys used to
+    overwrite the csv, so that rural withdrawal was read as zero everywhere.)
+    """
+    from pathlib import Path
+
+    path = Path(path)
+    files: dict = {}
+    for f in sorted(path.glob(f"{_DEMAND_PREFIX}*.csv")):
+        files[f.stem[len(_DEMAND_PREFIX) :]] = f
+    for f in sorted(path.glob(f"{_DEMAND_PREFIX}*.xlsx")):
+        key = f.stem[len(_DEMAND_PREFIX) :]
+        if key in files:
+            log.warning(f"Ignoring {f.name}: {files[key].name} takes precedence")
+            continue
+        files[key] = f
+    return files
+
+
+def _warn_missing_demand_nodes(df: pd.DataFrame, valid_basins, path) -> None:
+    """Warn loudly when a demand variable has no column for some model nodes.
+
+    Missing nodes are filled with 0 downstream, i.e. they get no demand.
+    """
+    valid = set(valid_basins)
+    for var, grp in df.groupby("variable"):
+        missing = sorted(valid - set(grp["node"].unique()))
+        if missing:
+            log.warning(
+                f"Demand variable {var!r} in {path} has no data for "
+                f"{len(missing)}/{len(valid)} nodes (set to 0): {missing[:8]}"
+                + (" ..." if len(missing) > 8 else "")
+            )
 
 
 def _stack_or_empty(df: pd.DataFrame) -> pd.DataFrame:
@@ -200,27 +243,19 @@ def add_sectoral_demands(context: "Context") -> dict[str, pd.DataFrame]:
     region = f"{context.regions}"
     sub_time = context.time
     path = package_data_path("water", "demands", "harmonized", region, ".")
-    # make sure all of the csvs have format, otherwise it might not work
-    input_files = sorted(path.glob("ssp2_regional_*.csv")) + sorted(
-        path.glob("ssp2_regional_*.xlsx")
-    )
+    input_files = _select_demand_files(path)
     if not input_files:
         raise FileNotFoundError(
             f"No harmonized sectoral demand files found in {path} "
             f"for region {region}; expected ssp2_regional_*.csv or .xlsx"
         )
-    # define names for variables
-    fns = [os.path.splitext(os.path.basename(x))[0] for x in input_files]
-    fns = " ".join(fns).replace("ssp2_regional_", "").split()
     # dictionary for reading csv files
     d: dict[str, pd.DataFrame] = {}
-
-    for i in range(len(fns)):
-        file = input_files[i]
+    for key, file in input_files.items():
         if file.suffix.lower() == ".xlsx":
-            d[fns[i]] = pd.read_excel(file)
+            d[key] = pd.read_excel(file)
         else:
-            d[fns[i]] = pd.read_csv(file)
+            d[key] = pd.read_csv(file)
 
     # d is a dictionary that have ist of dataframes read in this folder
     dfs = {}
@@ -250,6 +285,7 @@ def add_sectoral_demands(context: "Context") -> dict[str, pd.DataFrame]:
 
     # Filter to only include basins that exist after basin filtering
     df_dmds = df_dmds[df_dmds["node"].isin(context.valid_basins)]
+    _warn_missing_demand_nodes(df_dmds, context.valid_basins, path)
     df_dmds = df_dmds.fillna(0)
     # Write final interpolated values as csv
     # df2_f.to_csv('final_interpolated_values.csv')

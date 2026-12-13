@@ -157,7 +157,7 @@ def crop_technology_names(context: "Context") -> list[str]:
     basins for this region set.
     """
     valid_basins = getattr(context, "valid_basins", None) or set()
-    if not (basins_with_crop_data() & set(valid_basins)):
+    if not (basins_with_crop_data(context) & set(valid_basins)):
         return []
     return [crop_tech_name(c) for c in CROPS]
 
@@ -180,7 +180,7 @@ def add_crop_land_techs(context: "Context") -> dict[str, pd.DataFrame]:
         Keys are MESSAGE parameter names such as 'output', 'inv_cost'.
     """
     valid_basins = sorted(
-        (getattr(context, "valid_basins", None) or set()) & basins_with_crop_data()
+        (getattr(context, "valid_basins", None) or set()) & basins_with_crop_data(context)
     )
     if not valid_basins:
         return {}
@@ -220,7 +220,7 @@ def add_crop_land_techs(context: "Context") -> dict[str, pd.DataFrame]:
     df_land = df_land[df_land["par"].isin(_LAND_2015_PARS)]
     cap_by_crop_node = df_land.groupby(["crop", "node"], as_index=False)["value"].sum()
 
-    df_costs = read_crop_tech_data()
+    df_costs = read_crop_tech_data(context)
     df_costs = df_costs[df_costs["par"].isin(["inv_cost", "fix_cost", "var_cost"])]
     costs_by_crop = df_costs.set_index(["crop", "par"])["value"]
 

@@ -95,8 +95,25 @@ def national_node(cfg: dict) -> str:
     return next(iter((cfg["basin"].get("region_node_map") or {"": "R12_PAK"}).values()))
 
 
+def nexus_scenario_name(cfg: dict, name: str | None = None) -> str:
+    """Name of the nexus scenario to build.
+
+    For a basin code other than ``basin.default_code`` (IRB), ``_<code>`` is
+    appended unless the name already ends with it, so that e.g.
+    ``--set basin.code=IRBP run -s LTS_nexus_crop3`` builds ``LTS_nexus_crop3_IRBP``
+    and never adds a version to an IRB scenario of the same name (all basins
+    share one model name and database).
+    """
+    name = name or cfg["nexus"]["scenario"]
+    code = cfg["basin"]["code"]
+    if code != cfg["basin"].get("default_code", "IRB") and not name.endswith(f"_{code}"):
+        name = f"{name}_{code}"
+    return name
+
+
 def output_dir(cfg: dict, scenario: str | None = None) -> Path:
-    d = expand(cfg["report"]["output_dir"])
+    """Report directory; ``{code}`` in ``report.output_dir`` is the basin code."""
+    d = expand(str(cfg["report"]["output_dir"]).replace("{code}", cfg["basin"]["code"]))
     if scenario:
         d = d / scenario
     d.mkdir(parents=True, exist_ok=True)

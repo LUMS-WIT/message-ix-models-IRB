@@ -91,7 +91,8 @@ def data(basin):
         for _, r in g.iterrows():
             mark = "ok" if r["present"] else ("MISSING" if r["need"] == "required" else "absent")
             click.echo(f"  [{mark:7}] {r['file']}  ({r['need']}; global data: {r['global data']})")
-    path = output_dir(cfg, f"data_{code}") / f"data_requirements_{code}.csv"
+    # report under NEST_<code>/ of the basin checked, not of basin.code
+    path = output_dir({**cfg, "basin": {**cfg["basin"], "code": code}}, f"data_{code}") / f"data_requirements_{code}.csv"
     s.to_csv(path, index=False)
     click.echo(f"\n{ENERGY_MODEL_NOTE}\n\nFull table with sources and scripts: {path}")
 

@@ -134,7 +134,7 @@ def food_import_technology_names(context: "Context") -> list[str]:
     if not getattr(context, "crop_demand_enabled", True):
         return []
     valid_basins = getattr(context, "valid_basins", None) or set()
-    if not (basins_with_crop_data() & set(valid_basins)):
+    if not (basins_with_crop_data(context) & set(valid_basins)):
         return []
     return [f"{FOOD_IMPORT_TECH_PREFIX}{crop}" for crop in CROPS]
 

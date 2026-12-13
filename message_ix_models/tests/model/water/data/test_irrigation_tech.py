@@ -220,7 +220,7 @@ def test_add_irrigation_techs_solves(test_context, monkeypatch):
     monkeypatch.setattr(
         common_mod,
         "read_irr_tech_data",
-        lambda: pd.DataFrame(
+        lambda context=None: pd.DataFrame(
             [
                 {"irr_tech": "irr_flood", "par": "water_efficiency", "value": 0.5},
                 {"irr_tech": "irr_flood", "par": "life_exp", "value": 10.0},
@@ -237,7 +237,7 @@ def test_add_irrigation_techs_solves(test_context, monkeypatch):
         "read_historical_irrigation_withdrawals",
         lambda context: pd.DataFrame([{"node": basin, "tec": "irrigation_sw_diversion", "value": 8.0}]),
     )
-    monkeypatch.setattr(common_mod, "basins_with_crop_data", lambda: {basin})
+    monkeypatch.setattr(common_mod, "basins_with_crop_data", lambda context=None: {basin})
     # irrigation_tech.py imported these read_* functions directly into its
     # own namespace -- patching common_mod alone doesn't redirect calls
     # already bound to irr_mod's names.

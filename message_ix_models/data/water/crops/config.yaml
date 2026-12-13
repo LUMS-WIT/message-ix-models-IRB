@@ -78,8 +78,14 @@ irrigation_floor_growth: false
 # of irrigation supplies in the Indus Basin, 122 km3 canal + 67 km3
 # groundwater (farm gate). Countries not listed keep the file values.
 # null: no scaling. Overridable per run: --set nexus.context.irrigation_floor_target=...
+# Keyed by basin code (a mapping keyed directly by country is also accepted and
+# applies to every code). IRBP (decision D2, 2026-12-12): Pakistan only;
+# sw = IRSA canal-head withdrawals, 10-year mean; gw = 55 km3 national.
 irrigation_floor_target:
-  PAKISTAN: {irrigation_sw_diversion: 122000, irrigation_gw_diversion: 67000}
+  IRB:
+    PAKISTAN: {irrigation_sw_diversion: 122000, irrigation_gw_diversion: 67000}
+  IRBP:
+    PAKISTAN: {irrigation_sw_diversion: 116734, irrigation_gw_diversion: 55000}
 
 # Annual crop yield = GAEZ yield (crop_input_data *_yield) x the sum of the
 # crop coefficients over the growing months (crop_tech_data crop_coef > 0).

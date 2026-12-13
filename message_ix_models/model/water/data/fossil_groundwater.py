@@ -60,9 +60,32 @@ FOSSIL_EXTRACT = "extract_gw_fossil"
 R_BASELINE_SHARE = {2020: 0.5, 2030: 0.1, 2040: 0.1, 2050: 0.1, 2060: 0.0}
 
 
+def fossil_gw_limit(context: "Context"):
+    """The per-node fossil groundwater limit (node, year, value MCM/yr), or None.
+
+    ``context.fossil_gw_limit`` if set; otherwise
+    ``availability/fossil_gw_limit_<regions>.csv`` when it exists (the per-node
+    depletion allowance of decision D2; e.g. 3 closed Balochistan/Karachi nodes
+    for IRBP). Nodes not listed stay unbounded.
+    """
+    limit = getattr(context, "fossil_gw_limit", None)
+    if limit is not None:
+        return limit
+    from message_ix_models.util import package_data_path
+
+    regions = getattr(context, "regions", None)
+    path = package_data_path("water", "availability", f"fossil_gw_limit_{regions}.csv")
+    if regions and path.exists():
+        df = pd.read_csv(path)[["node", "year", "value"]]
+        df["node"] = df["node"].astype(str).map(lambda n: n if n.startswith("B") else "B" + n)
+        log.info(f"fossil groundwater limit from {path.name}: {df['node'].nunique()} nodes")
+        return df
+    return None
+
+
 def fossil_gw_enabled(context: "Context") -> bool:
     return bool(getattr(context, "fossil_gw_accounting", True)) or (
-        getattr(context, "fossil_gw_limit", None) is not None
+        fossil_gw_limit(context) is not None
     )
 
 
@@ -145,10 +168,10 @@ def add_fossil_groundwater(context: "Context") -> dict[str, pd.DataFrame]:
         ))
     results = {"emission_factor": pd.concat(ef, ignore_index=True)}
 
-    limit = getattr(context, "fossil_gw_limit", None)
+    limit = fossil_gw_limit(context)
     if limit is not None and len(limit):
         lim = pd.DataFrame(limit)
-        lim = lim[lim["year"].isin(info.Y)]
+        lim = lim[lim["year"].isin(info.Y) & lim["node"].isin(node_loc)]
         results["bound_emission"] = make_df(
             "bound_emission", node=lim["node"].values, type_emission=TYPE_EMISSION,
             type_tec=TYPE_TEC, type_year=lim["year"].astype(str).values,
@@ -159,7 +182,7 @@ def add_fossil_groundwater(context: "Context") -> dict[str, pd.DataFrame]:
 
 def fossil_gw_type_years(context: "Context") -> list[str]:
     """``type_year`` elements the bound needs (one per bounded year)."""
-    limit = getattr(context, "fossil_gw_limit", None)
+    limit = fossil_gw_limit(context)
     if limit is None or not len(limit):
         return []
     return sorted({str(y) for y in pd.DataFrame(limit)["year"]})

@@ -1,0 +1,50 @@
+BCU_name,node,prov,node_class,sw_mcm,gw_mcm,sw_ibis_mcm,gw_share,ibis,method,unit
+2|AFGHAN_NORTH,AFG_2,AFG,transboundary,2777.651,609.55,0.0,0.18,False,IRB rows copied,MCM/yr
+3|CHINA,CHN_1,CHN,transboundary,0.0,0.0,0.0,0.0,False,IRB rows copied,MCM/yr
+4|CHINA,CHN_2,CHN,transboundary,0.0,0.0,0.0,0.0,False,IRB rows copied,MCM/yr
+5|CHINA,CHN_3,CHN,transboundary,0.0,0.0,0.0,0.0,False,IRB rows copied,MCM/yr
+6|INDIA_WEST,IND_3,IND,transboundary,1712.942,1873.2,0.0,0.522,False,IRB rows copied,MCM/yr
+7|INDIA_WEST,IND_1,IND,transboundary,0.0,0.0,0.0,0.0,False,IRB rows copied,MCM/yr
+8|INDIA_WEST,IND_2,IND,transboundary,28.132,12.331,0.0,0.305,False,IRB rows copied,MCM/yr
+9|INDIA_EAST,IND_4,IND,transboundary,28971.71,28825.927,0.0,0.499,False,IRB rows copied,MCM/yr
+10|INDIA_WEST,IND_5,IND,transboundary,0.0,0.0,0.0,0.0,False,IRB rows copied,MCM/yr
+11|INDIA_WEST,IND_6,IND,transboundary,0.0,0.0,0.0,0.0,False,IRB rows copied,MCM/yr
+101|AFGHAN_SOUTH,AFG_1_gomal,AFG,transboundary,6.76,3.429,0.0,0.337,False,IRB rows copied x LGRIP30 AFG_1 share,MCM/yr
+102|AFGHAN_SOUTH,AFG_1_kurram,AFG,transboundary,685.708,347.833,0.0,0.337,False,IRB rows copied x LGRIP30 AFG_1 share,MCM/yr
+121|PAKISTAN,PAK_9_PB,PB,river_basin,9076.037,9743.476,9076.037,0.518,True,Cheema IRR_cw / IRR_gw,MCM/yr
+131|PAKISTAN,PAK_1_HZ,KP,river_basin,5.014,2.305,0.0,0.315,False,non-IBIS: Cheema + LGRIP30 outside extent x intensity,MCM/yr
+132|PAKISTAN,PAK_1_JK,JK,river_basin,215.466,110.27,0.0,0.339,False,non-IBIS: Cheema + LGRIP30 outside extent x intensity,MCM/yr
+133|PAKISTAN,PAK_1_PB,PB,river_basin,3182.199,1437.922,3182.199,0.311,True,Cheema IRR_cw / IRR_gw,MCM/yr
+141|PAKISTAN,PAK_2_PB,PB,river_basin,5168.447,4468.795,5168.447,0.464,True,Cheema IRR_cw / IRR_gw,MCM/yr
+151|PAKISTAN,PAK_3_PB,PB,river_basin,4031.097,1941.267,4031.097,0.325,True,Cheema IRR_cw / IRR_gw,MCM/yr
+152|PAKISTAN,PAK_3_SP,PB,river_basin,5626.488,1669.596,5626.488,0.229,True,Cheema IRR_cw / IRR_gw,MCM/yr
+161|PAKISTAN,PAK_10_BW,PB,river_basin,3884.334,1794.935,3884.334,0.316,True,Cheema IRR_cw / IRR_gw,MCM/yr
+162|PAKISTAN,PAK_10_PB,PB,river_basin,6026.846,4989.313,6026.846,0.453,True,Cheema IRR_cw / IRR_gw,MCM/yr
+163|PAKISTAN,PAK_10_SP,PB,river_basin,7855.123,7025.464,7855.123,0.472,True,Cheema IRR_cw / IRR_gw,MCM/yr
+171|PAKISTAN,PAK_4_SD,SD,river_basin,3831.271,1422.953,3831.271,0.271,True,Cheema IRR_cw / IRR_gw,MCM/yr
+181|PAKISTAN,PAK_5_BA,BA,river_basin,262.187,116.853,0.0,0.308,False,non-IBIS: Cheema + LGRIP30 outside extent x intensity,MCM/yr
+182|PAKISTAN,PAK_5_SD,SD,river_basin,4219.999,2336.639,4219.999,0.356,True,Cheema IRR_cw / IRR_gw,MCM/yr
+183|PAKISTAN,PAK_5_SP,PB,river_basin,3031.753,622.962,3031.753,0.17,True,Cheema IRR_cw / IRR_gw,MCM/yr
+191|PAKISTAN,PAK_6_BA,BA,river_basin,4733.422,2228.389,4733.422,0.32,True,Cheema IRR_cw / IRR_gw,MCM/yr
+192|PAKISTAN,PAK_6_SD,SD,river_basin,12842.645,3314.079,12842.645,0.205,True,Cheema IRR_cw / IRR_gw,MCM/yr
+201|PAKISTAN,PAK_12_BA,BA,river_basin,120.822,55.556,0.0,0.315,False,non-IBIS: Cheema + LGRIP30 outside extent x intensity,MCM/yr
+202|PAKISTAN,PAK_12_HZ,KP,river_basin,55.356,57.924,0.0,0.511,False,non-IBIS: Cheema + LGRIP30 outside extent x intensity,MCM/yr
+203|PAKISTAN,PAK_12_IS,KP,river_basin,94.339,48.785,0.0,0.341,False,non-IBIS: Cheema + LGRIP30 outside extent x intensity,MCM/yr
+204|PAKISTAN,PAK_12_KP,KP,river_basin,1329.302,580.281,0.0,0.304,False,non-IBIS: Cheema + LGRIP30 outside extent x intensity,MCM/yr
+205|PAKISTAN,PAK_12_PB,PB,river_basin,1092.486,456.795,1092.486,0.295,True,Cheema IRR_cw / IRR_gw,MCM/yr
+206|PAKISTAN,PAK_12_SP,PB,river_basin,1764.517,404.211,1764.517,0.186,True,Cheema IRR_cw / IRR_gw,MCM/yr
+211|PAKISTAN,PAK_7_KP,KP,river_basin,1305.207,1062.753,0.0,0.449,False,non-IBIS: Cheema + LGRIP30 outside extent x intensity,MCM/yr
+221|PAKISTAN,PAK_8_GB,GB,river_basin,24.387,0.0,0.0,0.0,False,non-IBIS: Cheema + LGRIP30 outside extent x intensity,MCM/yr
+222|PAKISTAN,PAK_8_HZ,KP,river_basin,155.29,127.685,0.0,0.451,False,non-IBIS: Cheema + LGRIP30 outside extent x intensity,MCM/yr
+223|PAKISTAN,PAK_8_KP,KP,river_basin,156.497,379.015,0.0,0.708,False,non-IBIS: Cheema + LGRIP30 outside extent x intensity,MCM/yr
+231|PAKISTAN,PAK_13_GB,GB,river_basin,2.449,0.0,0.0,0.0,False,non-IBIS: Cheema + LGRIP30 outside extent x intensity,MCM/yr
+241|PAKISTAN,PAK_11_GB,GB,river_basin,0.541,0.0,0.0,0.0,False,non-IBIS: Cheema + LGRIP30 outside extent x intensity,MCM/yr
+251|PAKISTAN,SD_GudduSukkurLB,SD,canal_fed,13197.258,2930.677,13197.258,0.182,True,Cheema IRR_cw / IRR_gw,MCM/yr
+252|PAKISTAN,SD_KotriLB,SD,canal_fed,12775.99,796.766,12775.99,0.059,True,Cheema IRR_cw / IRR_gw,MCM/yr
+253|PAKISTAN,SD_Thar,SD,canal_fed,2210.806,0.0,2210.806,0.0,True,Cheema IRR_cw / IRR_gw,MCM/yr
+254|PAKISTAN,SD_Karachi,SD,city,0.0,0.0,0.0,0.0,True,no irrigation (city),MCM/yr
+255|PAKISTAN,PB_SutlejPanjnadLB,PB,canal_fed,8455.956,3455.469,8455.956,0.29,True,Cheema IRR_cw / IRR_gw,MCM/yr
+256|PAKISTAN,BA_PishinLora,BA,closed_basin,0.0,353.589,0.0,1.0,False,all-gw closed basin: LGRIP30 x Cheema intensity,MCM/yr
+257|PAKISTAN,BA_KharanChagai,BA,closed_basin,0.0,64.355,0.0,1.0,False,all-gw closed basin: LGRIP30 x Cheema intensity,MCM/yr
+258|PAKISTAN,BA_Makran,BA,closed_basin,0.0,74.586,0.0,1.0,False,all-gw closed basin: LGRIP30 x Cheema intensity,MCM/yr
+259|PAKISTAN,BA_HingolHub,BA,closed_basin,0.0,926.333,0.0,1.0,False,all-gw closed basin: LGRIP30 x Cheema intensity,MCM/yr

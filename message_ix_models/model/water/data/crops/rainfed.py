@@ -83,7 +83,7 @@ def rainfed_technology_names(context: "Context") -> list[str]:
     (see :func:`.common.basins_with_crop_data`).
     """
     valid_basins = getattr(context, "valid_basins", None) or set()
-    if not (basins_with_crop_data() & set(valid_basins)):
+    if not (basins_with_crop_data(context) & set(valid_basins)):
         return []
     return [rainfed_tech_name(c) for c in CROPS]
 
@@ -106,7 +106,7 @@ def add_rainfed_techs(context: "Context") -> dict[str, pd.DataFrame]:
     data : dict of (str -> pandas.DataFrame)
         Keys are MESSAGE parameter names such as 'input', 'output'.
     """
-    valid_basins = set(getattr(context, "valid_basins", None) or set()) & basins_with_crop_data()
+    valid_basins = set(getattr(context, "valid_basins", None) or set()) & basins_with_crop_data(context)
     if not valid_basins:
         return {}
 
@@ -127,7 +127,7 @@ def add_rainfed_techs(context: "Context") -> dict[str, pd.DataFrame]:
     df_input = read_crop_input_data(context)
     df_yield = df_input[(df_input["par"] == "rain-fed_yield") & (df_input["value"] > 0)]
     df_cap = df_input[df_input["par"] == "crop_rainfed_land_2015"]
-    yield_factor = annual_yield_factor()
+    yield_factor = annual_yield_factor(context)
 
     inp_frames, out_frames = [], []
     tl_frames, cons_frames, cf_frames = [], [], []

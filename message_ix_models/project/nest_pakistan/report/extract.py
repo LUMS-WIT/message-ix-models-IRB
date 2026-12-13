@@ -82,7 +82,7 @@ def sector(tech: str) -> str:
         return "Wastewater"
     if "__" in t and t.split("__")[1] in COOLING:
         return "Power plant cooling"
-    if t.startswith(("river|", "canal_conv|")) or t in WATER_LINKS:
+    if t.startswith(("river|", "canal_conv|", "canal_feeder|")) or t in WATER_LINKS:
         return "Water transfers"
     if t.startswith("reservoir_"):
         return "Water storage"

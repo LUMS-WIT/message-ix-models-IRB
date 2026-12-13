@@ -278,7 +278,7 @@ def irrigation_technology_names(context: "Context") -> list[str]:
     coverage -- matches :func:`.land.crop_technology_names`'s convention.
     """
     valid_basins = getattr(context, "valid_basins", None) or set()
-    if not (basins_with_crop_data() & set(valid_basins)):
+    if not (basins_with_crop_data(context) & set(valid_basins)):
         return []
     return [irr_tech_name(m, c) for m in IRRIGATION_METHODS for c in CROPS]
 
@@ -309,7 +309,7 @@ def irrigation_floor_mode(context: "Context") -> str:
 def irrigation_relation_names(context: "Context") -> list[str]:
     """One ``hist_irr_withdrawal_<basin>`` relation per valid basin --
     see module docstring's "Demand-pull" section."""
-    valid_basins = set(getattr(context, "valid_basins", None) or set()) & basins_with_crop_data()
+    valid_basins = set(getattr(context, "valid_basins", None) or set()) & basins_with_crop_data(context)
     return [f"hist_irr_withdrawal_{_sanitize(b)}" for b in sorted(valid_basins)]
 
 
@@ -327,7 +327,7 @@ def add_irrigation_techs(context: "Context") -> dict[str, pd.DataFrame]:
         Keys are MESSAGE parameter names such as 'input', 'output',
         'relation_activity'.
     """
-    valid_basins = set(getattr(context, "valid_basins", None) or set()) & basins_with_crop_data()
+    valid_basins = set(getattr(context, "valid_basins", None) or set()) & basins_with_crop_data(context)
     if not valid_basins:
         return {}
 
@@ -341,8 +341,8 @@ def add_irrigation_techs(context: "Context") -> dict[str, pd.DataFrame]:
     df_irr_yield = df_input[(df_input["par"] == "irrigation_yield") & (df_input["value"] > 0)]
     df_cap = df_input[df_input["par"] == "crop_irr_land_2015"]
     df_water_all = read_crop_irrigation_water_annual(context)
-    df_tech = read_irr_tech_data()
-    yield_factor = annual_yield_factor()
+    df_tech = read_irr_tech_data(context)
+    yield_factor = annual_yield_factor(context)
 
     # With the irrigation source layer on (irrigation_source.py), water comes
     # from the diversion technologies at the farm gate instead of straight
@@ -636,7 +636,7 @@ def add_irrigation_techs(context: "Context") -> dict[str, pd.DataFrame]:
         # a group/year has no data, so the floor degrades to flat behavior
         # rather than blocking the build.
         growth_on = bool(CONFIG.get("irrigation_floor_growth", False))
-        growth_df = read_irrigation_demand_growth() if growth_on else pd.DataFrame()
+        growth_df = read_irrigation_demand_growth(context) if growth_on else pd.DataFrame()
         if growth_df.empty:
             growth_lookup: pd.Series = pd.Series(dtype=float)
             growth_years_by_region: dict = {}

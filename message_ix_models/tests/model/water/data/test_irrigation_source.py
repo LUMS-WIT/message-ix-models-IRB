@@ -156,9 +156,9 @@ def _solve_scenario(test_context, monkeypatch, *, river_mcm, hist_sw, hist_gw, m
         {"node": basin, "tec": "irrigation_sw_diversion", "value": hist_sw},
         {"node": basin, "tec": "irrigation_gw_diversion", "value": hist_gw},
     ])
-    monkeypatch.setattr(src, "basins_with_crop_data", lambda: {basin})
+    monkeypatch.setattr(src, "basins_with_crop_data", lambda context=None: {basin})
     monkeypatch.setattr(src, "read_historical_irrigation_withdrawals", lambda context: hist)
-    monkeypatch.setattr(common_mod, "basins_with_crop_data", lambda: {basin})
+    monkeypatch.setattr(common_mod, "basins_with_crop_data", lambda context=None: {basin})
 
     mp = test_context.get_platform()
     scen = Scenario(mp, model=model, scenario="src", version="new")
