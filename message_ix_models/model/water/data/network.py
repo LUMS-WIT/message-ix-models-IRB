@@ -277,6 +277,15 @@ def add_network_techs(context: "Context") -> dict[str, pd.DataFrame]:
         Keys are MESSAGE parameter names such as 'input', 'output'.
     """
     df_links = read_basin_links(context)
+    # Link types switched off for this run (context.network_skip_link_types),
+    # e.g. ["transmission"] where every basin node already draws electricity
+    # from its national node, so basin-to-basin lines are never used (zero
+    # activity in IRB crop3 and IRBP v2) but add ~13k rows per parameter.
+    skip = set(getattr(context, "network_skip_link_types", None) or [])
+    if skip and not df_links.empty:
+        n0 = len(df_links)
+        df_links = df_links[~df_links["link_type"].isin(skip)]
+        log.info("network: skipped %d link(s) of type(s) %s", n0 - len(df_links), sorted(skip))
     if df_links.empty:
         return {}
 

@@ -112,7 +112,11 @@ def add_rainfed_techs(context: "Context") -> dict[str, pd.DataFrame]:
 
     scen = context.get_scenario()
     scenario_info = ScenarioInfo(scen)
-    lifetime = CONFIG["crop_technical_lifetime"]
+    # rainfed_<crop> has no inv_cost or fix_cost, so new capacity is free and
+    # its vintage carries no information; a short lifetime cuts the vintage x
+    # year rows (~30k at 49 nodes) without changing the solution. Falls back to
+    # the crop lifetime when the key is absent. See config.yaml.
+    lifetime = CONFIG.get("rainfed_technical_lifetime", CONFIG["crop_technical_lifetime"])
     firstyear = scen.firstmodelyear
     sub_time = pd.Series(context.time)
 
