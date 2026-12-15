@@ -306,6 +306,14 @@ def add_infrastructure_techs(context: "Context") -> dict[str, pd.DataFrame]:
     # Reading water distribution mapping from csv
     path = package_data_path("water", "infrastructure", "water_distribution.csv")
     df = pd.read_csv(path)
+    # Optional lifetime override (context.water_lifetime_override, {tec: years}).
+    # Meant for technologies without inv_cost/fix_cost (urban_t_d, rural_t_d):
+    # they have no capacity variable, so the vintage only multiplies ACT rows.
+    for tec, years in (getattr(context, "water_lifetime_override", None) or {}).items():
+        sel = df["tec"] == tec
+        if sel.any():
+            df.loc[sel, "technical_lifetime_mid"] = float(years)
+            log.info("infrastructure: technical_lifetime of %s set to %s y", tec, years)
 
     techs = [
         "urban_t_d",
@@ -457,11 +465,14 @@ def add_infrastructure_techs(context: "Context") -> dict[str, pd.DataFrame]:
         # Check if this is a dummy technology
         use_same_year = is_dummy_technology(rows)
 
+        # One technology per row. (Before: every row re-emitted fix_cost for
+        # *all* technologies of df_inv over this row's vintage years, giving
+        # duplicate rows and rows at vintages outside a technology's lifetime.)
         fix_frames.append(
             make_df(
                 "fix_cost",
-                technology=df_inv["tec"],
-                value=df_inv["fix_cost_mid"] * USD_M3DAY_TO_USD_MCM,
+                technology=rows["tec"],
+                value=rows["fix_cost_mid"] * USD_M3DAY_TO_USD_MCM,
                 unit="USD/MCM",
             ).pipe(
                 broadcast,

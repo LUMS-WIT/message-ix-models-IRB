@@ -197,3 +197,10 @@ residue_data:
 # versus the R model's annual re-optimization, accepted because the
 # alternative is zero activity at all, always.
 crop_technical_lifetime: 50
+
+# rainfed_<crop> only. It has no inv_cost/fix_cost, so MESSAGE gives it no
+# capacity variable (CAP_NEW = 0 in every solve; activity is not capacity-
+# limited) and the vintage only multiplies the ACT rows. 10 y keeps at most two
+# vintages per model year (10 = the longest period, 2060-2070) and leaves the
+# solution unchanged. Remove the key to fall back to crop_technical_lifetime.
+rainfed_technical_lifetime: 10

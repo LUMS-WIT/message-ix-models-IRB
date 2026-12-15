@@ -68,6 +68,12 @@ nexus:
     irrigation_source_layer: true      # canal, tubewell, wastewater, desalination for farms
     fossil_gw_accounting: true         # tag fossil groundwater pumping
     external_electricity: true         # costed electricity outside Pakistan
+    # Model-size trims that leave the solution unchanged (checked 2026-12-14):
+    # basin-to-basin electricity lines carry zero flow (every basin node draws
+    # electricity from its national node); urban/rural distribution has no
+    # inv/fix cost, so no capacity variable, and its vintage only adds rows.
+    network_skip_link_types: [transmission]
+    water_lifetime_override: {urban_t_d: 10, rural_t_d: 10}
     crop_demand_enabled: false         # food demand + food imports (off: not calibrated)
                                        # on for one run: --set nexus.context.crop_demand_enabled=true
     # Irrigation floor (historical sw/gw withdrawals scaled to national totals):
@@ -132,6 +138,11 @@ solve:
   solve_options: {lpmethod: "1", scaind: "1", iis: "1", conflictdisplay: "2"}
   # Soft irrigation floor: report the shortfall instead of failing.
   gams_args: ['--SLACK_RELATION_BOUND_LO=""']
+  # After `run`, write the scenario's input data (all sets and parameters) to
+  # <report dir>/<scenario>/<scenario>_v<version>.xlsx as an Excel baseline
+  # (ixmp Scenario.to_excel; re-import with Scenario.read_excel). Also:
+  # `mix-models nest-pak export -s NAME[:VERSION]`.
+  export_excel: true
 
 # ------------------------------------------------------------ 5. reporting
 report:

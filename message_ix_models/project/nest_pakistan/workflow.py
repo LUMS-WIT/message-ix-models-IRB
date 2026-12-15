@@ -131,10 +131,50 @@ def calibrate_nexus(scen, cfg: dict) -> pd.DataFrame:
     return changes
 
 
+class timed:
+    """Log the wall-clock time of one workflow step: ``with timed("build"): ...``."""
+
+    def __init__(self, step: str):
+        self.step = step
+
+    def __enter__(self):
+        self.t0 = time.perf_counter()
+        log.info(f"[time] {self.step}: start")
+        return self
+
+    def __exit__(self, *exc):
+        log.info(f"[time] {self.step}: {(time.perf_counter() - self.t0) / 60:.1f} min")
+        return False
+
+
+def export_excel(scen, cfg: dict):
+    """Write all sets and parameters of `scen` to one Excel workbook (the input
+    baseline; read back with ``Scenario.read_excel``)."""
+    path = output_dir(cfg, scen.scenario) / f"{scen.scenario}_v{scen.version}.xlsx"
+    with timed("export to Excel"):
+        scen.to_excel(path)
+    log.info(f"wrote {path}")
+    return path
+
+
+def clone(mp, cfg: dict, source: str, target: str, version: int | None = None):
+    """Copy a built scenario under a new name, without its solution, so inputs
+    can be changed and re-solved without rebuilding the water module."""
+    base = load(mp, cfg, source, version)
+    scen = base.clone(model=cfg["model"], scenario=target, keep_solution=False)
+    log.info(f"cloned {base.scenario} v{base.version} -> {scen.scenario} v{scen.version}")
+    return scen
+
+
 def run(mp, cfg: dict, scenario: str | None = None, relax: bool = True):
     """Relax the energy baseline, build, calibrate and solve the nexus."""
     if relax:
-        relax_energy(mp, cfg)
-    scen = build_nexus(mp, cfg, scenario)
-    calibrate_nexus(scen, cfg)
-    return solve(scen, cfg)
+        with timed("relax energy baseline"):
+            relax_energy(mp, cfg)
+    with timed("build nexus"):
+        scen = build_nexus(mp, cfg, scenario)
+    with timed("calibrate"):
+        calibrate_nexus(scen, cfg)
+    with timed("solve (write GDX + GAMS + read solution)"):
+        solve(scen, cfg)
+    return scen

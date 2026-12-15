@@ -8,6 +8,8 @@ Typical sequence::
     mix-models nest-pak check -s LTS_nexus        # input/assumption checks (PDF)
     mix-models nest-pak report -s LTS_nexus --theme water --theme energy-for-water
     mix-models nest-pak compare -s LTS_nexus -s LTS_nexus_riveronly
+    mix-models nest-pak clone -s LTS_nexus -t LTS_nexus_test   # change inputs, then `solve`
+    mix-models nest-pak export -s LTS_nexus       # inputs to Excel (also after `run`)
 
 Every command takes ``--config FILE`` and ``--set key=value`` (YAML value,
 dotted key) before the command name, e.g.
@@ -188,8 +190,45 @@ def run(scenario, no_relax, report):
     try:
         scen = wf.run(mp, cfg, scenario, relax=not no_relax)
         if report:
-            for k, p in _report(scen, cfg).items():
+            with wf.timed("report"):
+                paths = _report(scen, cfg)
+            for k, p in paths.items():
                 click.echo(f"{k}: {p}")
+        if cfg["solve"].get("export_excel"):
+            click.echo(f"excel: {wf.export_excel(scen, cfg)}")
+    finally:
+        mp.close_db()
+
+
+@cli.command("export")
+@click.option("-s", "--scenario", required=True, help="NAME or NAME:VERSION.")
+def export(scenario):
+    """Write a scenario's sets and parameters to one Excel workbook (input baseline)."""
+    from .workflow import export_excel
+
+    mp = _platform()
+    try:
+        click.echo(f"wrote {export_excel(_scenario(mp, *_spec(scenario)), _cfg())}")
+    finally:
+        mp.close_db()
+
+
+@cli.command("clone")
+@click.option("-s", "--scenario", "source", required=True, help="Source NAME or NAME:VERSION.")
+@click.option("-t", "--to", "target", required=True, help="Name of the copy.")
+def clone(source, target):
+    """Copy a built scenario (no solution) to change inputs and re-solve without rebuilding.
+
+    Then edit it (notebook: scen.check_out() ... scen.commit()) and run
+    ``mix-models nest-pak solve -s TARGET``; ``report -s TARGET`` writes its report.
+    """
+    from .workflow import clone as _clone
+
+    mp = _platform()
+    try:
+        name, version = _spec(source)
+        scen = _clone(mp, _cfg(), name, target, version)
+        click.echo(f"cloned to {scen.scenario} v{scen.version}")
     finally:
         mp.close_db()
 
