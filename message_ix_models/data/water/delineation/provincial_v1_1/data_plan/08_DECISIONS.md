@@ -44,3 +44,23 @@ changed later.
   plants.
 - D7: the bug fixes are applied to IRB too; IRB is re-solved as `LTS_nexus_crop3`. The
   2026-12-02 snapshot (`LTS_nexus_crop2`) stays as the old baseline.
+
+## Decided with the supervisor (2026-12-18)
+
+The defaults above were reviewed one by one. Decisions, and what they change:
+
+- **D3a** availability: percentiles of annual totals (already the IRBP default).
+- **D3b** climate: modular switch, single GCM (default gfdl-esm4 for the IRB comparison), ensemble mean, driest or wettest; driest/wettest chosen on basin-total runoff over a fixed window per RCP; one GCM drives flow, recharge, crop water and evaporation.
+- **D3c** delta: switch none / historical / eflow. Baseline = historical flow below Kotri as a soft minimum with lower priority than the irrigation floor (shortfall reported); eflow as a scenario.
+- **D4a** food demand: option A; FABLE link later. **D4b** fodder: later, with the FABLE link.
+- **D5a** domestic water: 160 l/person/day now; separate urban/rural values once sourced. Add a Karachi tanker technology.
+- **D5b** desalination: decided by the model; technical limit only, coastal nodes only, growth limit.
+- **D5c** population: district data scaled to the national SSP total. Check `nexus.ssp` (SSP1 in config) against the SSP2 files.
+- **D6a** dams: baseline = existing + under construction (Diamer-Bhasha, Dasu, Mohmand = "Munda Dam" in dams_IRBP.csv, from 2030). Kalabagh and Akhori as storage-option scenarios. Use live storage consistently.
+- **D6b** evaporation: aggregation fix kept; recompute from climate data and real reservoir areas.
+- **D6c** transmission: only real lines (CASA-1000).
+- **D7** IRB fixes: confirmed; `LTS_nexus_crop3` is "IRB (revised)".
+- **D8 (new)** time resolution: modular year / season / month; seasonal primary, monthly built and tested; energy model stays annual.
+- **D9 (new)** policy switches: Water Apportionment Accord, Indus Waters Treaty, delta flow, dams.
+
+Follow-up projects are listed in NEST-Pakistan `NEST_IRBP/docs/IRBP_MODEL_GUIDE.md`, section 7.
