@@ -87,6 +87,16 @@ def open_platform(cfg: dict):
     if kw["backend"] == "jdbc":
         kw.update(driver=p.get("driver", "hsqldb"), path=expand(p["path"]).as_posix(),
                   jvmargs=p.get("jvmargs", []))
+    elif kw["backend"] == "ixmp4":
+        # ixmp creates/updates the tables itself when it opens the file; without this, ixmp4
+        # refuses a new file before ixmp gets that far.
+        os.environ.setdefault("IXMP4_CHECK_ALEMBIC_VERSION", "false")
+        # One SQLite file per platform; no Java. jdbc_compat adds the units, regions and
+        # sets that a JDBC platform has by default.
+        path = expand(p["path"]).with_suffix(".sqlite3")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        kw.update(ixmp4_name=p.get("ixmp4_name", f"nest-{path.parent.name}"),
+                  dsn=f"sqlite:///{path.as_posix()}", jdbc_compat=True)
     return ixmp.Platform(**kw)
 
 
