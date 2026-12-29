@@ -27,7 +27,7 @@ def test_config_defaults_and_overrides(tmp_path):
     f.write_text("basin:\n  code: NIL\n  name: Nile\n  region_node_map: {EGYPT: R12_EGY}\n")
     cfg = load_config(f)
     assert cfg["basin"]["code"] == "NIL" and national_node(cfg) == "R12_EGY"
-    assert cfg["nexus"]["ssp"] == "SSP1"  # keys the file does not set keep their defaults
+    assert cfg["nexus"]["ssp"] == "SSP2"  # keys the file does not set keep their defaults (SSP2 since 2026-12-28)
 
     with pytest.raises(ValueError):
         apply_overrides(cfg, ["no_equals_sign"])

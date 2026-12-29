@@ -11,8 +11,11 @@ configuration (:mod:`.config`) and returns the scenario it worked on, so the
 steps can also be called from a notebook.
 """
 
+import gc
 import logging
+import threading
 import time
+from contextlib import contextmanager
 
 import pandas as pd
 
@@ -37,11 +40,55 @@ def load(mp, cfg: dict, scenario: str, version: int | None = None, retries: int 
             time.sleep(1.5)
 
 
+@contextmanager
+def db_closed_during_gams(mp, enabled: bool = True):
+    """Close the Java database while GAMS runs, and reopen it to read the solution.
+
+    HSQLDB holds the whole database in the Java heap. The model input is already in
+    a GDX file when GAMS starts, so the database is not needed until GAMS is done.
+    Java cannot be restarted within a process; instead the database is closed and
+    Java is asked to collect garbage, after which it returns the memory to the
+    operating system. Applies to the JDBC backend only (``solve.close_db``).
+    """
+    from ixmp.backend.jdbc import JDBCBackend
+    from ixmp.model import gams
+
+    backend = mp._backend
+    if not enabled or not isinstance(backend, JDBCBackend):
+        yield
+        return
+
+    original = gams.run
+
+    def run_with_db_closed(*args, **kwargs):
+        import jpype
+
+        t0 = time.perf_counter()
+        backend.close_db()
+        gc.collect()
+        jpype.java.lang.System.gc()
+        log.info(f"[mem] database closed for GAMS ({time.perf_counter() - t0:.0f} s); {memory_now()}")
+        try:
+            with timed("GAMS (model generation + solver)"):
+                return original(*args, **kwargs)
+        finally:
+            t0 = time.perf_counter()
+            backend.open_db()
+            log.info(f"[mem] database reopened ({time.perf_counter() - t0:.0f} s); {memory_now()}")
+
+    gams.run = run_with_db_closed
+    try:
+        yield
+    finally:
+        gams.run = original
+
+
 def solve(scen, cfg: dict):
     s = cfg["solve"]
     case = f"{scen.model}__{scen.scenario}__v{scen.version}"
     log.info(f"solving {case}")
-    scen.solve(solve_options=s.get("solve_options", {}), case=case, gams_args=s.get("gams_args", []))
+    with db_closed_during_gams(scen.platform, enabled=s.get("close_db", False)):
+        scen.solve(solve_options=s.get("solve_options", {}), case=case, gams_args=s.get("gams_args", []))
     log.info(f"solved {case}: OBJ = {scen.var('OBJ')['lvl']:.6g}")
     # Each run clones a new version; make the solved one the default so that
     # `report`/`compare` (which load the default version) read this run.
@@ -87,8 +134,68 @@ def relax_energy(mp, cfg: dict):
     return scen
 
 
+def input_ssps(cfg: dict) -> dict[str, str]:
+    """The SSP each SSP-dependent input of the run was built for.
+
+    - municipal/manufacturing demand, node population and socioeconomic groups:
+      ``data/water/demands/harmonized/<code>/build_info.yaml`` (``ssp:``), written by
+      the demand builder; without it, the SSP in the file names (``ssp2_*``);
+    - food demand: ``food_demand_ssp`` in ``data/water/crops/config.yaml`` (the
+      source table only has SSP2 crop demand);
+    - national energy model: ``energy.ssp`` in this config.
+    """
+    import re
+
+    import yaml
+
+    from message_ix_models.util import package_data_path
+
+    code = cfg["basin"]["code"]
+    out = {}
+    dem = package_data_path("water", "demands", "harmonized", code)
+    info = dem / "build_info.yaml"
+    if info.exists():
+        out["water demand and population"] = str(yaml.safe_load(info.read_text())["ssp"])
+    else:
+        m = {re.match(r"(ssp\d)_", p.name).group(1).upper() for p in dem.glob("ssp*_*.csv")}
+        if len(m) == 1:
+            out["water demand and population"] = m.pop()
+    crops = yaml.safe_load(package_data_path("water", "crops", "config.yaml").read_text())
+    if crops.get("food_demand_ssp"):
+        out["food demand"] = str(crops["food_demand_ssp"])
+    if cfg["energy"].get("ssp"):
+        out["energy model"] = str(cfg["energy"]["ssp"])
+    return out
+
+
+def check_ssp(cfg: dict) -> dict[str, str]:
+    """Stop (or warn) when ``nexus.ssp`` differs from the SSP an input was built for.
+
+    ``nexus.ssp_check``: ``error`` (default) raises, ``warn`` logs, ``off`` skips.
+    """
+    mode = cfg["nexus"].get("ssp_check", "error")
+    ssp = cfg["nexus"]["ssp"]
+    found = input_ssps(cfg)
+    if mode == "off":
+        return found
+    bad = {k: v for k, v in found.items() if v.upper() != str(ssp).upper()}
+    if bad:
+        msg = (f"nexus.ssp = {ssp}, but these inputs are built for another SSP: "
+               + ", ".join(f"{k} = {v}" for k, v in bad.items())
+               + ". Rebuild them (e.g. build_demands_IRBP.py --ssp ...), or set "
+               "nexus.ssp_check=warn to run anyway.")
+        if mode == "warn":
+            log.warning(msg)
+        else:
+            raise ValueError(msg)
+    else:
+        log.info(f"SSP check: nexus.ssp = {ssp} matches " + (", ".join(found) or "no inputs"))
+    return found
+
+
 def nexus_context(mp, cfg: dict, scenario: str | None = None):
     """The message_ix_models Context the water module builds from."""
+    check_ssp(cfg)
     from message_ix_models import Context
     from message_ix_models.model.water.cli import water_ini
 
@@ -131,19 +238,59 @@ def calibrate_nexus(scen, cfg: dict) -> pd.DataFrame:
     return changes
 
 
-class timed:
-    """Log the wall-clock time of one workflow step: ``with timed("build"): ...``."""
+def _used_gb() -> float:
+    """Private memory (GB) of this process, Java included, and of its children (GAMS, CPLEX)."""
+    import psutil
 
-    def __init__(self, step: str):
-        self.step = step
+    total, me = 0, psutil.Process()
+    for p in [me, *me.children(recursive=True)]:
+        try:
+            m = p.memory_info()
+            total += getattr(m, "private", m.rss)
+        except psutil.Error:  # the child has just ended
+            pass
+    return total / 1e9
+
+
+def memory_now() -> str:
+    import psutil
+
+    return f"used {_used_gb():.1f} GB, free RAM {psutil.virtual_memory().available / 1e9:.1f} GB"
+
+
+class timed:
+    """Log wall-clock time and peak memory of one workflow step: ``with timed("build"): ...``.
+
+    Memory is sampled every `interval` seconds: the peak of :func:`_used_gb` and the
+    lowest free RAM of the PC during the step.
+    """
+
+    def __init__(self, step: str, interval: float = 5.0):
+        self.step, self.interval = step, interval
+
+    def _sample(self):
+        import psutil
+
+        while True:
+            self.peak = max(self.peak, _used_gb())
+            self.free = min(self.free, psutil.virtual_memory().available / 1e9)
+            if self._stop.wait(self.interval):
+                return
 
     def __enter__(self):
         self.t0 = time.perf_counter()
+        self.peak, self.free = 0.0, float("inf")
+        self._stop = threading.Event()
+        self._thread = threading.Thread(target=self._sample, daemon=True)
+        self._thread.start()
         log.info(f"[time] {self.step}: start")
         return self
 
     def __exit__(self, *exc):
+        self._stop.set()
+        self._thread.join()
         log.info(f"[time] {self.step}: {(time.perf_counter() - self.t0) / 60:.1f} min")
+        log.info(f"[mem] {self.step}: peak {self.peak:.1f} GB, lowest free RAM {self.free:.1f} GB")
         return False
 
 

@@ -1,4 +1,4 @@
-qa_demand_IRBP.txt  (build_node_population_IRBP.py + build_demands_IRBP.py; ssp=SSP2, lpcd urban 84 / rural 84)
+qa_demand_IRBP.txt  (build_node_population_IRBP.py + build_demands_IRBP.py; ssp=SSP2, lpcd urban 160 / rural 160)
 ====================================================================================================
 
 [1] Population: sum of the 37 PAK nodes vs the national anchor (country file 2025-2100; SSP v3 Historical Reference 2010-2020)
@@ -36,14 +36,14 @@ qa_demand_IRBP.txt  (build_node_population_IRBP.py + build_demands_IRBP.py; ssp=
 [4] Demands, Pakistan (37 nodes), km3/yr
       urban_withdrawal2  rural_withdrawal  manufacturing_withdrawal  urban_return2  rural_return  manufacturing_return     M&I
 year                                                                                                                          
-2010              2.063             3.832                     1.400          0.572         1.073                 1.190   7.295
-2020              2.568             4.334                     1.658          0.758         1.292                 1.422   8.560
-2025              3.119             4.500                     1.806          0.948         1.382                 1.555   9.425
-2030              3.729             4.653                     2.035          1.165         1.470                 1.759  10.417
-2050              6.389             4.961                     3.343          2.213         1.738                 2.932  14.693
-2070              8.795             4.854                     5.240          3.336         1.862                 4.659  18.890
-2100             10.866             4.218                     8.505          4.121         1.618                 7.560  23.589
-  2020 M&I 8.56 km3 vs AQUASTAT (2008) 11.05 km3 (municipal 9.65 + industrial 1.4): gap +2.49 km3 (77% of benchmark). Domestic 6.90 km3 at 84 lpcd; with --lpcd 160 domestic would be 13.15 km3.
+2010              3.930             7.299                     1.400          1.090         2.044                 1.190  12.629
+2020              4.891             8.256                     1.658          1.443         2.462                 1.422  14.805
+2025              5.941             8.571                     1.806          1.805         2.632                 1.555  16.318
+2030              7.102             8.862                     2.035          2.220         2.800                 1.759  18.000
+2050             12.170             9.450                     3.343          4.214         3.310                 2.932  24.963
+2070             16.753             9.246                     5.240          6.354         3.546                 4.659  31.239
+2100             20.697             8.035                     8.505          7.849         3.082                 7.560  37.236
+  2020 M&I 14.80 km3 vs AQUASTAT (2008) 11.05 km3 (municipal 9.65 + industrial 1.4): gap -3.75 km3 (134% of benchmark). Domestic 13.15 km3 at 160 lpcd; with --lpcd 160 domestic would be 13.15 km3.
   IRB files (24-node, PAK columns) 2020: urban 1.80 + rural 1.54 + manufacturing 0.42 = 3.76 km3 (model receives ~2.2 km3, rural lost)
   Manufacturing national: 2010 1.40, 2020 1.66, 2050 3.34, 2100 8.50 km3 (AQUASTAT 1.4 km3 at 2010 x GDP^0.5; SSP v3 OECD GDP|PPP)
   Foreign nodes (12), total withdrawal: 2020 2.09, 2050 3.01 km3 (rebuilt, D5)
@@ -56,10 +56,10 @@ year
   GDP per capita PAKISTAN (PAK): OECD ENV-Growth 2023 GDP|PPP per capita; 2020 5096, 2050 12583 USD2017 PPP
 
 [5] File checks
-  urban_withdrawal2          cols 49 years 2010-2100 (19) NaN 0 min 1.226e-05 max 1544 -> OK
-  urban_return2              cols 49 years 2010-2100 (19) NaN 0 min 3.4e-06 max 585.4 -> OK
-  rural_withdrawal           cols 49 years 2010-2100 (19) NaN 0 min 0.1585 max 497.8 -> OK
-  rural_return               cols 49 years 2010-2100 (19) NaN 0 min 0.04437 max 163.2 -> OK
+  urban_withdrawal2          cols 49 years 2010-2100 (19) NaN 0 min 1.226e-05 max 2940 -> OK
+  urban_return2              cols 49 years 2010-2100 (19) NaN 0 min 3.4e-06 max 1115 -> OK
+  rural_withdrawal           cols 49 years 2010-2100 (19) NaN 0 min 0.1585 max 909.5 -> OK
+  rural_return               cols 49 years 2010-2100 (19) NaN 0 min 0.04437 max 276.4 -> OK
   manufacturing_withdrawal   cols 49 years 2010-2100 (19) NaN 0 min 8.321e-06 max 1208 -> OK
   manufacturing_return       cols 49 years 2010-2100 (19) NaN 0 min 7.073e-06 max 1074 -> OK
   urban_connection_rate      cols 49 years 2010-2100 (19) NaN 0 min 0.834 max 0.997 -> OK
@@ -70,7 +70,7 @@ year
   withdrawal >= return (urban): True
   withdrawal >= return (rural): True
   withdrawal >= return (manufacturing): True
-  domestic lpcd range over nodes/years: 84.0-84.0 (20-400 required)
+  domestic lpcd range over nodes/years: 84.0-160.0 (20-400 required)
   no .xlsx written in demands/harmonized/IRBP (the reader prefers csv; IRB xlsx bug B1 avoided)
 
 [6] Desalination
@@ -80,21 +80,21 @@ year
   NOTE: the bound applies to extract_salinewater_basin, i.e. saline INTAKE. With membrane recovery 0.35 (desalination.csv, mid) the freshwater output is <= 0.057 km3/yr. For ~0.9 km3/yr of product use --desal-national 2.57.
 
 [7] Karachi balance (H8), SSP2, km3/yr
-  2020: demand 0.839 (urban 0.501, rural 0.015, mfg 0.324)
-  2025: demand 0.891 (urban 0.556, rural 0.013, mfg 0.322)
-  2030: demand 0.961 (urban 0.614, rural 0.012, mfg 0.335)
-  2050: demand 0.983 (urban 0.641, rural 0.006, mfg 0.335)
+  2020: demand 1.306 (urban 0.955, rural 0.028, mfg 0.324)
+  2025: demand 1.406 (urban 1.059, rural 0.025, mfg 0.322)
+  2030: demand 1.527 (urban 1.169, rural 0.023, mfg 0.335)
+  2050: demand 1.569 (urban 1.221, rural 0.012, mfg 0.335)
   supply: KB Feeder / Keenjhar (IRSA ~1 200 cusecs) 1.070; Hub dam / Hub canal (~100 MGD) 0.166; K-IV phase 1 (+260 MGD, not yet in service) 0.430; desal product <= 0.056; local gw: from the groundwater agent (fossil allowance, D2)
-  KB+Hub+K-IV+desal = 1.722 km3/yr vs 2025 demand 0.891: demand <= supply (2050 demand 0.983). KWSC demand benchmark ~1 200 MGD = 1.99 km3/yr; at 84 lpcd the model demand is below it -> FLAG. Link capacities are literature values; the irrigation agent's curated canal CSV is the single source.
+  KB+Hub+K-IV+desal = 1.722 km3/yr vs 2025 demand 1.406: demand <= supply (2050 demand 1.569). KWSC demand benchmark ~1 200 MGD = 1.99 km3/yr; at 84 lpcd the model demand is below it -> FLAG. Link capacities are literature values; the irrigation agent's curated canal CSV is the single source.
 
 [8] Assumptions / flags
   - Tier A impossible: harmonised Rda grids and IIASA manufacturing CSVs not on disk -> Tier B (population x intensity).
-  - Domestic 84 lpcd urban and 84 lpcd rural, flat over time and the same for foreign nodes (D5).
+  - Domestic, Pakistan: 160 lpcd urban and 160 lpcd rural (D5a); foreign nodes 84 lpcd; flat over time.
   - Population anchor = country file (crops/Pakistan_country_population_all_SSP.csv), 2025-2100 (D5); district table is 0.43 % lower; 2010-2020 national = SSP v3 Historical Reference (IIASA-WiC).
   - Urban key = GHS-SMOD class 30 (urban centre). Classes 21-30 give 87 % urban for Pakistan in 2025 vs SSP v3 40.9 %; the logit calibration would then compress the shares (Karachi 0.93). Option --smod-min 21.
   - Within-district weights from GHS-POP 2025, fixed over time; WorldPop not used (cross-check only possible).
   - Foreign population = GHS-POP 2025 in the node minus Pakistan x country SSP v3 growth; AFG_1 split by gridded population (101 gomal / 102 kurram).
   - Manufacturing: AQUASTAT 1.4 km3 (2008) placed at 2010, GDP elasticity 0.5 (assumption); foreign nodes use the Pakistani per-urban-person value.
   - Return ratios of all nodes = IRB Pakistani ratios; rates = IRB regional values, flat after 2070.
-  - Demand files are always read as ssp2_* (demands.py ignores context.ssp); config nexus.ssp = SSP1 only affects other modules. Rerun with --ssp SSP1 to write SSP1 population into the same file names.
+  - Demand files are always read as ssp2_* (demands.py ignores context.ssp). build_info.yaml records ssp=SSP2; the nest-pak workflow stops if nexus.ssp differs. Rerun with --ssp SSPx to write another SSP into the same file names.
   - Population groups: PAKISTAN is now the whole country (IRB: Indus part, 164 M in 2020); GDP per capita in USD2017 PPP (IRB: PID_pop_gdp currency, PAK 2020 = 2 888). build_irrigation_demand_growth uses ratios only.

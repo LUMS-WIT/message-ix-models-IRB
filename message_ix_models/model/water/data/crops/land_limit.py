@@ -32,6 +32,7 @@ from .common import (
     CONFIG,
     CROPS,
     IRRIGATION_METHODS,
+    basin_code,
     basins_with_crop_data,
     crop_coefficients,
     irr_tech_name,
@@ -48,9 +49,20 @@ def _sanitize(basin: str) -> str:
     return basin.replace("|", "_")
 
 
+def land_limit_factor(context: "Context") -> "float | None":
+    """``context.land_limit_factor`` if set, else ``land_limit_factor`` in the
+    crops config: a number, or a mapping keyed by basin code (None: no limit)."""
+    value = getattr(context, "land_limit_factor", None)
+    if value is None:
+        value = CONFIG.get("land_limit_factor")
+        if isinstance(value, dict):
+            value = value.get(basin_code(context))
+    return None if value is None else float(value)
+
+
 def _limits(context: "Context") -> pd.Series:
     """Basin -> cropland limit (Mha), or empty if the limit is off."""
-    factor = CONFIG.get("land_limit_factor")
+    factor = land_limit_factor(context)
     basins = set(getattr(context, "valid_basins", None) or set()) & basins_with_crop_data(context)
     if factor is None or not basins:
         return pd.Series(dtype=float)

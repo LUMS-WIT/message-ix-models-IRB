@@ -86,7 +86,12 @@ from message_ix import make_df
 
 from message_ix_models import Context, ScenarioInfo
 from message_ix_models.model.water.utils import REGION_NODE_MAP as _DEFAULT_REGION_NODE_MAP
-from message_ix_models.model.water.utils import get_vintage_and_active_years, region_node_map
+from message_ix_models.model.water.utils import (
+    get_vintage_and_active_years,
+    historical_capacity_per_year,
+    region_node_map,
+    vintage_duration,
+)
 from message_ix_models.util import broadcast, package_data_path, same_node, same_time
 
 from .common import basin_code, basins_with_crop_data, read_historical_irrigation_withdrawals
@@ -202,6 +207,55 @@ def gw_floor_relation_names(context: "Context") -> list[str]:
     return [f"hist_irr_gw_withdrawal_{_sanitize(b)}" for b in sorted(_valid_basins(context))]
 
 
+#: Surface-water (canal) diversions counted by the per-node canal floor.
+SW_FLOOR_TECHS = ["irrigation_sw_diversion", "smart_irrigation_sw_diversion"]
+
+#: Default of ``context.irrigation_sw_share_per_node`` per basin code. With only
+#: the combined floor and a groundwater minimum, a node can replace its canal
+#: allocation by tubewells (cheaper per m3 at the farm gate), so IRBP v3 sent no
+#: canal water to PAK_10_SP, PAK_5_SD, PAK_12_PB and PB_SutlejPanjnadLB although
+#: 25-50 km3/yr flowed through them, and retired their historical canals. The
+#: canal floor holds each node to its IRSA-based canal withdrawal (2026-12-27).
+#: IRB keeps the old behaviour (off) for comparability.
+SW_SHARE_PER_NODE_DEFAULT = {"IRB": False, "IRBP": True}
+
+
+def sw_share_per_node(context: "Context") -> bool:
+    """Whether the surface-water (canal) part of the floor is enforced per node."""
+    value = getattr(context, "irrigation_sw_share_per_node", None)
+    if value is None:
+        value = SW_SHARE_PER_NODE_DEFAULT.get(basin_code(context), False)
+    return bool(value) and irrigation_source_enabled(context)
+
+
+def sw_floor_relation_names(context: "Context") -> list[str]:
+    """``hist_irr_sw_withdrawal_<basin>``: one per basin when
+    :func:`sw_share_per_node` is on, else none."""
+    if not sw_share_per_node(context):
+        return []
+    return [f"hist_irr_sw_withdrawal_{_sanitize(b)}" for b in sorted(_valid_basins(context))]
+
+
+#: Technical lifetime of the canal diversions per basin code (years). The
+#: historical canal capacity is one pre-model vintage (2020); with the R
+#: model's 50 years all of it retired in 2070, an artefact for a canal system
+#: that is maintained continuously (its O&M is the fix_cost). IRBP: 100, so the
+#: existing canals last the horizon (2026-12-27). ``context.irrigation_canal_lifetime``
+#: overrides it; IRB keeps 50.
+CANAL_LIFETIME_DEFAULT = {"IRBP": 100}
+
+
+def technical_lifetime(context: "Context", tech: str) -> float:
+    """Lifetime of an irrigation source technology for this run."""
+    if tech in SW_FLOOR_TECHS:
+        value = getattr(context, "irrigation_canal_lifetime", None)
+        if value is None:
+            value = CANAL_LIFETIME_DEFAULT.get(basin_code(context))
+        if value is not None:
+            return value
+    return TECH_DATA[tech]["lifetime"]
+
+
 def irrigation_source_technology_names(context: "Context") -> list[str]:
     """Every technology in this module, or ``[]`` if the layer is off."""
     if not irrigation_source_enabled(context) or not _valid_basins(context):
@@ -259,11 +313,13 @@ def add_irrigation_source_techs(context: "Context") -> dict[str, pd.DataFrame]:
 
     frames: dict[str, list[pd.DataFrame]] = {}
     gw_on = gw_share_per_node(context)
+    sw_on = sw_share_per_node(context)
 
     def add(par: str, df: pd.DataFrame) -> None:
         frames.setdefault(par, []).append(df)
 
     for tech, spec in TECH_DATA.items():
+        spec = {**spec, "lifetime": technical_lifetime(context, tech)}
         yv_ya = get_vintage_and_active_years(info, spec["lifetime"])
         year_vtg = sorted(set(yv_ya["year_vtg"]))
         base = pd.merge(pd.DataFrame({"node_loc": node_loc}), yv_ya, how="cross")
@@ -307,12 +363,15 @@ def add_irrigation_source_techs(context: "Context") -> dict[str, pd.DataFrame]:
                                 unit="USD/MCM").pipe(broadcast, yv_ya))
 
         hist_years = [y for y in year_vtg if y < firstyear]
+        # MESSAGE: historical_new_capacity = capacity added per year of the period.
+        hist_div = (vintage_duration(info.set["year"], max(hist_years))
+                    if hist_years and historical_capacity_per_year(context) else 1)
         if spec.get("hist_tec") and hist_years:
             h = hist[(hist["tec"] == spec["hist_tec"]) & (hist["value"] > 0)]
             if not h.empty:
                 add("historical_new_capacity", make_df(
                     "historical_new_capacity", technology=tech, node_loc="B" + h["node"],
-                    year_vtg=max(hist_years), value=h["value"] / spec["cap_factor"], unit="MCM",
+                    year_vtg=max(hist_years), value=h["value"] / spec["cap_factor"] / hist_div, unit="MCM",
                 ))
 
         # The historical-withdrawal floor: 1 per MCM withdrawn at the source,
@@ -332,6 +391,28 @@ def add_irrigation_source_techs(context: "Context") -> dict[str, pd.DataFrame]:
                         relation=[f"hist_irr_gw_withdrawal_{_sanitize(n)}" for n in nodes],
                         node_rel=node_loc, node_loc=node_loc,
                     ).pipe(broadcast, year_act=ya).assign(year_rel=lambda d: d["year_act"]))
+                # Per-node canal floor: sw diversions (2026-12-27).
+                if sw_on and tech in SW_FLOOR_TECHS:
+                    add("relation_activity", make_df(
+                        "relation_activity", technology=tech, mode=mode, value=1.0, unit="MCM",
+                        relation=[f"hist_irr_sw_withdrawal_{_sanitize(n)}" for n in nodes],
+                        node_rel=node_loc, node_loc=node_loc,
+                    ).pipe(broadcast, year_act=ya).assign(year_rel=lambda d: d["year_act"]))
+
+    # relation_lower of the canal floor = the sw rows of the (scaled) historical
+    # withdrawals; soft through SLACK_RELATION_BOUND_LO like the other floors, so
+    # a node the river network cannot supply shows up as slack, not infeasibility.
+    if sw_on:
+        from .irrigation_tech import irrigation_floor_mode
+
+        sw = hist[(hist["tec"] == "irrigation_sw_diversion") & (hist["value"] > 0)]
+        ya = [y for y in info.Y if y >= firstyear]
+        if not sw.empty and irrigation_floor_mode(context) == "historical":
+            add("relation_lower", make_df(
+                "relation_lower",
+                relation=[f"hist_irr_sw_withdrawal_{_sanitize(n)}" for n in sw["node"]],
+                node_rel=["B" + n for n in sw["node"]], value=sw["value"].values, unit="MCM",
+            ).pipe(broadcast, year_rel=ya))
 
     # relation_lower of the groundwater floor = the gw rows of the (scaled)
     # historical withdrawals. Soft like the combined floor (the solve's

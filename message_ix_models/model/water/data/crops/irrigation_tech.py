@@ -295,6 +295,20 @@ def irrigation_commodity_names() -> list[str]:
 IRRIGATION_FLOOR_MODES = ("historical", "bottom_up", "none")
 
 
+def irrigation_water_factor(context: "Context") -> float:
+    """Multiplier on the crop irrigation water per hectare:
+    ``context.irrigation_water_factor`` if set, else ``irrigation_water_factor``
+    in the crops config (a number or a mapping keyed by basin code; default 1)."""
+    from .common import basin_code
+
+    value = getattr(context, "irrigation_water_factor", None)
+    if value is None:
+        value = CONFIG.get("irrigation_water_factor", 1.0)
+        if isinstance(value, dict):
+            value = value.get(basin_code(context), 1.0)
+    return 1.0 if value is None else float(value)
+
+
 def irrigation_floor_mode(context: "Context") -> str:
     """``historical`` (default): observed sw+gw withdrawals per basin;
     ``bottom_up``: crop area x crop water requirement instead
@@ -341,6 +355,13 @@ def add_irrigation_techs(context: "Context") -> dict[str, pd.DataFrame]:
     df_irr_yield = df_input[(df_input["par"] == "irrigation_yield") & (df_input["value"] > 0)]
     df_cap = df_input[df_input["par"] == "crop_irr_land_2015"]
     df_water_all = read_crop_irrigation_water_annual(context)
+    # Base-year calibration of the water applied per hectare (deficit
+    # irrigation): the crop water requirement is the full requirement, the
+    # yields are observed ones obtained with the real (smaller) supply.
+    water_factor = irrigation_water_factor(context)
+    if water_factor != 1.0:
+        df_water_all = df_water_all.assign(value=df_water_all["value"] * water_factor)
+        log.info(f"irrigation water per ha x {water_factor} (irrigation_water_factor)")
     df_tech = read_irr_tech_data(context)
     yield_factor = annual_yield_factor(context)
 

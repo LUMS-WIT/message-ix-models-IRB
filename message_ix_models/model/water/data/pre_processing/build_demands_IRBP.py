@@ -26,8 +26,12 @@ delineation/provincial_v1_2/qa/qa_demand_IRBP.txt
 Method
 ------
 - Domestic: urban (rural) withdrawal = urban (rural) population x lpcd x 365e-9
-  MCM. Default 84 l/person/day for both (IRB-implied, D5); ``--lpcd 160`` gives
-  the AQUASTAT-implied level. The same intensity is used for foreign nodes.
+  MCM. Pakistani nodes: default 160 l/person/day for both (decision D5a,
+  2026-12-18: the AQUASTAT-implied level); ``--lpcd 84`` gives the old
+  IRB-implied level. Foreign nodes: ``--lpcd-foreign`` (default 84, unchanged;
+  ``--lpcd-foreign same`` = the Pakistani values, the behaviour before 2026-12-28).
+- ``demands/harmonized/IRBP/build_info.yaml`` records the SSP and the lpcd values;
+  the nest-pak workflow checks the SSP against ``nexus.ssp``.
 - Returns = withdrawal x the IRB Pakistani return ratio of the same sector and
   year (sum of IRB PAK return / withdrawal columns; flat after 2070).
 - Manufacturing (Pakistan): national withdrawal = 1.4 km3 in 2010 (AQUASTAT 2008
@@ -114,8 +118,11 @@ def main(argv=None):
     ap.add_argument("--weights", type=Path, default=QA / "node_district_popweights_IRBP.csv")
     ap.add_argument("--ssp-extract", type=Path, default=RAW / "ssp_database/pakistan_ssp_extract.csv")
     ap.add_argument("--ssp", default="SSP2", help="population/GDP scenario (file names stay ssp2_*)")
-    ap.add_argument("--lpcd", type=float, default=84.0, help="domestic l/person/day (84 current; 160 AQUASTAT)")
-    ap.add_argument("--lpcd-rural", type=float, default=None, help="rural l/person/day (default = --lpcd)")
+    ap.add_argument("--lpcd", type=float, default=160.0,
+                    help="Pakistan domestic l/person/day (160 = D5a, AQUASTAT; 84 = old IRB-implied)")
+    ap.add_argument("--lpcd-rural", type=float, default=None, help="Pakistan rural l/person/day (default = --lpcd)")
+    ap.add_argument("--lpcd-foreign", default="84",
+                    help="l/person/day at foreign nodes (default 84); 'same' = the Pakistani values")
     ap.add_argument("--mfg-2010-km3", type=float, default=AQUASTAT["industrial"])
     ap.add_argument("--mfg-gdp-elasticity", type=float, default=0.5)
     ap.add_argument("--desal-national", type=float, default=None,
@@ -156,8 +163,15 @@ def main(argv=None):
     mfg_per_urb = mfg_nat / urb_nat  # MCM per urban person
 
     d = pop.copy()
-    d["urban_withdrawal2"] = d.urban * lpcd_u * MCM_PER_PERSON_LPCD
-    d["rural_withdrawal"] = d.rural * lpcd_r * MCM_PER_PERSON_LPCD
+    is_pak = d.region == "PAKISTAN"
+    if str(a.lpcd_foreign).lower() == "same":
+        f_u, f_r = lpcd_u, lpcd_r
+    else:
+        f_u = f_r = float(a.lpcd_foreign)
+    d["lpcd_u"] = np.where(is_pak, lpcd_u, f_u)
+    d["lpcd_r"] = np.where(is_pak, lpcd_r, f_r)
+    d["urban_withdrawal2"] = d.urban * d.lpcd_u * MCM_PER_PERSON_LPCD
+    d["rural_withdrawal"] = d.rural * d.lpcd_r * MCM_PER_PERSON_LPCD
     d["manufacturing_withdrawal"] = d.urban * d.year.map(mfg_per_urb)
     d["urban_return2"] = d.urban_withdrawal2 * d.year.map(ratio["urban"])
     d["rural_return"] = d.rural_withdrawal * d.year.map(ratio["rural"])
@@ -182,6 +196,12 @@ def main(argv=None):
         t = pd.DataFrame(cols)[order]
         tables[v] = t
         t.to_csv(out / f"ssp2_regional_{v}_baseline.csv")
+    info = {"ssp": a.ssp, "lpcd_pakistan_urban": lpcd_u, "lpcd_pakistan_rural": lpcd_r,
+            "lpcd_foreign_urban": f_u, "lpcd_foreign_rural": f_r}
+    (out / "build_info.yaml").write_text(
+        "# Written by build_demands_IRBP.py; the nest-pak workflow checks ssp against nexus.ssp.\n"
+        "# File names stay ssp2_* whatever the SSP.\n"
+        + "".join(f"{k}: {v}\n" for k, v in info.items()))
 
     # ------------------------------------------------------------ monthly
     prof = pd.read_csv(WATER / "monthly/sectoral_monthly_profile_IRB.csv")
@@ -198,7 +218,7 @@ def main(argv=None):
         lg = tables[v].stack().rename("annual").reset_index()
         lg.columns = ["year", "pid", "annual"]
         for m, s in sh.items():
-            rows.append(lg.assign(scenario="SSP2", sector=sec, type=typ, month=str(m),
+            rows.append(lg.assign(scenario=a.ssp, sector=sec, type=typ, month=str(m),
                                   value=lg.annual * s / 30.0, units="mcm_per_day"))
     mdf = pd.concat(rows)[["scenario", "sector", "type", "pid", "year", "month", "value", "units"]]
     mdf.to_csv(out / "ssp2_m_water_demands.csv", index=False)
@@ -355,7 +375,7 @@ def write_qa(a, pop, d, tables, mfg_nat, ratio, nat_des, share, irb_pak, notes, 
     P("\n[8] Assumptions / flags")
     for s in [
         "Tier A impossible: harmonised Rda grids and IIASA manufacturing CSVs not on disk -> Tier B (population x intensity).",
-        f"Domestic {lpcd_u:g} lpcd urban and {lpcd_r:g} lpcd rural, flat over time and the same for foreign nodes (D5).",
+        f"Domestic, Pakistan: {lpcd_u:g} lpcd urban and {lpcd_r:g} lpcd rural (D5a); foreign nodes {a.lpcd_foreign} lpcd; flat over time.",
         "Population anchor = country file (crops/Pakistan_country_population_all_SSP.csv), 2025-2100 (D5); "
         "district table is 0.43 % lower; 2010-2020 national = SSP v3 Historical Reference (IIASA-WiC).",
         "Urban key = GHS-SMOD class 30 (urban centre). Classes 21-30 give 87 % urban for Pakistan in 2025 vs SSP v3 "
@@ -366,8 +386,9 @@ def write_qa(a, pop, d, tables, mfg_nat, ratio, nat_des, share, irb_pak, notes, 
         "Manufacturing: AQUASTAT 1.4 km3 (2008) placed at 2010, GDP elasticity 0.5 (assumption); foreign nodes use "
         "the Pakistani per-urban-person value.",
         "Return ratios of all nodes = IRB Pakistani ratios; rates = IRB regional values, flat after 2070.",
-        "Demand files are always read as ssp2_* (demands.py ignores context.ssp); config nexus.ssp = SSP1 only "
-        "affects other modules. Rerun with --ssp SSP1 to write SSP1 population into the same file names.",
+        "Demand files are always read as ssp2_* (demands.py ignores context.ssp). build_info.yaml records "
+        f"ssp={a.ssp}; the nest-pak workflow stops if nexus.ssp differs. Rerun with --ssp SSPx to write "
+        "another SSP into the same file names.",
         "Population groups: PAKISTAN is now the whole country (IRB: Indus part, 164 M in 2020); GDP per capita in "
         "USD2017 PPP (IRB: PID_pop_gdp currency, PAK 2020 = 2 888). build_irrigation_demand_growth uses ratios only.",
     ]:

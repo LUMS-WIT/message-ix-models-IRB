@@ -574,3 +574,29 @@ def get_vintage_and_active_years(
     result = yv_ya[valid_mask].reset_index(drop=True)
 
     return result
+
+
+#: Whether historical capacities built from a historical flow (MCM/yr withdrawn,
+#: MCM/yr of link capacity) are divided by the vintage period's length, per
+#: basin code. MESSAGE reads ``historical_new_capacity`` as capacity added *per
+#: year* of the vintage period, so one period-total written as is gives
+#: duration_period (5) times the real capacity: IRBP v3 canals could carry up to
+#: 3x their historical withdrawal (2026-12-27). IRB keeps the old values until it
+#: is re-solved as "IRB revised". ``context.historical_capacity_per_year`` overrides.
+HIST_CAP_PER_YEAR_DEFAULT = {"IRBP": True}
+
+
+def historical_capacity_per_year(context) -> bool:
+    value = getattr(context, "historical_capacity_per_year", None)
+    if value is None:
+        value = HIST_CAP_PER_YEAR_DEFAULT.get(str(getattr(context, "regions", "")), False)
+    return bool(value)
+
+
+def vintage_duration(years, year_vtg: int) -> int:
+    """Length (years) of the period ending in ``year_vtg`` given the model's
+    ``year`` set; 1 if ``year_vtg`` is the first year or not in the set."""
+    ys = sorted(int(y) for y in years)
+    if year_vtg not in ys or ys.index(year_vtg) == 0:
+        return 1
+    return year_vtg - ys[ys.index(year_vtg) - 1]
