@@ -165,13 +165,15 @@ def build(scenario, no_relax, solve):
 def solve(scenario):
     """Solve an already built scenario."""
     from .workflow import solve as _solve
+    from .workflow import timed
 
     mp = _platform()
     try:
         scen = _scenario(mp, *_spec(scenario))
         if scen.has_solution():
             scen.remove_solution()
-        _solve(scen, _cfg())
+        with timed("solve (write GDX + GAMS + read solution)"):
+            _solve(scen, _cfg())
     finally:
         mp.close_db()
 

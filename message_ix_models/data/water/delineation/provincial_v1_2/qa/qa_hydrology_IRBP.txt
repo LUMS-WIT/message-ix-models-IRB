@@ -1,4 +1,4 @@
-IRBP hydrology build, reliability=irb, gcms=['gfdl-esm4']
+IRBP hydrology build, reliability=annual, gcms=['gfdl-esm4']
 nodes: 49 (rows in basins_by_region_simpl_IRBP.csv order)
 weights: 1027 cell-node pairs; max coverage sum per cell 1.0000 (1 = no overlap)
 weights area vs polygon area_km2: max |diff| 0.25 %
@@ -69,20 +69,20 @@ written 46 availability files (dis not built, D3)
 raw gfdl ssp126 qtot 2015-2034 mean: Pakistan (37 nodes) 102.7 (spec 102.7); 9 canal/city/closed nodes 20.3 (spec 20.3); all 49 250.8 (spec 250.8 for 51)
 raw gfdl ssp126 qtot 2015: Pakistan 101.8 (spec 101.8); all 229.4 (spec 229.4)
 AQUASTAT Pakistan internal renewable ~55 km3/yr: local qtot is ~2x (glacier/snow melt + GHM bias): FLAG
-qtot_5y 2p6: low 2020 235.0 2050 154.2 | med 2020 235.0 2050 87.2 | high 2020 235.0 2050 47.6 | 5y_m mean 2020 234.9 2050 231.6
-qtot_5y 7p0: low 2020 235.0 2050 132.0 | med 2020 235.0 2050 75.7 | high 2020 235.0 2050 45.3 | 5y_m mean 2020 234.9 2050 239.6
-qtot_5y no_climate: low 2020 235.0 2050 235.0 | med 2020 235.0 2050 235.0 | high 2020 235.0 2050 235.0 | 5y_m mean 2020 234.9 2050 234.9
-qr_5y 2p6: low 2050 22.3 | med 2050 14.4 | high 2050 9.6 | Pakistan low 2020 16.0
-qr_5y 7p0: low 2050 19.8 | med 2050 13.4 | high 2050 9.9 | Pakistan low 2020 16.0
-qr_5y no_climate: low 2050 36.9 | med 2050 36.9 | high 2050 36.9 | Pakistan low 2020 16.0
+qtot_5y 2p6: low 2020 226.9 2050 232.8 | med 2020 188.1 2050 188.7 | high 2020 147.0 2050 153.1 | 5y_m mean 2020 234.9 2050 231.6
+qtot_5y 7p0: low 2020 226.9 2050 254.3 | med 2020 188.1 2050 201.8 | high 2020 147.0 2050 157.3 | 5y_m mean 2020 234.9 2050 239.6
+qtot_5y no_climate: low 2020 226.9 2050 226.9 | med 2020 188.1 2050 188.1 | high 2020 147.0 2050 147.0 | 5y_m mean 2020 234.9 2050 234.9
+qr_5y 2p6: low 2050 33.8 | med 2050 28.3 | high 2050 25.0 | Pakistan low 2020 14.7
+qr_5y 7p0: low 2050 37.8 | med 2050 31.7 | high 2050 26.6 | Pakistan low 2020 14.7
+qr_5y no_climate: low 2050 35.6 | med 2050 30.1 | high 2050 25.8 | Pakistan low 2020 14.7
 e-flow 2p6: total 2020 56.28, 2050 55.48; Pakistan 2050 17.78
 e-flow 7p0: total 2020 51.81, 2050 57.17; Pakistan 2050 19.19
 e-flow no_climate: total 2020 51.81, 2050 51.81; Pakistan 2050 16.64
 
 == IRBP vs IRB totals (same file, all rows; IRBP has 9 new nodes and larger PAK_8/PAK_13) ==
-qtot_5y_2p6_low_IRBP.csv: IRBP 144.64 vs IRB 144.31 (mean over columns of the column total)
+qtot_5y_2p6_low_IRBP.csv: IRBP 239.81 vs IRB 144.31 (mean over columns of the column total)
 qtot_5y_m_2p6_low_IRBP.csv: IRBP 258.12 vs IRB 234.73 (mean over columns of the column total)
-qr_5y_2p6_low_IRBP.csv: IRBP 21.08 vs IRB 19.80 (mean over columns of the column total)
+qr_5y_2p6_low_IRBP.csv: IRBP 35.94 vs IRB 19.80 (mean over columns of the column total)
 e-flow_2p6_IRBP.csv: IRBP 62.01 vs IRB 62.10 (mean over columns of the column total)
 old-footprint nodes (40) qtot_monthly_2p6_IRBP.csv: 238.27 vs IRB 237.95 (+0.13 %; known offset from polygons larger than the old parents: PAK_13 +9.8 %, PAK_8 +2 %)
 old-footprint nodes (40) qtot_5y_m_7p0_low_IRBP.csv: 226.39 vs IRB 226.06 (+0.14 %; known offset from polygons larger than the old parents: PAK_13 +9.8 %, PAK_8 +2 %)
@@ -116,7 +116,7 @@ foreign rows 2-11 identical to IRB in the method-identical files (qr clipped at 
 AFG_1 pieces vs IRB AFG_1, qtot_monthly_2p6_IRBP.csv: total -3.11e-06, max per column 9.36e-04 (linear file; rescaled with one factor per var)
 AFG_1 pieces vs IRB AFG_1, qtot_5y_m_7p0_low_IRBP.csv: total +4.66e-06, max per column 3.84e-04 (linear file; rescaled with one factor per var)
 AFG_1 pieces vs IRB AFG_1, qtot_5y_m_no_climate_low_IRBP.csv: total +2.10e-06, max per column 5.33e-05 (linear file; rescaled with one factor per var)
-negative values left: qr 0; qtot monthly/5y_m rates 258 (CWatM negative local runoff in single dry months, e.g. SD_Karachi, PAK_4_SD, BA_HingolHub, as in IRB; not clipped (not in H6); the readers clip surface supply at 0 (water_supply.py dmd_df))
+negative values left: qr 0; qtot monthly/5y_m rates 346 (CWatM negative local runoff in single dry months, e.g. SD_Karachi, PAK_4_SD, BA_HingolHub, as in IRB; not clipped (not in H6); the readers clip surface supply at 0 (water_supply.py dmd_df))
 
 == Notes / deviations ==
 - dis_* and e-flow_dis_* not built (D3; no model reader: grep of model/water finds none; only project/nest_pakistan/basin_data.py:58 lists dis_5y as an inventory item -> shows 'missing' for IRBP).

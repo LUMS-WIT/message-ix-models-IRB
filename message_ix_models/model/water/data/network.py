@@ -62,6 +62,8 @@ from message_ix_models import Context, ScenarioInfo
 from message_ix_models.model.water.utils import (
     basin_region_map,
     get_vintage_and_active_years,
+    historical_capacity_per_year,
+    vintage_duration,
 )
 from message_ix_models.util import (
     broadcast,
@@ -487,6 +489,9 @@ def add_network_techs(context: "Context") -> dict[str, pd.DataFrame]:
             else:
                 cap_unit = "MCM/year"
             hist_years = [y for y in year_wat if y < firstyear]
+            # MESSAGE: historical_new_capacity = capacity added per year of the period.
+            if hist_years and historical_capacity_per_year(context):
+                cap_value = cap_value / vintage_duration(scenario_info.set["year"], max(hist_years))
             hist_cap_frames.append(
                 make_df(
                     "historical_new_capacity",

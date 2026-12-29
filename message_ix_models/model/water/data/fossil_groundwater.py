@@ -79,8 +79,45 @@ def fossil_gw_limit(context: "Context"):
         df = pd.read_csv(path)[["node", "year", "value"]]
         df["node"] = df["node"].astype(str).map(lambda n: n if n.startswith("B") else "B" + n)
         log.info(f"fossil groundwater limit from {path.name}: {df['node'].nunique()} nodes")
+        if fossil_gw_unlisted(context) == "zero":
+            df = _zero_for_unlisted(context, df)
         return df
     return None
+
+
+#: What the per-node limit file means for nodes it does not list, per basin
+#: code. "unbounded": no limit (old behaviour). "zero": no fossil groundwater at
+#: the other nodes of the same countries (decision D2: only the listed nodes get
+#: a depletion allowance). In IRBP v3, unbounded fossil pumping at 0.001 USD/m3
+#: let 32 Punjab/Sindh nodes replace canal water by tubewells (2026-12-27).
+FOSSIL_UNLISTED_DEFAULT = {"IRB": "unbounded", "IRBP": "zero"}
+
+
+def fossil_gw_unlisted(context: "Context") -> str:
+    """``context.fossil_gw_unlisted`` or the default for the basin code."""
+    value = getattr(context, "fossil_gw_unlisted", None)
+    if value is None:
+        value = FOSSIL_UNLISTED_DEFAULT.get(str(getattr(context, "regions", "")), "unbounded")
+    if value not in ("unbounded", "zero"):
+        raise ValueError(f"fossil_gw_unlisted must be 'unbounded' or 'zero', not {value!r}")
+    return value
+
+
+def _zero_for_unlisted(context: "Context", df: pd.DataFrame) -> pd.DataFrame:
+    """Add a zero limit, for every year in ``df``, for each basin node of the
+    countries in ``df`` that ``df`` does not list."""
+    countries = {n.split("|")[-1] for n in df["node"]}
+    listed = set(df["node"])
+    others = sorted(
+        "B" + b for b in (getattr(context, "valid_basins", None) or [])
+        if str(b).split("|")[-1] in countries and "B" + str(b) not in listed
+    )
+    if not others:
+        return df
+    years = sorted(df["year"].unique())
+    zero = pd.DataFrame([(n, y, 0.0) for n in others for y in years], columns=["node", "year", "value"])
+    log.info(f"fossil groundwater: zero limit at {len(others)} unlisted nodes of {sorted(countries)}")
+    return pd.concat([df, zero], ignore_index=True)
 
 
 def fossil_gw_enabled(context: "Context") -> bool:

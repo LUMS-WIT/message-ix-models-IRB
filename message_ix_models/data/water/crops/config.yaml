@@ -87,6 +87,11 @@ irrigation_floor_target:
   IRBP:
     PAKISTAN: {irrigation_sw_diversion: 116734, irrigation_gw_diversion: 55000}
 
+# SSP the food demand (crop_food_demand_<code>.csv) is built for. The source
+# table (indus_demands_new.csv) only has SSP2 crop demand, so a run with another
+# nexus.ssp stops at the SSP check (project/nest_pakistan/workflow.py).
+food_demand_ssp: SSP2
+
 # Annual crop yield = GAEZ yield (crop_input_data *_yield) x the sum of the
 # crop coefficients over the growing months (crop_tech_data crop_coef > 0).
 # This is what the R model's monthly output adds up to: yield x ccf in each
@@ -100,8 +105,24 @@ annual_yield_from_crop_coef: true
 # basin_msggdx_load_inputs.r ~line 108 and 335). Here: in every calendar
 # month, the area of all crops growing that month <= land_limit_factor x
 # land_availability_IRB.csv (crop_land_<basin>_m<month> relations).
-# null: no cropland limit.
-land_limit_factor: 1.2
+# null: no cropland limit. A number applies to every basin code; a mapping is
+# keyed by basin code. IRBP: 1.0, because land_availability_IRBP.csv already is
+# the physical cultivated land, max(GAEZ cultivated, peak-month crop area), and
+# 1.2 let 20 % more land be cropped in a month than exists (2026-12-27).
+# IRB keeps the R model's 1.2. Override for one run: context.land_limit_factor.
+land_limit_factor: {IRB: 1.2, IRBP: 1.0}
+
+# Multiplier on the crop irrigation water per hectare (crop_irrigation_water_*),
+# a base-year calibration for deficit irrigation. The Indus system is supply-
+# based: farms get less than the full crop water requirement, and the yields in
+# crop_input_data are the observed ones obtained with that supply. IRBP: 0.72,
+# calibrated to observed 2025 withdrawals (IRSA canal 116.7 + groundwater 55 =
+# 171.7 km3/yr): 0.82 (= 171.7 / 209.0 at full requirement, run
+# LTS_nexus_IRBP_fix_IRBP v1) still gave 193.7 km3/yr in v2, so 0.82 x
+# 171.7 / 193.7 ~ 0.72; v3 gives 179.4 km3/yr (+4.5 %), 2026-12-27/28.
+# IRB: 1 (unchanged).
+# Override for one run: context.irrigation_water_factor.
+irrigation_water_factor: {IRB: 1.0, IRBP: 0.72}
 
 # On-farm machinery energy intensity (R model: Rao et al. 2018 average).
 # NOT currently wired into any technology -- dropped from scope (see

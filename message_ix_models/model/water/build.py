@@ -375,9 +375,14 @@ def get_spec(context: Context) -> Mapping[str, ScenarioInfo]:
             # irrigation_tech.py module docstring) -- one per basin.
             add.set["relation"].extend(irrigation_relation_names(context))
             # Per-node groundwater floor (decision D2; on for IRBP by default).
-            from .data.crops.irrigation_source import gw_floor_relation_names
+            from .data.crops.irrigation_source import (
+                gw_floor_relation_names,
+                sw_floor_relation_names,
+            )
 
             add.set["relation"].extend(gw_floor_relation_names(context))
+            # Per-node canal floor (on for IRBP by default, 2026-12-27).
+            add.set["relation"].extend(sw_floor_relation_names(context))
             # Cropland limit per basin and month (R model's crop_land
             # balance) -- see crops/land_limit.py.
             from .data.crops.land_limit import land_limit_relation_names

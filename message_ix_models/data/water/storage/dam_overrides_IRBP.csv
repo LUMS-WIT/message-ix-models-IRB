@@ -1,0 +1,8 @@
+dam,live_Mm3,gross_Mm3,year_model,status,hydro_MW,source,note
+Tarbela,7095,13940,1990,existing,4888,"Dawn 2023-08 (WAPDA reservoir levels): live 5.752 MAF at maximum conservation level; 2015 hydrographic survey 6.328 MAF","live = 5.752 MAF x 1233.48; original live 9.69 MAF; MW not changed (5th extension not yet in the energy data)"
+Mangla,8643,9120,1990,existing,1000,"Dawn 2023-08 (WAPDA reservoir levels): live 7.007 MAF at maximum level (after the raising)","live = 7.007 MAF x 1233.48; replaces the GRanD v1.1 pre-raising 7250 Mm3"
+Diamer-Bhasha Dam,7894,9991,2035,future_baseline,4500,"WAPDA project page: gross 8.10 MAF, live 6.40 MAF, 4500 MW, completion October 2030","completion at the end of the 2026-2030 period, so first in model year 2035 (D6a said 2030)"
+Munda Dam,834,1528,2030,future_baseline,800,"WAPDA project page (Mohmand Dam Hydropower Project): gross 1.239 MAF, live 0.676 MAF, 800 MW; generation expected 2027-2028","Mohmand Dam (named Munda Dam in the source list)"
+Dasu Dam,800,1410,2030,future_baseline,4320,"WAPDA: 4320 MW in two stages, stage 1 2160 MW, generation expected December 2027; gross 1410 Mm3 (press, World Bank project)","live storage not published: 800 Mm3 kept as an estimate (flagged); run-of-river with limited storage"
+Bunji Hydropower Project,,200,9999,excluded_D6 (proposed),7100,"D6a: baseline = existing + under construction; Bunji is proposed","removed from the baseline (was future_baseline from 2030)"
+Sharmai Hydropower,,300,9999,excluded_D6 (proposed),150,"D6a: baseline = existing + under construction; Sharmai is not under construction","removed from the baseline (was future_baseline from 2030)"

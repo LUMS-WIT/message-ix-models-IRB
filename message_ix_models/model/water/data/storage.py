@@ -101,6 +101,32 @@ STORAGE_TEC = "reservoir_storage"
 CHARGE_TEC = "reservoir_charge"
 RELEASE_TEC = "reservoir_release"
 TECHNOLOGIES = [STORAGE_TEC, CHARGE_TEC, RELEASE_TEC]
+#: Fixed annual reservoir evaporation (see :func:`evaporation_fixed`).
+EVAP_TEC = "reservoir_evaporation"
+
+#: Default of ``context.reservoir_evaporation_fixed`` per basin code.
+EVAP_FIXED_DEFAULT = {"IRBP": True}
+
+
+def evaporation_fixed(context: "Context") -> bool:
+    """Whether reservoir evaporation is taken as a fixed annual loss.
+
+    With annual time steps the storage technologies are never used (one time
+    slice: nothing to move between seasons, checked on LTS_nexus_IRBP v3 and
+    LTS_nexus_IRBP_fix_IRBP v3: charge = release = 0 at every node), so
+    ``storage_self_discharge`` removes no water and reservoir evaporation is
+    missing from the water balance. With this switch on (and only with annual
+    time), ``reservoir_evaporation`` takes from the node's surface water each year
+    storage capacity x average fill (storage_initial) x annual evaporation
+    fraction (storage_self_discharge). ``context.reservoir_evaporation_fixed``
+    overrides the default by basin code (IRBP on, IRB off = old behaviour).
+    """
+    v = getattr(context, "reservoir_evaporation_fixed", None)
+    if v is None:
+        v = EVAP_FIXED_DEFAULT.get(getattr(context, "regions", None), False)
+    time = getattr(context, "time", "year")
+    times = {time} if isinstance(time, str) else set(time)
+    return bool(v) and times <= {"year"}
 
 STORAGE_LEVEL = "reservoir_stor"
 STORAGE_COMMODITY = "reservoir_water"
@@ -298,9 +324,10 @@ def get_spec_storage(context: "Context") -> dict:
         )
         return dict(require=require, remove=remove, add=add)
 
-    add.set["technology"].extend(TECHNOLOGIES)
+    techs = TECHNOLOGIES + ([EVAP_TEC] if evaporation_fixed(context) else [])
+    add.set["technology"].extend(techs)
     add.set["type_tec"].append("water_storage")
-    add.set["cat_tec"].extend([["water_storage", t] for t in TECHNOLOGIES])
+    add.set["cat_tec"].extend([["water_storage", t] for t in techs])
     add.set["level"].extend([STORAGE_LEVEL, DUMMY_LEVEL])
     add.set["commodity"].extend([STORAGE_COMMODITY, DUMMY_COMMODITY])
     add.set["storage_tec"].append(STORAGE_TEC)
@@ -458,6 +485,31 @@ def add_reservoir_storage(context: "Context") -> dict:
             "value", "unit",
         ],
     )
+
+    # --- fixed annual evaporation (annual time steps only) -----------------
+    if evaporation_fixed(context):
+        loss_rows = []
+        for node in nodes:
+            f = float(frac.get(node, default_frac)) * float(disch.get(node, default_disch))
+            for year in year_wat:
+                value = cap_wide.loc[node, year] if node in cap_wide.index else 0.0
+                if pd.isna(value) or value <= 0 or f <= 0:
+                    continue
+                loss_rows.append((node, year, float(value) * f))
+        loss = pd.DataFrame(loss_rows, columns=["node_loc", "year_act", "value"])
+        results["input"] = pd.concat(
+            [results["input"],
+             _tec_io(EVAP_TEC, "input", BASIN_LEVEL, BASIN_COMMODITY, year_wat,
+                     sorted(loss.node_loc.unique()))],
+            ignore_index=True,
+        )
+        b = loss.assign(technology=EVAP_TEC, mode="M1", time="year", unit="MCM")
+        cols = ["node_loc", "technology", "year_act", "mode", "time", "value", "unit"]
+        results["bound_activity_up"] = pd.concat([results["bound_activity_up"], b[cols]], ignore_index=True)
+        results["bound_activity_lo"] = b[cols].reset_index(drop=True)
+        y = loss[loss.year_act == 2030]
+        log.info(f"reservoir evaporation, fixed annual loss: {y.value.sum():,.0f} MCM in 2030 "
+                 f"at {len(y)} nodes")
 
     validate_storage_initial(context)
 
