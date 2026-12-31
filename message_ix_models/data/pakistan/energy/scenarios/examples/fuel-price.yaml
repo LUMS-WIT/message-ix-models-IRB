@@ -1,0 +1,3 @@
+id: fuel-price
+title: Quick start with more expensive coal and gas from 2030
+fuels: {coal_adder: 80, gas_adder: 60, from_year: 2030}

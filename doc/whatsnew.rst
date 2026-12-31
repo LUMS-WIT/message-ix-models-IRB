@@ -9,6 +9,8 @@ Next release
 - New module :mod:`tools.bilateralize <message_ix_models.tools.bilateralize>`
   to change scenarios to a bilateral representation of trade (:pull:`438`).
 
+- New module ``message_ix_models.model.pakistan.energy``: MESSAGEix-Pakistan, a one-node national energy model,
+  with the command :program:`mix-models pakistan energy`.
 - Add reduced basin filtering for water module with ``--reduced-basin`` and
   demand/supply stress-based selection via ``--basin-selection stress``
   (:pull:`432`, :issue:`414`).
