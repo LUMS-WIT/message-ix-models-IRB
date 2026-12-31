@@ -100,8 +100,13 @@ def build_energy(mp, cfg: dict, solve_it: bool = True):
     """The national energy model as a new version of ``energy.scenario``."""
     import message_ix
 
+    from message_ix_models.util import package_data_path
+
     e = cfg["energy"]
     path = expand(e["excel"], cfg.get("nest_repo"))
+    if not path.exists():
+        # Use the copy supplied with message_ix_models
+        path = package_data_path("pakistan", "energy", path.name)
     if not path.exists():
         raise FileNotFoundError(f"energy workbook not found: {path} (set energy.excel or nest_repo)")
     scen = message_ix.Scenario(mp, model=cfg["model"], scenario=e["scenario"], version="new")
