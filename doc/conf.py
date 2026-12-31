@@ -180,6 +180,7 @@ extlinks = {
     "issue": ("https://github.com/iiasa/message-ix-models/issue/%s", "GH #%s"),
     "pull": ("https://github.com/iiasa/message-ix-models/pull/%s", "PR #%s"),
     "gh-user": ("https://github.com/%s", "@%s"),
+    "pak": ("https://github.com/LUMS-WIT/message-ix-models-IRB/blob/main/%s", "%s"),
     "source": ("https://github.com/iiasa/message-ix-models/blob/main/%s", "%s"),
 }
 
@@ -223,6 +224,10 @@ intersphinx_mapping = {
     "sdmx": ("https://sdmx1.readthedocs.io/en/stable/", None),
     "sphinx": ("https://www.sphinx-doc.org/en/master", None),
 }
+
+if not _token and intersphinx_mapping["m-data"][1] is None:
+    # Without a token, the server returns a login page that Sphinx cannot read
+    intersphinx_mapping.pop("m-data")
 
 # -- Options for sphinx.ext.linkcode / ixmp.util.sphinx_linkcode_github ----------------
 
