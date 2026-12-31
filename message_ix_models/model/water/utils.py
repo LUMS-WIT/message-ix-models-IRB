@@ -2,7 +2,7 @@ import logging
 from collections import defaultdict
 from functools import lru_cache
 from itertools import product
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 from warnings import warn
 
 import pandas as pd
@@ -13,6 +13,8 @@ from sdmx.model.v21 import Code
 from message_ix_models import Context
 from message_ix_models.model.structure import get_codes
 from message_ix_models.util import load_package_data, package_data_path
+
+from .config import Config
 
 log = logging.getLogger(__name__)
 
@@ -29,7 +31,7 @@ METADATA = [
 
 # Conversion factors used in the water module
 
-MONTHLY_CONVERSION = (
+MONTHLY_CONVERSION: float = (
     (30 * registry.day / registry.month).to_base_units().magnitude
 )  # MCM/day to MCM/month
 # Convert USD/(m³/day) to USD/MCM: m³/day * 365 days/year / 1e6 m³/MCM
@@ -72,7 +74,7 @@ def is_basin_node_set(context: "Context") -> bool:
     that the existing regions (R11, R12, ZMB, ...) build as before.
     """
     return (
-        getattr(context, "type_reg", None) != "country"
+        Config.from_context(context).type_reg != "country"
         and getattr(context, "regions", None) not in GLOBAL_CODES
     )
 
@@ -80,13 +82,13 @@ def is_basin_node_set(context: "Context") -> bool:
 def parent_region_node(region: pd.Series, context: "Context") -> pd.Series:
     """MESSAGEix node of each delineation ``REGION`` in `region`.
 
-    - Country models: the country node, ``context.map_ISO_c[context.regions]``.
+    - Country models: the country node, ``context.water.map_ISO_c[context.regions]``.
     - Global models (:data:`GLOBAL_CODES`): ``AFR`` -> ``R12_AFR``.
     - River-basin node sets (IRB, IRBP, ...): the name itself, except for those in
       :func:`region_node_map` (``PAKISTAN`` -> ``R12_PAK``).
     """
-    if getattr(context, "type_reg", None) == "country":
-        return pd.Series(context.map_ISO_c[context.regions], index=region.index)
+    if Config.from_context(context).type_reg == "country":
+        return pd.Series(Config.from_context(context).map_ISO_c[context.regions], index=region.index)
     if context.regions in GLOBAL_CODES:
         return f"{context.regions}_" + region.astype(str)
     return region.replace(region_node_map(context))
@@ -110,7 +112,7 @@ def read_cooling_cost_shares(context: "Context") -> pd.DataFrame:
     file sum to > 0 (a column that is all zero for a parent means "no data" and
     keeps the country value). Until 2026-12 the basin file was never read.
     """
-    if context.type_reg == "global":
+    if Config.from_context(context).type_reg == "global":
         return pd.read_csv(
             package_data_path(
                 "water", "ppl_cooling_tech", f"cooltech_cost_and_shares_ssp_msg_{context.regions}.csv"
@@ -152,6 +154,13 @@ def is_basin_code(regions: str | None) -> bool:
     return regions in BASIN_CODES
 
 
+def region_type(regions: str | None) -> Literal["basin", "country", "global"]:
+    """Type of the node codelist ``regions``; see :attr:`.water.Config.type_reg`."""
+    if regions in GLOBAL_CODES:
+        return "global"
+    return "basin" if is_basin_code(regions) else "country"
+
+
 def energy_region_code(context: "Context") -> str:
     """Prefix of the energy model's node names (``R12`` in ``R12_GLB``).
 
@@ -160,7 +169,7 @@ def energy_region_code(context: "Context") -> str:
     otherwise it is ``context.regions``.
     """
     regions = getattr(context, "regions", None)
-    if getattr(context, "type_reg", None) == "basin" or is_basin_code(regions):
+    if Config.from_context(context).type_reg == "basin" or is_basin_code(regions):
         nodes = [n for n in region_node_map(context).values() if "_" in str(n)]
         return str(nodes[0]).split("_", 1)[0] if nodes else "R12"
     return regions
@@ -177,7 +186,7 @@ def basin_region_map(context: Context) -> pd.DataFrame:
         "water", "delineation", f"basins_by_region_simpl_{context.regions}.csv"
     )
     df_node = pd.read_csv(path, dtype={"BCU_name": str})
-    valid_basins = getattr(context, "valid_basins", None)
+    valid_basins = Config.from_context(context).valid_basins
     if valid_basins:
         df_node = df_node[df_node["BCU_name"].isin(valid_basins)]
     df_node = df_node.assign(region=parent_region_node(df_node["REGION"], context))
@@ -197,7 +206,7 @@ def read_config(context: Context | None = None):
 
     context = context or Context.get_instance(-1)
 
-    # if context.nexus_set == 'nexus':
+    # if Config.from_context(context).nexus_set == 'nexus':
     if "water set" in context:
         # Already loaded
         return context
@@ -227,8 +236,8 @@ def filter_basins_by_region(
 
     1. **Automatic selection** — either ``"first_k"`` (head *n* per region) or
        ``"stress"`` (diversity-sampled across the demand/supply ratio spectrum),
-       controlled by ``context.basin_selection``.
-    2. **filter_list augmentation** — if ``context.filter_list`` is set, those
+       controlled by ``context.water.basin_selection``.
+    2. **filter_list augmentation** — if ``context.water.filter_list`` is set, those
        basins are *added* to the automatic set (union, not replacement).
 
     Parameters
@@ -255,19 +264,18 @@ def filter_basins_by_region(
     if not context:
         context = Context.get_instance(-1)
 
-    # Check if reduced basin filtering is enabled
-    reduced_basin = getattr(context, "reduced_basin", False)
+    cfg = Config.from_context(context)
 
-    if not reduced_basin:
+    if not cfg.reduced_basin:
         # No filtering, return original dataframe
         log.info("Basin filtering disabled, returning all basins")
         return df_basins
 
     # Basin filtering is enabled — run automatic selection, then augment with
     # filter_list if provided.
-    filter_list = getattr(context, "filter_list", None)
-    num_basins = getattr(context, "num_basins", None)
-    basin_selection = getattr(context, "basin_selection", "first_k")
+    filter_list = cfg.filter_list
+    num_basins = cfg.num_basins
+    basin_selection = cfg.basin_selection
 
     if num_basins is None:
         log.info(f"num_basins not set, using default n_per_region={n_per_region}")

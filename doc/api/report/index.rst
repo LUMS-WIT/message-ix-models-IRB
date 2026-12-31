@@ -81,6 +81,8 @@ The basic **design pattern** of :mod:`message_ix_models.report` is:
   (and some extensions specific to :mod:`message_ix_models`)
   to handle the different sections of the file.
 
+.. _report-features:
+
 Features
 ========
 
@@ -136,8 +138,11 @@ API reference
 
 .. currentmodule:: message_ix_models.report
 
+
 .. automodule:: message_ix_models.report
    :members:
+
+   :mod:`.report` requires the ``report`` :ref:`optional dependencies <install-dependencies>`.
 
    General-purpose code:
 
@@ -209,6 +214,7 @@ Operators
       node_glb
       nodes_world_agg
       remove_ts
+      remove_zeros
       select_allow_empty
       select_expand
       share_curtailment

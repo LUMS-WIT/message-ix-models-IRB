@@ -10,6 +10,7 @@ import pandas as pd
 from message_ix import make_df
 
 from message_ix_models import Context, ScenarioInfo
+from message_ix_models.model.water.config import Config
 from message_ix_models.model.water.utils import (
     ANNUAL_CAPACITY_FACTOR,
     KM3_TO_MCM,
@@ -268,11 +269,12 @@ def add_infrastructure_techs(context: "Context") -> dict[str, pd.DataFrame]:
         ``context["water build info"]``, plus the additional year 2010.
     """
     # Reference to the water configuration
+    cfg = Config.from_context(context)
     info = context["water build info"]
 
     # define an empty dictionary
     results = {}
-    sub_time = pd.Series(context.time)
+    sub_time = pd.Series(cfg.time)
     # load the scenario from context
     scen = context.get_scenario()
 
@@ -288,7 +290,7 @@ def add_infrastructure_techs(context: "Context") -> dict[str, pd.DataFrame]:
     df_node = pd.read_csv(PATH)
 
     # Filter to only valid basins (already filtered in map_basin)
-    df_node = df_node[df_node["BCU_name"].isin(context.valid_basins)]
+    df_node = df_node[df_node["BCU_name"].isin(cfg.valid_basins)]
 
     # Assigning proper nomenclature
     df_node["node"] = "B" + df_node["BCU_name"].astype(str)
@@ -310,10 +312,8 @@ def add_infrastructure_techs(context: "Context") -> dict[str, pd.DataFrame]:
 
     techs = [
         "urban_t_d",
-        "urban_unconnected",
         "industry_unconnected",
         "rural_t_d",
-        "rural_unconnected",
     ]
 
     df_non_elec = df[df["incmd"] != "electr"].reset_index()
@@ -322,7 +322,7 @@ def add_infrastructure_techs(context: "Context") -> dict[str, pd.DataFrame]:
     df_elec = df[df["incmd"] == "electr"].reset_index()
 
     inp_df = start_creating_input_dataframe(
-        sdg=context.SDG,
+        sdg=cfg.SDG,
         df_node=df_node,
         df_non_elec=df_non_elec,
         df_dist=df_dist,
@@ -379,9 +379,7 @@ def add_infrastructure_techs(context: "Context") -> dict[str, pd.DataFrame]:
     out_df = pd.concat(out_frames) if out_frames else pd.DataFrame([])
 
     # Process distribution outputs using helper function
-    dist_out = _make_dist_output(
-        df_out_dist, scenario_info, df_node, sub_time, context.SDG
-    )
+    dist_out = _make_dist_output(df_out_dist, scenario_info, df_node, sub_time, cfg.SDG)
     out_df = pd.concat([out_df, dist_out]) if not dist_out.empty else out_df
 
     results["output"] = out_df
@@ -490,7 +488,7 @@ def add_infrastructure_techs(context: "Context") -> dict[str, pd.DataFrame]:
     df_var_dist = df_inv[df_inv["tec"].isin(techs)]
 
     var_frames = []
-    if context.SDG != "baseline":
+    if cfg.SDG != "baseline":
         for index, rows in df_var.iterrows():
             # Check if this is a dummy technology
             use_same_year = is_dummy_technology(rows)
@@ -625,6 +623,7 @@ def prepare_input_dataframe(
     df_elec: pd.DataFrame,
 ) -> defaultdict[Any, list]:
     result_dc = defaultdict(list)
+    cfg = Config.from_context(context)
     # Unit 1 KWh/m^3 = 10^3 GWh/Km^3 = 1 GWh/MCM,
     # Parkinson et al.
     # which is the only explanation as to how the model solved.
@@ -633,7 +632,7 @@ def prepare_input_dataframe(
             # Check if this is a dummy technology (for distribution techs)
             use_same_year = is_dummy_technology(rows)
 
-            if context.SDG != "baseline":
+            if cfg.SDG != "baseline":
                 inp = make_df(
                     "input",
                     technology=rows["tec"],
@@ -790,7 +789,8 @@ def add_desalination(context: "Context") -> dict[str, pd.DataFrame]:
     """
     # define an empty dictionary
     results = {}
-    sub_time = pd.Series(context.time)
+    cfg = Config.from_context(context)
+    sub_time = pd.Series(cfg.time)
     # Reference to the water configuration
     info = context["water build info"]
 
@@ -818,7 +818,7 @@ def add_desalination(context: "Context") -> dict[str, pd.DataFrame]:
     df_hist = pd.read_csv(path2)
     df_proj = pd.read_csv(path3)
     if "rcp" in df_proj.columns:
-        df_proj = df_proj[df_proj["rcp"] == f"{context.RCP}"]
+        df_proj = df_proj[df_proj["rcp"] == f"{cfg.RCP}"]
     if "desal_km3_year" in df_proj.columns and "cap_km3_year" not in df_proj.columns:
         df_proj = df_proj.rename(columns={"desal_km3_year": "cap_km3_year"})
     # (2065/2075 rows used to be dropped here; the model-year filter below does
@@ -833,7 +833,7 @@ def add_desalination(context: "Context") -> dict[str, pd.DataFrame]:
     df_node = pd.read_csv(PATH)
 
     # Filter to only valid basins (already filtered in map_basin)
-    df_node = df_node[df_node["BCU_name"].isin(context.valid_basins)]
+    df_node = df_node[df_node["BCU_name"].isin(cfg.valid_basins)]
 
     # Assigning proper nomenclature
     df_node["node"] = "B" + df_node["BCU_name"].astype(str)
@@ -842,8 +842,8 @@ def add_desalination(context: "Context") -> dict[str, pd.DataFrame]:
     df_node["region"] = parent_region_node(df_node["REGION"], context)
 
     # Filter to basins that exist after filtering
-    df_hist = df_hist[df_hist["BCU_name"].isin(context.valid_basins)]
-    df_proj = df_proj[df_proj["BCU_name"].isin(context.valid_basins)]
+    df_hist = df_hist[df_hist["BCU_name"].isin(cfg.valid_basins)]
+    df_proj = df_proj[df_proj["BCU_name"].isin(cfg.valid_basins)]
 
     required_hist_cols = {"BCU_name", "year", "tec_type", "cap_km3_year"}
     if not required_hist_cols.issubset(df_hist.columns):

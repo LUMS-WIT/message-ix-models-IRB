@@ -48,7 +48,7 @@ def test_generate_workflow(test_context: "Context") -> None:
 # displays "MT solved" and its subtree may vary.
 _context = r"'context' \(above\)"
 BLOCKS = [
-    "Truncate workflow at 'M T3.5 built'",
+    "Truncate workflow at 1 point matching 'M T3.5 built'",
     rf"""
 (\s+)- 'MT NPi-ref solved':
   \1- <Step solve\(\)>
@@ -58,7 +58,7 @@ BLOCKS = [
     \1- {_context}""",
     rf"""
 (\s+)- 'M T3.5 built':
-  \1- <Step load -> MESSAGEix-Materials/baseline_DEFAULT_NAVIGATE>
+  \1- <Load -> MESSAGEix-Materials/baseline_DEFAULT_NAVIGATE>
   \1- {_context}
   \1- None""",
 ]

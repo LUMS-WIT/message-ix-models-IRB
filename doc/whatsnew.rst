@@ -4,18 +4,230 @@ What's new
 Next release
 ============
 
-- :mod:`message_ix_models` supports and is tested against `Pandas 3.0.0 <https://pandas.pydata.org/pandas-docs/stable/whatsnew/v3.0.0.html>`_,
+- :mod:`message_ix_models` supports and is tested with `Python 3.15 <https://www.python.org/downloads/release/python-3150/>`__ (:pull:`574`),
+  released 2026-10-09.
+- Support for Python 3.10 is dropped (:pull:`574`), as it has reached end-of-life.
+- Fix import of :mod:`message_ix_models` without :mod:`plotnine` (:issue:`323`, :issue:`540`, :pull:`547`).
+- Add IAMC code list :class:`~.iamc.structure.CL_SCENARIO_DIAGNOSTIC` (:pull:`501`).
+- New module :ref:`tools-newclimate` (:pull:`499`).
+- Add :class:`.model.water.Config` to collect water module settings (:pull:`509`).
+- Add :doc:`/api/model-bmt` (:pull:`433`, :pull:`486`).
+- :doc:`/project/circeular`:
+  Distinguish :class:`~.circeular.structure.CL_SCENARIO`
+  (project-wide scenario code list) (:pull:`497`).
+  from :class:`~.circeular.structure.CL_SCENARIO_TRANSPORT`
+  (transport-specific scenario variants;
+  formerly :py:`CL_TRANSPORT_SCENARIO` and renamed for consistency).
+- :doc:`/project/digsy`:
+  Replace :py:`get_cl_scenario()` with :class:`.StructureFactory`
+  subclass :class:`~.digsy.structure.CL_SCENARIO_DIGSY` (:pull:`497`).
+- :doc:`/project/edits`:
+  Replace :py:`get_cl_scenario()` with :class:`.StructureFactory`
+  subclass :class:`~.edits.structure.CL_SCENARIO_EDITS_MCE` (:pull:`497`).
+- Adjust :mod:`.project.ssp.transport` (:pull:`485`):
+- Add stub of :func:`.scenariomip.workflow.generate` (:pull:`394`).
+- Improve :func:`~.report.report`:
+
+  - More readable output when :attr:`.Config.verbose` is :py:`True` (:pull:`497`).
+  - If |Scenario| is passed as a second positional argument,
+    pass on to :func:`.report.prepare_reporter` (:pull:`578`).
+
+- Improve :doc:`/buildings/index` (:pull:`433`, :pull:`486`, :pull:`578`):
+
+  - Expand docstring of :func:`.buildings.build_and_solve`.
+  - New submodules :mod:`.buildings.workflow` and
+    :mod:`.buildings.testing`.
+  - New functions
+    :func:`.build.get_prices_B`,
+    :func:`.build.prepare_data_B`
+    (rename :py:`prepare_data()` to :func:`~.build.prepare_data_A`.)
+  - New configuration settings and data
+    :data:`.buildings.config.DEFAULT_DATA_PATHS`,
+    :class:`~.buildings.config.METHOD`,
+    :attr:`.buildings.Config.code`,
+    :attr:`.buildings.Config.data_paths`,
+    :attr:`~.buildings.Config.method`,
+    :attr:`~.buildings.Config.sturm_code_dir`,
+    :attr:`~.buildings.Config.sturm_input_dir`.
+  - Add :class:`sturm.METHOD <.buildings.sturm.METHOD>` enumeration.
+  - New :func:`_sturm_rscript_B` to call updated versions of MESSAGEix-Buildings.
+
+- Improve :doc:`/transport/index` (:pull:`497`, except where noted):
+
+  - Consolidate handling of vehicle stock, input, and output intensities in
+    :mod:`.transport.vehicle`, from :mod:`.transport.freight`
+    and :mod:`.transport.passenger`;
+    new :func:`.vehicle.input_output`.
+  - Update data flows:
+
+    - Adjust ‘scenario’ dimension labels in many files to be consistent
+      with one or more of the sets of substitutions in :data:`.LABEL_SUBS`.
+    - :class:`.CapShareT` to replace :py:`t_share_ldv`
+      and expand scope to all transport modes (instead of only LDVs).
+      Transfer some values from :data:`.act_non_ldv`.
+    - :data:`.cap_new`: rename from :py:`cap_new_ldv`
+      and expand scope to all transport modes (instead of only LDVs).
+    - :class:`.InputVehicle`, :class:`.InvestmentCost`:
+      new :class:`.ExoDataSource` classes.
+    - :class:`.Lifetime`: add :doc:`/project/circeular` values for LDV technologies.
+      Rename dimensions :math:`(n^L, y^V)` to :math:`(n, y)`.
+    - :class:`.LoadFactorF`, replacing :py:`load_factor_f`,
+      and applying broadcasting and other transformations to the input data.
+    - Update values for
+      :class:`.ActivityVehicle` (to expand scope to all transport modes)
+      and :data:`.constraint_dynamic`.
+
+  - Improve reporting:
+
+    - Use IAMC preferred “Freight|Rail”
+      and “Light-Duty Vehicle” fragments in ‘variable’ dimension labels.
+    - Add common :data:`.IAMC_VAR_REPLACE` for replacements.
+    - Remove zero values prior to the first model period (:pull:`486`).
+
+  - Improve command-line interface:
+
+    - Handle :program:`mix-models transport run --platform-dest=...` option.
+    - Improve :program:`mix-models sbatch -m model.transport`.
+
+  - Simplify :class:`~.transport.config.Config`:
+
+    - Add :attr:`.Config.project_scenario_code`
+      and corresponding :attr:`.ScenarioCodeAnnotations.project_scenario_URN`;
+      handle references to project-specific code lists such as
+      :class:`.circeular.structure.CL_SCENARIO_TRANSPORT`.
+    - Return a full URL from :meth:`.Config.get_target_url`
+      if :attr:`.Config.dest_platform` is set.
+    - Remove :py:`Config.load_factor`, superseded by :class:`.LoadFactorF`.
+    - Remove unused :py:`Config.ldv_stock_method` and :py:`Config.futures_scenario`.
+
+  - Update :class:`~.transport.config.CL_SCENARIO`:
+
+    - Add exogenous price variants for LED scenarios.
+    - Remove repeated text " with exogenous price" in descriptions.
+
+  - Expand contents of :mod:`.transport.key` and use consistently across submodules.
+  - New :mod:`genno` operator :func:`~.operator.yv_ya_banded`.
+  - Handle |yV| dimension in :func:`.sales_fraction_annual`.
+
+- Improve :doc:`/water/index` (:pull:`510`).
+
+  - Retire urban/rural unconnected water technologies.
+  - Disable CPLEX scaling in water-ix solves.
+
+- Handle 2-platform clone in :class:`.WorkflowStep` (:pull:`578`).
+- New reporting operators
+  :func:`~.operator.full` (:pull:`497`) and
+  :func:`~.operator.remove_zeros` (:pull:`486`).
+- Add a :py:`name=...` argument to :meth:`.Config.get_platform` (:pull:`578`).
+- Add :obj:`.adapt_R12_R11`
+  to adapt data from the :ref:`R12` to the :ref:`R11` node list (:pull:`486`).
+  (Note this is the reverse of :obj:`.adapt_R11_R12`.)
+- New class :class:`.slurm.JinjaTemplate` (:pull:`578`)
+  for preparing Slurm job scripts from :mod:`jinja2` templates.
+- New utility class :class:`.Substitutions` for manipulating labels
+  and scenario names
+  (:pull:`497`).
+- Add :meth:`.StructureFactory.create` abstract
+  and :meth:`~.StructureFactory.maintainable` utility methods
+  (:pull:`497`).
+- :class:`Adapter` now handles coversion of :class:`pandas.DataFrame`
+  containing :mod:`message_ix` variable data,
+  instead of only parameter data (:pull:`486`).
+- Simplify definition and usage of :data:`testing.MARK <message_ix_models.testing.MARK>`
+  using Pytest hooks
+  (:pull:`497`),
+  add :class:`.MarkFactory` utility class,
+  and adjust existing tests.
+- New utility :func:`.import_from_fqn` (:pull:`486`).
+- New utility class :class:`.util.ixmp.Platforms` (:pull:`578`).
+- New guide on HOWTO :doc:`/howto/report` (:pull:`488`).
+
+v2026.4.17
+==========
+
+- :mod:`message_ix_models` supports and is tested against
+  `Pandas 3.0.0 <https://pandas.pydata.org/pandas-docs/stable/whatsnew/v3.0.0.html>`_,
   released 2026-01-21 (:pull:`470`).
-- New module :mod:`tools.bilateralize <message_ix_models.tools.bilateralize>`
+- New module :mod:`.tools.bilateralize`
   to change scenarios to a bilateral representation of trade (:pull:`438`).
+- New function :func:`.workflow.from_codelist` (:pull:`471`)
+  to generate a :class:`.Workflow` from a list of SDMX codes
+  by inspection of their IDs and annotations.
+- Improve :mod:`~message_ix_models.report` (:pull:`471`):
 
-- Add reduced basin filtering for water module with ``--reduced-basin`` and
-  demand/supply stress-based selection via ``--basin-selection stress``
-  (:pull:`432`, :issue:`414`).
+  - :func:`~.report.report` updates the :class:`.Context`
+    with additional keyword arguments.
+  - New reporting operator :func:`.broadcast_wildcard2`.
+  - New utility :func:`.report.util.store_write_ts`,
+    generalized from :py:`transport.report.add_iamc_store_write()`.
 
-- Fix water module parameter bugs and refactor cooling (:pull:`405`):
-  infrastructure M1/Mf mode fixes, regional average shares for cooling allocation,
-  water supply level hierarchy corrections, and test suite improvements.
+- New class :class:`.testing.check.InRange` (:pull:`471`).
+- :meth:`.ConfigHelper.update` canonicalizes arguments;
+  accepts an optional ConfigHelper or dict as first positional argument (:pull:`471`).
+- :meth:`.Context.update` invokes :meth:`.ConfigHelper.update` on sub-instances (:pull:`471`).
+- Improve :doc:`/transport/index` (:pull:`471`):
+
+  - Update data flows:
+
+    - :class:`.ActivityVehicle`: new :class:`.ExoDataSource` class
+      inclusive of all modes and technologies;
+      replaces :py:`ldv_activity` that was specific to LDVs.
+    - :data:`.activity_vehicle_out`: rename from :py:`activity_vehicle`.
+    - :class:`.Lifetime`: new :class:`.ExoDataSource` class,
+      replaces :py:`lifetime_Ldv` that was specific to LDVs.
+    - :data:`.load_factor_f`: new.
+      This data flow is kept separate from :data:`.load_factor_p` because the units
+      of activity/service differ (tonne- vs. passenger-kilometre).
+    - :class:`.LoadFactorLDV`: add units "passenger / vehicle".
+    - :data:`.load_factor_p`: rename from :py:`load_factor_non_ldv`.
+    - :data:`.freight_activity`: change units Gt km → Gt km / year.
+
+  - Expand transport technology code list:
+
+    - Distinguish names and reporting aliases for all vehicle technologies.
+    - Add ``ntnu-vmi-technology`` annotations for :mod:`.transport.material`.
+
+  - New functions and methods:
+
+    :meth:`.transport.config.Config.get_target_url`
+    replacing :py:`transport.workflow.scenario_url()`,
+    
+    :func:`.transport.material.get_groups`, and
+    
+    :func:`~.transport.structure.get_commodity_groups`.
+
+  - Harmonize :mod:`genno` keys used for structural information,
+    coordinates, etc. during build and reporting in :mod:`.transport.key`.
+  - New CLI command :program:`mix-models transport export-price`.
+  - Bump Codelist=IIASA_ECE:CL_TRANSPORT_SCENARIO to version 1.4.0.
+
+    - Add additional exogenous price trajectories.
+    - Bump :attr:`.CL_SCENARIO.base_url` to v6.5 of the ScenarioMIP scenarios.
+
+  - Add and apply :data:`.transport.material.OUTPUT_SHARE`.
+  - Improve reporting output (:mod:`.transport.report`):
+    align IAMC ‘variable’ codes with common definitions.
+  - New module :mod:`.transport.vehicle` for operational parameters
+    (capacity factor, technical lifetime) and stock of vehicles,
+    both passenger and freight.
+
+    - Transfer and generalize stock-related calculations from :mod:`.transport.ldv`.
+    - Remove module :py:`transport.stock`.
+  
+  - New function :func:`.transport.workflow.add_steps` adds
+    transport-related steps to any Workflow
+    given a Code with :class:`.ScenarioCodeAnnotations`.
+
+- Improve :doc:`/water/index`:
+ 
+  - Add reduced basin filtering with :program:`--reduced-basin`
+    and demand/supply stress-based selection via :program:`--basin-selection stress`
+    (:pull:`432`, :issue:`414`).
+  - Fix parameter bugs and refactor cooling (:pull:`405`):
+    infrastructure M1/Mf mode fixes,
+    regional average shares for cooling allocation,
+    water supply level hierarchy corrections,
+    and test suite improvements.
 
 v2026.1.15
 ==========
@@ -75,7 +287,7 @@ Projects and model variants
 ---------------------------
 
 - Add :doc:`/project/circeular` code list :class:`~.circeular.structure.CL_TRANSPORT_SCENARIO` (:pull:`447`).
-- Improve :mod:`.model.transport` (:pull:`447`).
+- Improve :doc:`/transport/index` (:pull:`447`).
 
   - Add :meth:`Config.use_modules <.transport.config.Config.use_modules>`.
   - Bump Codelist=IIASA_ECE:CL_TRANSPORT_SCENARIO to version 1.3.0.
@@ -119,7 +331,7 @@ v2025.10.31
     to read input data from distinct files according to scenario label.
   - New :class:`LoadFactorLDV`, replacing :py:`load_factor_ldv`
     and allowing a distinct file according to scenario label.
-  - New submodule :mod:`~.transport.stock` and input data flow :data:`.stock_cap`.
+  - New submodule :py:`transport.stock` and input data flow :data:`.stock_cap`.
   - Add technology dimension to :data:`.elasticity_f`.
   - Document :class:`.ScenarioCodeAnnotations`.
 
@@ -408,7 +620,7 @@ Update :doc:`/transport/index` (:pull:`259`, :pull:`289`, :pull:`300`, :pull:`32
   :data:`.mode_share_freight`,
   :data:`.pdt_cap_ref`, and
   :data:`.speed`.
-- Add LED-specific parametrization for :data:`.activity_ldv`,
+- Add LED-specific parametrization for :class:`activity_ldv <.ActivityVehicle>`,
   :data:`.lifetime_ldv`,
   :py:`load_factor_ldv`, and
   :data:`.pdt_cap_proj`.
@@ -416,7 +628,8 @@ Update :doc:`/transport/index` (:pull:`259`, :pull:`289`, :pull:`300`, :pull:`32
 - Generate SDMX-ML structural metadata, including data flow definitions, and SDMX-{CSV,ML} data outputs for certain reported quantities.
 
   - New input data flow :data:`.input_share`.
-  - Add :py:`scenario` dimension to :data:`.activity_ldv`, :data:`.lifetime_ldv`, input data flow and files.
+  - Add :py:`scenario` dimension to :class:`activity_ldv <.ActivityVehicle>`,
+    :data:`.lifetime_ldv`, input data flow and files.
 - Expand use of fixed/shared keys from :mod:`.transport.key`.
 - Improve documentation:
 

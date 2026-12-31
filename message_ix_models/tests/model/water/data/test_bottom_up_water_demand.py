@@ -27,6 +27,8 @@ comparison lives here instead).
 import pandas as pd
 import pytest
 
+from message_ix_models.model.water.config import Config
+
 
 def _build_and_solve(test_context, monkeypatch, bottom_up_enabled: bool, bottom_up_mcm: float, model_name: str):
     """Shared setup for both the single-config solve test and the
@@ -104,9 +106,9 @@ def _build_and_solve(test_context, monkeypatch, bottom_up_enabled: bool, bottom_
             mp.add_unit(unit)
 
     test_context.regions = regions
-    test_context.time = "year"
-    test_context.type_reg = "global"
-    test_context.valid_basins = {basin}
+    Config.from_context(test_context).time = "year"
+    Config.from_context(test_context).type_reg = "global"
+    Config.from_context(test_context).valid_basins = {basin}
     # river-only: the bottom-up relation reuses the crop techs' floor coefficients
     test_context.irrigation_source_layer = False
     test_context.bottom_up_water_demand_enabled = bottom_up_enabled

@@ -137,10 +137,7 @@ def get_emission_factors(units: str | None = None) -> "AnyQuantity":
         # Identify a GWP factor for target `units`, if any
         to_units, to_species = split_species(units)
         gwp_factor = convert_gwp(
-            "AR5GWP100",
-            (1.0, str(result.units)),
-            "C",
-            to_species,  # type: ignore [arg-type]
+            "AR5GWP100", (1.0, str(result.units)), "C", to_species
         ).magnitude
     else:
         gwp_factor, to_units = 1.0, result.units
@@ -182,9 +179,8 @@ def add_tax_emission(
     years = ScenarioInfo(scen).Y
     filters = dict(year=years)
     # Default: since the mass of the species is in the denominator, take the inverse
-    conversion_factor = conversion_factor or 1.0 / convert_gwp(
-        "AR5GWP100", "1 t", "CO2", "C"
-    )
+    if conversion_factor is None:
+        conversion_factor = 1.0 / convert_gwp("AR5GWP100", "1 t", "CO2", "C").magnitude
 
     # Duration of periods
     dp = scen.par("duration_period", filters=filters).set_index("year")["value"]

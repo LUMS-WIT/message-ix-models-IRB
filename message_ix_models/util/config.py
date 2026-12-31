@@ -1,21 +1,22 @@
 import logging
 import os
 import pickle
-from collections.abc import Mapping, MutableMapping, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass, field, fields, is_dataclass, replace
 from hashlib import blake2s
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Hashable, cast
+from typing import TYPE_CHECKING, Any, Hashable, Self, Unpack
 
 import ixmp
 from ixmp.util import parse_url
 
 from ._dataclasses import asdict
+from .ixmp import Platforms
 from .scenarioinfo import ScenarioInfo
 
 if TYPE_CHECKING:
     import message_ix
-    from ixmp.types import PlatformInfo
+    from ixmp.types import PlatformInfo, TimeSeriesIdentifiers
 
 log = logging.getLogger(__name__)
 
@@ -38,7 +39,7 @@ def _cache_path_factory() -> Path:
     )
 
 
-def _local_data_factory() -> Path:
+def _local_data_factory(*parts: str) -> Path:
     """Default value for :attr:`.Config.local_data."""
     from platformdirs import user_data_path
 
@@ -50,6 +51,7 @@ def _local_data_factory() -> Path:
         )
         .expanduser()
         .resolve()
+        .joinpath(*parts)
     )
 
 
@@ -66,13 +68,13 @@ class ConfigHelper:
     legible ways—e.g. "attribute name" or “attribute-name” instead of "attribute_name"—
     in configuration files and/or code.
 
-    It also add :meth:`hexdigest`.
+    It also adds :meth:`hexdigest`.
     """
 
     @classmethod
     def _fields(cls) -> set[str]:
         """Names of fields in `cls`."""
-        result = set(dir(cls))
+        result = set(filter(lambda n: not n.startswith("_"), dir(cls)))
         if is_dataclass(cls):
             result |= set(map(lambda f: f.name, fields(cls)))
         return result
@@ -84,36 +86,53 @@ class ConfigHelper:
         return _name if _name in cls._fields() else None
 
     @classmethod
-    def _munge_dict(cls, data: Mapping[Hashable, Any], fail: str, kind: str):
-        for key, value in data.items():
-            name = cls._canonical_name(key)
+    def _canonicalize(
+        cls,
+        data: Mapping[str, Any] | Mapping[Hashable, Any],
+        kind: str,
+        fail: type[Exception] | None = None,
+    ) -> Iterator[tuple[str, Any]]:
+        """Modify `data` by passing keys through :meth:`_canonical_name`.
 
-            if name:
+        Parameters
+        ----------
+        kind
+            Used to format exception or log message.
+        """
+        for key, value in data.items():
+            if name := cls._canonical_name(key):
                 yield name, value
             else:
                 msg = f"{cls.__name__} has no attribute for {kind} {key!r}"
-                if fail == "raise":
-                    raise ValueError(msg)
+                if fail is None:
+                    log.info(msg)
                 else:
-                    log.info(f"{msg}; ignored")
+                    raise fail(msg)
 
-    def read_file(self, path: Path, fail="raise") -> None:
+    def __iter__(self) -> Iterator[tuple[str, Any]]:
+        """Iterate over (field, value) pairs."""
+        for f in self._fields():
+            yield f, getattr(self, f)
+
+    def read_file(self, path: Path, key: str = "") -> None:
         """Update configuration from file.
 
         Parameters
         ----------
         path
             to a :file:`.yaml` file containing a top-level mapping.
-        fail : str
-            if "raise" (the default), any names in `path` which do not match attributes
-            of the dataclass raise a ValueError. Otherwise, a message is logged.
+        key, optional
+            if given, read data not from the top level of the file, but from a sub-
+            mapping under the top-level key `key`.
         """
         if path.suffix == ".yaml":
+            # Read data from YAML
             import yaml
 
             with open(path, encoding="utf-8") as f:
                 data = yaml.safe_load(f)
         elif path.suffix == ".json":
+            # Read data from JSON
             import json
 
             with open(path) as f:
@@ -121,7 +140,10 @@ class ConfigHelper:
         else:
             raise NotImplementedError(f"Read from {path.suffix}")
 
-        for key, value in self._munge_dict(data, fail, "file section"):
+        if key:
+            data = data[key]
+
+        for key, value in self._canonicalize(data, "file section", ValueError):
             existing = getattr(self, key, None)
             if is_dataclass(existing) and not isinstance(existing, type):
                 # Attribute value is also a dataclass; update it recursively
@@ -131,17 +153,16 @@ class ConfigHelper:
                 elif not isinstance(existing, type):
                     # https://github.com/python/mypy/issues/15843
                     # TODO Check that fix is available in mypy 1.7.x; remove
-                    value = replace(existing, **value)  # type: ignore [misc]
+                    value = replace(existing, **value)
             setattr(self, key, value)
 
     def replace(self, **kwargs):
         """Like :func:`dataclasses.replace` with name manipulation."""
         return replace(
-            self,
-            **{k: v for k, v in self._munge_dict(kwargs, "raise", "keyword argument")},
+            self, **dict(self._canonicalize(kwargs, "keyword argument", ValueError))
         )
 
-    def update(self, **kwargs):
+    def update(self, arg: Mapping | None = None, **kwargs) -> None:
         """Update attributes in-place.
 
         Raises
@@ -149,16 +170,15 @@ class ConfigHelper:
         AttributeError
             Any of the `kwargs` are not fields in the data class.
         """
-        # TODO use _munge_dict(); allow a positional argument
-        for k, v in kwargs.items():
-            if not hasattr(self, k):
-                raise AttributeError(k)
+        # Merge a positional argument and keyword arguments
+        data = dict(arg or {}) | kwargs
+        for k, v in self._canonicalize(data, "value", AttributeError):
             setattr(self, k, v)
 
     @classmethod
     def from_dict(cls, data: Mapping):
         """Construct an instance from `data` with name manipulation."""
-        return cls(**{k: v for k, v in cls._munge_dict(data, "raise", "mapping key")})
+        return cls(**dict(cls._canonicalize(data, "mapping key", ValueError)))
 
     def hexdigest(self, length: int = -1) -> str:
         """Return a hex digest that is unique for distinct settings on the instance.
@@ -204,12 +224,10 @@ class Config:
 
     # NB the below works around python/mypy#5723
     #: Like :attr:`platform_info`, used by e.g. :meth:`.clone_to_dest`.
-    dest_platform: "PlatformInfo" = field(
-        default_factory=lambda: cast("PlatformInfo", dict())
-    )
+    dest_platform: "PlatformInfo" = field(default_factory=dict)  # type: ignore [assignment]
 
     #: Like :attr:`scenario_info`, used by e.g. :meth:`.clone_to_dest`.
-    dest_scenario: MutableMapping[str, str] = field(default_factory=dict)
+    dest_scenario: "TimeSeriesIdentifiers" = field(default_factory=dict)  # type: ignore [assignment]
 
     #: Whether an operation should be carried out, or only previewed. Different modules
     #: will respect :attr:`dry_run` in distinct ways, if at all, and **should** document
@@ -224,17 +242,15 @@ class Config:
     # NB the below works around python/mypy#5723
     #: Keyword arguments—especially `name`—for the :class:`ixmp.Platform` constructor,
     #: from the :program:`--platform` or :program:`--url` CLI option.
-    platform_info: "PlatformInfo" = field(
-        default_factory=lambda: cast("PlatformInfo", dict())
-    )
+    platform_info: "PlatformInfo" = field(default_factory=dict)  # type: ignore [assignment]
 
-    # Private reference to an ixmp.Platform
-    _mp: "ixmp.Platform | None" = None
+    # Private collection of references to :class:`ixmp.Platform`.
+    _platforms: Platforms = field(default_factory=Platforms)
 
     #: Keyword arguments—`model`, `scenario`, and optionally `version`—for the
     #: :class:`ixmp.Scenario` constructor, as given by the :program:`--model`/
     #: :program:`--scenario` or :program:`--url` CLI options.
-    scenario_info: MutableMapping[str, int | str | None] = field(default_factory=dict)
+    scenario_info: "TimeSeriesIdentifiers" = field(default_factory=dict)  # type: ignore [assignment]
 
     #: Like `scenario_info`, but a list for operations affecting multiple scenarios.
     scenarios: list[ScenarioInfo] = field(default_factory=list)
@@ -251,19 +267,20 @@ class Config:
 
         cache.COMPUTER.graph["config"]["cache_path"] = self._cache_path
 
-    def __deepcopy__(self, memo):
-        # Hide "_mp" from the copy
-        mp = self._mp
-        self._mp = None
+    def __deepcopy__(self, memo) -> Self:
+        """Return a deep copy, except preserve a reference to :attr:`_platforms`."""
+        # Hide any existing Platforms so they are not copied
+        tmp = self._platforms
+        self._platforms = Platforms()
 
-        # Create a copy of other field values; invokes deepcopy() on each
-        data = asdict(self)
+        # Copy; give the copy a reference to the actual Platforms
+        data = asdict(self) | dict(_platforms=tmp)
+        result = type(self)(**data)
 
-        # Restore reference
-        self._mp = mp
+        # Restore
+        self._platforms = tmp
 
-        # Create the copy
-        return type(self)(**data)
+        return result
 
     @property
     def cache_path(self) -> Path:
@@ -300,9 +317,8 @@ class Config:
 
         If no such Platform exists or the connection is already closed, does nothing.
         """
-        if self._mp:
-            self._mp.close_db()
-            self._mp = None
+        while len(self._platforms):
+            self._platforms.popitem()
 
     def get_cache_path(self, *parts) -> Path:
         """Return a path to a local cache file, i.e. within :attr:`cache_path`.
@@ -330,27 +346,30 @@ class Config:
         result = self.local_data.joinpath(*parts)
         return result.with_suffix(suffix) if suffix else result
 
-    def get_platform(self, reload: bool = False) -> "ixmp.Platform":
-        """Return a :class:`.Platform` from :attr:`platform_info`.
+    def get_platform(
+        self, *args, reload: bool = False, **kwargs: Unpack["PlatformInfo"]
+    ) -> "ixmp.Platform":
+        """Return a :class:`.Platform`.
 
-        When used through the CLI, :attr:`platform_info` is a 'base' platform as
-        indicated by the --url or --platform  options.
+        If no `kwargs` are given, connect to a Platform using :attr:`platform_info`.
+        When used through the CLI, :attr:`platform_info` refers to a 'base' platform as
+        indicated by the :program:`--url` or :program:`--platform` options.
+
+        If `kwargs` are given, for instance :py:`name="foo"`, these are passed directly
+        to Platform to connect to a different platform, and :attr:`platform_info` is
+        ignored.
 
         If a Platform has previously been instantiated with :meth:`get_platform`, the
-        same object is returned unless `reload` is :any:`True`.
+        same object is returned—unless `reload` is :any:`True`.
         """
-        # Return an existing Platform, if any
-        if not reload and self._mp:
-            return self._mp
+        if (args, kwargs) == ((), {}):
+            # No args given → use the name= or other args from `platform_info`
+            kwargs = self.platform_info
 
-        # Close any existing Platform, e.g. to reload it
-        if self._mp:
-            self._mp.close_db()
-            self._mp = None
+        if reload:
+            self._platforms.pop(*args, **kwargs)
 
-        # Create a Platform
-        self._mp = ixmp.Platform(**self.platform_info)
-        return self._mp
+        return self._platforms.get(*args, **kwargs)
 
     def get_scenario(self) -> "message_ix.Scenario":
         """Return a :class:`.Scenario` from :attr:`scenario_info`.
@@ -420,22 +439,17 @@ class Config:
         :attr:`url` is also updated.
         """
         self.scenario_info.update(
-            model=scenario.model, scenario=scenario.scenario, version=scenario.version
+            dict(
+                model=scenario.model,
+                scenario=scenario.scenario,
+                version=scenario.version,
+            )
         )
-        try:
-            url = scenario.url
-        except AttributeError:
-            # Compatibility with ixmp <3.5
-            url = f"{scenario.model}/{scenario.scenario}/{scenario.version}"
-        # ixmp.Platform.name is only set when the Platform was constructed
-        # with an explicit `name=` kwarg (i.e. a named platform config,
-        # e.g. Platform(name="default")); a Platform built from explicit
-        # backend_args instead (e.g. Platform(backend="jdbc", driver=...),
-        # as this project's own open_platform() does) never sets it, and
-        # Platform.__getattr__ has no further fallback -- so accessing it
-        # raises AttributeError, not a missing-value default.
+
+        # Platform.name is only set for a named platform, not for one that was created
+        # from backend arguments
         platform_name = getattr(scenario.platform, "name", None) or "(unnamed)"
-        self.url = f"ixmp://{platform_name}/{url}"
+        self.url = f"ixmp://{platform_name}/{scenario.url}"
 
     def write_debug_archive(self) -> None:
         """Write an archive containing the files listed in :attr:`debug_paths`.

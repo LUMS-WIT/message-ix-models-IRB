@@ -27,12 +27,14 @@ from message_ix_models.util import (
 from message_ix_models.util._logging import mark_time
 from message_ix_models.util.graphviz import HAS_GRAPHVIZ
 
-from . import Config, key, plot
-from .operator import indexer_scenario
-from .structure import get_technology_groups
+from . import Config, plot
+from . import key as K
+from .structure import get_commodity_groups, get_technology_groups
 
 if TYPE_CHECKING:
     from typing import TypedDict
+
+    from genno.types import KeyLike
 
     from message_ix_models.tools.exo_data import ExoDataSource
 
@@ -72,13 +74,13 @@ def add_debug(c: Computer) -> None:
     c.add(e.cnlt, "rename_dims", e.fnp[1], quote(dict(flow="t", n="nl", product="c")))
 
     # Write some intermediate calculations from the build process to file
-    k_debug = copy(key.debug)  # Make a copy so the original does not collect .generated
+    k_debug = copy(K.debug)  # Make a copy so the original does not collect .generated
     for i, (k, stem) in enumerate(
         (
-            (key.gdp_cap, "gdp-ppp-cap"),
-            (key.pdt_nyt, "pdt"),
-            (key.pdt_nyt + "capita+post", "pdt-cap"),
-            (key.ms, "mode-share"),
+            (K.gdp_cap, "gdp-ppp-cap"),
+            (K.pdt_nyt, "pdt"),
+            (K.pdt_nyt + "capita+post", "pdt-cap"),
+            (K.ms, "mode-share"),
             (e.fnp[0], "energy-iea-0"),
             (e.cnlt, "energy-iea-1"),
         )
@@ -135,7 +137,6 @@ def add_exogenous_data(c: Computer, info: ScenarioInfo) -> None:
     from message_ix_models.tools.iea.web import IEA_EWEB, TRANSFORM
     from message_ix_models.util.sdmx import Dataflow
 
-    # Ensure that the MERtoPPP data provider is available
     from . import data
 
     # Added keys
@@ -170,6 +171,18 @@ def add_exogenous_data(c: Computer, info: ScenarioInfo) -> None:
     for kw in source_kw:
         keys[kw["measure"]] = cls.add_tasks(c, source=config.ssp.urn, **kw, **c_s)
 
+    # Miscellaneous input data flows
+    kw = dict(nodes=context.model.regions)
+    data.ActivityVehicle.add_tasks(c, **kw, **c_s)
+    data.CapShareT.add_tasks(c, **kw, **c_s)
+    data.IEA_Future_of_Trucks.add_tasks(c, measure=1, **c_s)
+    data.IEA_Future_of_Trucks.add_tasks(c, measure=2, **c_s)
+    data.InputVehicle.add_tasks(c, **kw, **c_s)
+    data.InvestmentCost.add_tasks(c, **kw, **c_s)
+    data.Lifetime.add_tasks(c, **kw, **c_s)
+    data.LoadFactorF.add_tasks(c, **kw, **c_s)
+    data.LoadFactorLDV.add_tasks(c, config=config, **kw, **c_s)
+
     # Add data for MERtoPPP
     kw = dict(measure="MERtoPPP", nodes=context.model.regions)
     data.MERtoPPP.add_tasks(c, **kw, **c_s)
@@ -180,10 +193,6 @@ def add_exogenous_data(c: Computer, info: ScenarioInfo) -> None:
     if context.model.regions == "R12":
         kw.update(flow=data.IEA_EWEB_FLOW, transform=TRANSFORM.B | TRANSFORM.C)
     IEA_EWEB.add_tasks(c, **kw, **c_s)
-
-    # Add IEA Future of Trucks data
-    for kw in dict(measure=1), dict(measure=2):
-        data.IEA_Future_of_Trucks.add_tasks(c, **kw, **c_s)
 
     # Add ADVANCE data
     adv_common = dict(model="MESSAGE", scenario="ADV3TRAr2_Base", aggregate=False)
@@ -205,10 +214,10 @@ def add_exogenous_data(c: Computer, info: ScenarioInfo) -> None:
     if False:
         pass  # Solved scenario that already has this key
     else:
-        c.add(key.GDP, keys["GDP"][0])
+        c.add(K.GDP, keys["GDP"][0])
 
     # Ensure correct units
-    c.add(key.pop, "mul", "pop:n-y", genno.Quantity(1.0, units="passenger"))
+    c.add(K.pop, "mul", "pop:n-y", genno.Quantity(1.0, units="passenger"))
 
     # FIXME Adjust to derive PRICE_COMMODITY c=transport from solved scenario with
     #       MESSAGEix-Transport detail, then uncomment the following line
@@ -216,14 +225,16 @@ def add_exogenous_data(c: Computer, info: ScenarioInfo) -> None:
     if False:
         # Alias PRICE_COMMODITY:… to PRICE_COMMODITY:*:transport, e.g. solved scenario
         # that already has this key
-        c.add(key.price[0], key.price.base - "transport")
+        c.add(K.price[0], K.price.base - "transport")
     else:
         # Not solved scenario → dummy prices
-        c.add(key.price[0], "dummy_prices", keys["GDP"][0], sums=True)
+        c.add(K.price[0], "dummy_prices", keys["GDP"][0], sums=True)
 
     # Data from files
 
     # Identify the mode-share file according to the config setting
+    # TODO Transfer this to a MultiFlow subclass in .transport.data; select path based
+    #      on .project.transport_futures values in Config.project_scenario_code.
     Dataflow(
         module=__name__,
         key="mode share:n-t:exo",
@@ -235,10 +246,6 @@ def add_exogenous_data(c: Computer, info: ScenarioInfo) -> None:
 
     for _, f in filter(lambda x: x[1].intent & Dataflow.FLAG.IN, data.iter_files()):
         c.add("", f, context=context)
-
-    data.LoadFactorLDV.add_tasks(
-        c, context=context, strict=False, nodes=context.model.regions, config=config
-    )
 
 
 #: :mod:`genno` tasks for model structure information that are 'static'—that is, do not
@@ -270,37 +277,40 @@ def add_exogenous_data(c: Computer, info: ScenarioInfo) -> None:
 #:   See :func:`.nodes_world_agg`.
 STRUCTURE_STATIC: tuple[tuple, ...] = (
     ("add transport data", []),
-    (key.report.all, []),
-    ("info", lambda c: c.transport.base_model_info, "context"),
+    (K.report.all, "summarize"),
     (
         "transport info",
         lambda c: c.transport.base_model_info | c.transport.spec.add,
         "context",
     ),
     (
-        key.demand_base,
+        K.demand_base,
         partial(data_for_quantity, "par", "demand", "value"),
         "scenario",
         "config",
     ),
     ("dry_run", lambda c: c.core.dry_run, "context"),
     ("e::codelist", partial(get_codelist, "emission")),
-    ("groups::iea eweb", "groups_iea_eweb", "t::transport"),
+    ("groups::iea eweb", "groups_iea_eweb", K.t),
     ("groups::iea to transport", itemgetter(0), "groups::iea eweb"),
     ("groups::transport to iea", itemgetter(1), "groups::iea eweb"),
     ("indexers::iea to transport", itemgetter(2), "groups::iea eweb"),
-    ("indexers:scenario", partial(indexer_scenario, with_LED=False), "config"),
-    ("indexers:scenario:LED", partial(indexer_scenario, with_LED=True), "config"),
-    ("indexers::usage", "indexers_usage", "t::transport"),
-    ("n::ex world", "nodes_ex_world", "n"),
-    (
-        "n:n:ex world",
-        lambda n: genno.Quantity([1.0] * len(n), coords={"n": n}),
-        "n::ex world",
-    ),
+    (K.coord.scenario, "indexer_scenario", "config"),
+    ("indexers::usage", "indexers_usage", K.t),
+    (K.n, "nodes_ex_world", "n"),
+    ("n:n:ex world", lambda n: genno.Quantity([1.0] * len(n), coords={"n": n}), K.n),
     ("n::ex world+code", "nodes_ex_world", "nodes"),
     ("nl::world agg", "nodes_world_agg", "config"),
-    ("scenario::all", "scenario_codes"),
+    ("scenario::all", "scenario_codes", "config"),
+    (K.coord.y_0, lambda y0: dict(y=[y0]), "y0"),
+    (K.coord.y_0_drop, lambda y0: dict(y=y0), "y0"),
+    (K.coord.y_to_y0, lambda Y, y0: dict(y=[y for y in Y if y <= y0]), "y", "y0"),
+    (K.coord.yv_1plus, lambda Y, y0: dict(yv=[y for y in Y if y > y0]), "y", "y0"),
+    (K.coord.yv_hist, lambda Y, y0: dict(yv=[y for y in Y if y < y0]), "y", "y0"),
+    # Duration_period up to and including y0
+    ("duration_period:y:to y0", "select", "duration_period:y", K.coord.y_to_y0),
+    # Groups for aggregating annual to period data
+    (K.agg.y_annual, "groups_y_annual", "duration_period:y"),
 )
 
 
@@ -309,18 +319,8 @@ def add_structure(c: Computer) -> None:
 
     These include:
 
-    - The following keys *only* if not already present in `c`. If, for example, `c` is
-      a :class:`.Reporter` prepared from an already-solved :class:`.Scenario`, the
-      existing tasks referring to the Scenario contents are not changed.
-
-      - ``n``: |n| as :class:`list` of :class:`str`.
-      - ``y``: |y| in the base model.
-      - ``cat_year``: simulated data structure for "cat_year" with at least 1 row
-        :py:`("firstmodelyear", y0)`.
-      - ``y::model``: |y| within the model horizon as :class:`list` of :class:`int`.
-      - ``y0``: The first model period, :class:`int`.
-      - ``y::y0``: ``y0`` as an indexer.
-
+    - ``info``: :class:`.transport.Config.base_model_info`.
+    - Tasks added by :func:`structure_from_scenarioinfo`.
     - All tasks from :data:`STRUCTURE_STATIC`.
     - ``c::transport``: the |c| set of the :attr:`~.Spec.add` member of
       :attr:`Config.spec <.transport.config.Config.spec>`, transport commodities to be
@@ -329,9 +329,6 @@ def add_structure(c: Computer) -> None:
     - ``cg``: "consumer group" set elements.
     - ``indexers:cg``: ``cg`` as indexers.
     - ``nodes``: |n| in the base model.
-    - ``indexers:scenario``: :class:`dict` mapping "scenario" to the short form of
-      :attr:`Config.ssp <.transport.config.Config.ssp>` (for instance, "SSP1"), for
-      indexing.
     - ``t::transport``: all transport |t| to be added, :class:`list`.
     - ``t::transport agg``: :class:`dict` mapping "t" to the output of
       :func:`.get_technology_groups`. For use with operators like 'aggregate', 'select',
@@ -353,12 +350,14 @@ def add_structure(c: Computer) -> None:
     """
     from ixmp.report import configure
 
+    from .data import LABEL_SUBS
     from .operator import broadcast_t_c_l, broadcast_y_yv_ya
 
     # Retrieve configuration and other information
     config: "Config" = c.graph["context"].transport  # .model.transport.Config object
     info = config.base_model_info  # ScenarioInfo describing the base scenario
     spec = config.spec  # Specification for MESSAGEix-Transport structure to be built
+    c_groups = get_commodity_groups(spec)  # Commodity groups/hierarchy
     t_groups = get_technology_groups(spec)  # Technology groups/hierarchy
 
     # Update RENAME_DIMS with transport-specific concepts/dimensions. This allows to use
@@ -375,31 +374,44 @@ def add_structure(c: Computer) -> None:
         }
     )
 
-    # Tasks only to be added if not already present in `c`. These must be done
-    # separately because add_queue does not support the strict/pass combination.
-    for task in (
-        ("n", quote(list(map(str, info.set["node"])))),
-        ("y", quote(info.set["year"])),
-        (
-            "cat_year",
-            pd.DataFrame([["firstmodelyear", info.y0]], columns=["type_year", "year"]),
-        ),
-        (key.y, "model_periods", "y", "cat_year"),
-        ("y0", itemgetter(0), "y::model"),
-        ("y::y0", lambda v: dict(y=v[0]), "y::model"),
-    ):
-        try:
-            c.add(*task, strict=True)
-        except KeyExistsError:  # Already present
-            # log.debug(f"Use existing {c.describe(task[0])}")
-            pass
+    # Retrieve the base model's ScenarioInfo from transport Config instance
+    c.add("info", lambda c: c.transport.base_model_info, "context")
 
-    # Assemble a queue of tasks
-    # - `Static` tasks
-    # - Single 'dynamic' tasks based on config, info, spec, and/or t_groups
-    # - Multiple static and dynamic tasks generated in loops etc.
-    tasks: list[tuple] = list(STRUCTURE_STATIC) + [
-        ("c::transport", quote(spec.add.set["commodity"])),
+    # Structure from the base model's ScenarioInfo
+    structure_from_scenarioinfo(c, "info")
+
+    # Assemble a queue of tasks; first, `static` tasks
+    tasks: list[tuple] = list(STRUCTURE_STATIC)
+
+    # Commodity and technology coordinates
+    for name, groups in ("commodity", c_groups), ("technology", t_groups):
+        dim = name[0]  # Dimension short ID ← first letter of set name
+        # Reference existing keys from .key module
+        k0 = Keys(
+            list=getattr(K, dim), agg=getattr(K.agg, dim), coord=getattr(K.coord, dim)
+        )
+
+        # 1. Flat list of all Codes.
+        # 2. Coordinates: dimension ID as the top-level key, then list of str.
+        # 3. Aggregator: dimension ID as the top-level key, then all groups.
+        # 4. Groups as top-level keys.
+        tasks += [
+            (k0.list, quote(spec.add.set[name])),
+            (k0.coord, quote({dim: groups["_T"]})),
+            (k0.agg, quote({dim: groups})),
+            (f"groups:{dim}:T", quote(groups)),
+        ]
+
+        # Each group individually
+        for group_id, members in groups.items():
+            # Flat list of members as Codes
+            codes = sorted(filter(members.__contains__, spec.add.set[name]))
+            tasks.append((k0.list[group_id], quote(codes)))
+            # Coordinates
+            tasks.append((k0.coord[group_id], quote({dim: members})))
+
+    # Single 'dynamic' tasks based on config, info, spec, and/or t_groups
+    tasks += [
         # Convert to str to avoid TypeError in broadcast_wildcard → sorted()
         # TODO Remove once sdmx.model.common.Code is sortable with str
         (
@@ -414,10 +426,7 @@ def add_structure(c: Computer) -> None:
         ("cg", quote(spec.add.set["consumer_group"])),
         ("indexers:cg", spec.add.set["consumer_group indexers"]),
         ("nodes", quote(info.set["node"])),
-        ("t::transport", quote(spec.add.set["technology"])),
-        ("t::transport agg", quote(dict(t=t_groups))),
-        ("t::transport all", quote(dict(t=spec.add.set["technology"]))),
-        (key.t_modes, quote(config.demand_modes)),
+        (K.t_modes, quote(config.demand_modes)),
         ("t::transport modes 0", quote(dict(t=list(t_groups.keys())))),
         (
             "t::transport modes 1",
@@ -425,34 +434,34 @@ def add_structure(c: Computer) -> None:
         ),
     ]
 
+    # Multiple static and dynamic tasks generated in loops etc.
+    # Coordinates for "select" based on .Config.label
+    tasks.extend(
+        (
+            getattr(K.coord, f"scenario_label_{x}"),
+            quote(dict(scenario=subs(config.label))),
+        )
+        for x, subs in LABEL_SUBS.items()
+    )
+
     # Quantities for broadcasting (t,) to (t, c, l) dimensions
     tasks.extend(
         (
-            getattr(key.bcast_tcl, kind),
+            getattr(K.bcast_tcl, kind),
             partial(broadcast_t_c_l, kind=kind, default_level="final"),
-            "t::transport",
+            K.t,
             "c::transport+base",
         )
         for kind in ("input", "output")
     )
 
     # Quantities for broadcasting y to (yv, ya)
-    for k, base, method in (
-        (key.bcast_y.all, "y", "product"),  # All periods
-        (key.bcast_y.model, "y::model", "product"),  # Model periods only
-        (key.bcast_y.no_vintage, "y::model", "zip"),  # Model periods with no vintaging
+    for k1, base, method in (
+        (K.bcast_y.all, "y", "product"),  # All periods
+        (K.bcast_y.model, K.y, "product"),  # Model periods only
+        (K.bcast_y.no_vintage, K.y, "zip"),  # Model periods with no vintaging
     ):
-        tasks.append((k, partial(broadcast_y_yv_ya, method=method), base, base))
-
-    # Groups of technologies and indexers
-    tasks.append(("t::transport groups", quote(t_groups)))
-
-    # FIXME Combine or disambiguate these keys
-    for id, techs in t_groups.items():
-        # Indexer-form of technology groups
-        tasks.append((f"t::transport {id}", quote(dict(t=techs))))
-        # List form of technology groups
-        tasks.append((f"t::{id}", quote(techs)))
+        tasks.append((k1, partial(broadcast_y_yv_ya, method=method), base, base))
 
     # - Change each task from single-tuple form to (args, kwargs) with strict=True.
     # - Add all to the Computer, making 2 passes.
@@ -462,7 +471,7 @@ def add_structure(c: Computer) -> None:
     c.add(
         "t::transport map",
         MappingAdapter.from_dicts,
-        "t::transport groups",
+        "groups:t:T",
         dims=("t",),
         on_missing="raise",
     )
@@ -634,7 +643,7 @@ def main(
         log.info(f"Added {sum_numeric(result)} total obs")
 
     if context.core.dry_run:
-        return c.get(key.debug)
+        return c.get(K.debug)
 
     # First strip existing emissions data
     strip_emissions_data(scenario, context)
@@ -654,3 +663,43 @@ def main(
     log.info(f"Built {scenario.url} and set as default version")
 
     return scenario
+
+
+def structure_from_scenarioinfo(c: Computer, info_key: "KeyLike") -> None:
+    """Add tasks to `c` for structures based on :class:`.ScenarioInfo`.
+
+    The following keys/tasks are added *only* if not already present in `c`. If, for
+    instance, `c` is a :class:`.Reporter` prepared from an already-solved
+    :class:`.Scenario`, the existing tasks referring to the Scenario contents are not
+    changed. Otherwise, they are derived from a :class:`.ScenarioInfo` instance found
+    at `info_key`:
+
+    - ``n``: |n| as :class:`list` of :class:`str`.
+    - ``y``: all |y| in the model, including historical periods.
+    - ``cat_year``: simulated data structure for "cat_year" with at least 1 row
+        :py:`("firstmodelyear", y0)`.
+    - ``y::model``: |y| within the model horizon as :class:`list` of :class:`int`;
+      the output of :func:`.report.operator.model_periods`.
+    - ``y0``: the first model period, :class:`int`.
+    - ``duration_period:y``: the output of :func:`.transport.operator.duration_period`.
+    """
+    for task in (
+        ("n", lambda info: list(map(str, info.set["node"])), info_key),
+        ("y", lambda info: info.set["year"], info_key),
+        (
+            "cat_year",
+            lambda info: pd.DataFrame(
+                [["firstmodelyear", info.y0]], columns=["type_year", "year"]
+            ),
+            info_key,
+        ),
+        (K.y, "model_periods", "y", "cat_year"),
+        ("y0", itemgetter(0), K.y),
+        # Convert duration_period to Quantity
+        ("duration_period:y", "duration_period", info_key),
+    ):
+        try:
+            c.add(*task, strict=True)
+        except KeyExistsError:  # Already present
+            # log.debug(f"Use existing {c.describe(task[0])}")
+            pass

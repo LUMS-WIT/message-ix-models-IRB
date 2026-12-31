@@ -2,7 +2,7 @@ import message_ix
 import pytest
 
 from message_ix_models import testing
-from message_ix_models.model.bare import Config
+from message_ix_models.model.config import Config
 
 #: Number of items in the respective YAML files.
 SET_SIZE = dict(
@@ -10,7 +10,7 @@ SET_SIZE = dict(
     level=7,
     node=14 + 1,  # R14 is default, and 'World' exists automatically
     relation=20,
-    technology=422,
+    technology=423,
     year=28,  # YB is default: 1950, ..., 2020, 2025, ..., 2055, 2060, ..., 2110
 )
 

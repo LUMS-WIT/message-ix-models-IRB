@@ -2,13 +2,12 @@
 at 160 l/person/day, WAPDA live storage and baseline dams, fixed annual reservoir
 evaporation."""
 
-from types import SimpleNamespace
-
 import pandas as pd
 import pytest
 import yaml
 
 from message_ix_models.util import package_data_path
+from message_ix_models.tests.model.water.conftest import FakeContext
 
 
 def _cfg(ssp="SSP2", check="error", code="IRBP"):
@@ -85,11 +84,11 @@ def test_apply_overrides_keeps_gross():
 def test_evaporation_fixed_switch():
     from message_ix_models.model.water.data.storage import evaporation_fixed
 
-    assert evaporation_fixed(SimpleNamespace(regions="IRBP", time="year")) is True
-    assert evaporation_fixed(SimpleNamespace(regions="IRBP", time=["year"])) is True
-    assert evaporation_fixed(SimpleNamespace(regions="IRB", time="year")) is False
-    assert evaporation_fixed(SimpleNamespace(regions="IRBP", time=["1", "2"])) is False
-    assert evaporation_fixed(SimpleNamespace(regions="IRBP", reservoir_evaporation_fixed=False)) is False
+    assert evaporation_fixed(FakeContext(regions="IRBP", time="year")) is True
+    assert evaporation_fixed(FakeContext(regions="IRBP", time=["year"])) is True
+    assert evaporation_fixed(FakeContext(regions="IRB", time="year")) is False
+    assert evaporation_fixed(FakeContext(regions="IRBP", time=["1", "2"])) is False
+    assert evaporation_fixed(FakeContext(regions="IRBP", reservoir_evaporation_fixed=False)) is False
 
 
 def test_evaporation_tarbela_in_published_range():

@@ -54,10 +54,10 @@ re-run, only its outputs ported):
     ``storage_self_discharge`` (also a fraction).
 ``rule_curves_values.csv``
     Monthly fill-ratio rule curves for the two named dams (Tarbela, Mangla)
-    only. This model runs with ``context.time == ["year"]`` (no sub-annual
+    only. This model runs with ``context.water.time == ["year"]`` (no sub-annual
     time steps are set up anywhere in the nexus build -- see
     ``water_integration1_model.py`` in the sibling NEST-Pakistan repo, and
-    ``cli.py``'s ``water_ini()`` which derives ``context.time`` from the
+    ``cli.py``'s ``water_ini()`` which derives ``context.water.time`` from the
     scenario's own "time" set), so there is no monthly slot to bind a
     monthly rule curve to without inventing a sub-annual structure the rest
     of the module doesn't have. Rather than force it into
@@ -77,7 +77,7 @@ The IRB CSVs use the legacy R model's PID node codes (``PAK_8``, ``AFG_2``,
 ...). :data:`message_ix_models.model.water.data.pre_processing._pid_crosswalk.CROSSWALK`
 (the same crosswalk :mod:`build_basin_links_IRB` and the crop/irrigation
 build scripts use) converts these to this project's ``BCU_name`` values,
-filtered to basins in ``context.valid_basins`` (set by
+filtered to basins in ``context.water.valid_basins`` (set by
 :func:`~message_ix_models.model.water.build.map_basin`) so only basins
 actually present in the target region set are used. If none of the dam
 data's basins are in scope (e.g. building for a region set without a
@@ -90,6 +90,7 @@ import logging
 import pandas as pd
 from message_ix import make_df
 
+from message_ix_models.model.water.config import Config
 from message_ix_models import Context, ScenarioInfo
 from message_ix_models.model.water.data.pre_processing._pid_crosswalk import CROSSWALK
 from message_ix_models.model.water.utils import filter_basins_by_region
@@ -124,7 +125,7 @@ def evaporation_fixed(context: "Context") -> bool:
     v = getattr(context, "reservoir_evaporation_fixed", None)
     if v is None:
         v = EVAP_FIXED_DEFAULT.get(getattr(context, "regions", None), False)
-    time = getattr(context, "time", "year")
+    time = Config.from_context(context).time
     times = {time} if isinstance(time, str) else set(time)
     return bool(v) and times <= {"year"}
 
@@ -144,7 +145,7 @@ def _basin_nodes(context: "Context") -> pd.DataFrame:
     FILE = f"basins_by_region_simpl_{context.regions}.csv"
     df = pd.read_csv(package_data_path("water", "delineation", FILE))
     df = filter_basins_by_region(df, context)
-    valid_basins = getattr(context, "valid_basins", None)
+    valid_basins = Config.from_context(context).valid_basins
     if valid_basins:
         df = df[df["BCU_name"].astype(str).isin(valid_basins)]
     df = df.assign(node=("B" + df["BCU_name"].astype(str)))

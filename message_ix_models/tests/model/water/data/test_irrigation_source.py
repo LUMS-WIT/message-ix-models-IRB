@@ -4,6 +4,7 @@ diversion layer -- and for irrigation_tech.py's behaviour with it on."""
 import pandas as pd
 import pytest
 
+from message_ix_models.model.water.config import Config
 from message_ix_models.model.water.data.crops import irrigation_source as src
 from message_ix_models.model.water.data.crops.common import read_historical_irrigation_withdrawals
 from message_ix_models.model.water.data.crops.irrigation_tech import (
@@ -174,8 +175,8 @@ def _solve_scenario(test_context, monkeypatch, *, river_mcm, hist_sw, hist_gw, m
             mp.add_unit(unit)
 
     test_context.regions = regions
-    test_context.time = "year"
-    test_context.valid_basins = {basin}
+    Config.from_context(test_context).time = "year"
+    Config.from_context(test_context).valid_basins = {basin}
     test_context.irrigation_source_layer = True
     test_context.set_scenario(scen)
     test_context["water build info"] = ScenarioInfo(scen)

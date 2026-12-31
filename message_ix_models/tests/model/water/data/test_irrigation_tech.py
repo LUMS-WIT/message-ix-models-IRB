@@ -1,6 +1,7 @@
 import pandas as pd
 import pytest
 
+from message_ix_models.model.water.config import Config
 from message_ix_models.model.water.data.crops.common import CROPS, IRRIGATION_METHODS, crop_yield_commodity
 from message_ix_models.model.water.data.crops.irrigation_tech import (
     add_irrigation_techs,
@@ -159,7 +160,7 @@ def test_add_irrigation_techs(water_context, water_scenario, assert_message_para
 
 
 def test_add_irrigation_techs_no_valid_basins(water_context, water_scenario):
-    water_context.valid_basins = set()
+    Config.from_context(water_context).valid_basins = set()
     assert add_irrigation_techs(water_context) == {}
 
 
@@ -267,9 +268,9 @@ def test_add_irrigation_techs_solves(test_context, monkeypatch):
             mp.add_unit(unit)
 
     test_context.regions = regions
-    test_context.time = "year"
-    test_context.type_reg = "global"
-    test_context.valid_basins = {basin}
+    Config.from_context(test_context).time = "year"
+    Config.from_context(test_context).type_reg = "global"
+    Config.from_context(test_context).valid_basins = {basin}
     test_context.irrigation_source_layer = False  # river-only: crop techs draw surfacewater_basin
     test_context.set_scenario(scen)
     test_context["water build info"] = ScenarioInfo(scen)

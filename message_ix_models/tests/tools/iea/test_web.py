@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 from genno import Computer
 
-from message_ix_models.testing import GHA, MARK
+from message_ix_models.testing import GHA
 from message_ix_models.tools.iea.web import (
     DIMS,
     IEA_EWEB,
@@ -118,9 +118,9 @@ class TestTRANSFORM:
 
     def test_values(self) -> None:
         """Test ordinary behaviours of enum.Flag."""
-        TRANSFORM["A"] == TRANSFORM.A == 1
-        TRANSFORM["B"] == TRANSFORM.B == 2
-        TRANSFORM["C"] == TRANSFORM.C == 4
+        TRANSFORM["A"] == TRANSFORM.A == 1  # type: ignore [comparison-overlap]
+        TRANSFORM["B"] == TRANSFORM.B == 2  # type: ignore [comparison-overlap]
+        TRANSFORM["C"] == TRANSFORM.C == 4  # type: ignore [comparison-overlap]
 
         v1 = TRANSFORM.A | TRANSFORM.C
         assert TRANSFORM.A & v1
@@ -150,7 +150,7 @@ PROVIDER_EDITION = (
 )
 
 
-@MARK["#375"]
+@pytest.mark.gh_375
 @pytest.mark.parametrize("provider, edition", PROVIDER_EDITION)
 def test_load_data(test_context, tmp_path, provider, edition):
     # # Store in the temporary directory for this test

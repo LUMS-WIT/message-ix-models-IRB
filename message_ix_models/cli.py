@@ -27,6 +27,7 @@ from message_ix_models.util._logging import flush, mark_time
 from message_ix_models.util._logging import setup as setup_logging
 from message_ix_models.util.click import common_params
 from message_ix_models.util.context import Context
+from message_ix_models.util.importlib import import_from_fqn
 
 log = logging.getLogger(__name__)
 
@@ -51,7 +52,7 @@ log = logging.getLogger(__name__)
 @click.option("--local-data", type=Path, help="Base path for local data.")
 @common_params("verbose")
 @click.pass_context
-def main(click_ctx, **kwargs):
+def main(click_ctx, /, **kwargs) -> None:
     # Start timer
     mark_time(quiet=True)
 
@@ -158,8 +159,10 @@ main.add_command(ixmp_cli.commands["config"])
 #: Each of these should contain a function named ``cli`` decorated with @click.command
 #: or @click.group.
 submodules = [
+    "message_ix_models.model.bmt.cli",
     "message_ix_models.model.buildings.cli",
     "message_ix_models.model.cli",
+    "message_ix_models.model.material.cli",
     "message_ix_models.model.structure",
     "message_ix_models.model.transport.cli",
     "message_ix_models.model.water.cli",
@@ -169,7 +172,6 @@ submodules = [
     "message_ix_models.project.nest_pakistan.cli",
     "message_ix_models.project.ssp.cli",
     "message_ix_models.report.cli",
-    "message_ix_models.model.material.cli",
     "message_ix_models.testing.cli",
     "message_ix_models.util.pooch",
     "message_ix_models.util.slurm",
@@ -203,12 +205,12 @@ else:  # pragma: no cover  (needs message_data)
     )
 
 for name in submodules:
-    # Import the module and retrieve the click.Command object
     try:
-        __import__(name)
-    except ImportError as e:
-        print(e)
-    cmd = getattr(sys.modules[name], "cli")
+        # Import the module and retrieve the click.Command object
+        cmd = import_from_fqn(f"{name}.cli")
+    except (AttributeError, ImportError) as e:
+        print(f"{name} not available: {e}")
+        continue
 
     # Avoid replacing message-ix-models CLI with message_data CLI
     if cmd.name in main.commands:  # pragma: no cover  (needs message_data)

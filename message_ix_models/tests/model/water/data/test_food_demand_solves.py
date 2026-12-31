@@ -15,6 +15,8 @@ commodity to meet it, the scenario is genuinely infeasible, full stop.
 import pandas as pd
 import pytest
 
+from message_ix_models.model.water.config import Config
+
 
 def test_add_crop_demand_solves(test_context, monkeypatch):
     from message_ix import Scenario
@@ -58,9 +60,9 @@ def test_add_crop_demand_solves(test_context, monkeypatch):
             mp.add_unit(unit)
 
     test_context.regions = "TESTCROPDEM"
-    test_context.time = "year"
-    test_context.type_reg = "global"
-    test_context.valid_basins = {basin}
+    Config.from_context(test_context).time = "year"
+    Config.from_context(test_context).type_reg = "global"
+    Config.from_context(test_context).valid_basins = {basin}
     test_context.set_scenario(scen)
 
     monkeypatch.setattr(type(test_context), "get_scenario", lambda self: scen)

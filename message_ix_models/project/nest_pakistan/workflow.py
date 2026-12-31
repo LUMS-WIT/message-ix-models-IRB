@@ -198,21 +198,24 @@ def nexus_context(mp, cfg: dict, scenario: str | None = None):
     check_ssp(cfg)
     from message_ix_models import Context
     from message_ix_models.model.water.cli import water_ini
+    from message_ix_models.model.water.config import Config
 
     n, code = cfg["nexus"], cfg["basin"]["code"]
     c = Context()
     c.handle_cli_args(model_name=cfg["model"], scenario_name=cfg["energy"]["scenario"])
-    c.core._mp = mp
+    # Let the context use the open database, not the default ixmp platform
+    platforms = c.core._platforms
+    platforms._platforms[platforms.to_key((), c.core.platform_info)] = mp
     c.update(regions=code)
-    c.type_reg = "basin"
-    c.map_ISO_c = {code: None}
+    water = Config.from_context(c)
     c.region_node_map = dict(cfg["basin"].get("region_node_map") or {})
-    c.ssp, c.RCP, c.SDG, c.REL = n["ssp"], n["rcp"], n["sdg"], n["rel"]
-    c.time, c.nexus_set = n["time"], n["nexus_set"]
+    c.ssp = n["ssp"]
+    water.update(RCP=n["rcp"], SDG=n["sdg"], REL=n["rel"], time=n["time"], nexus_set=n["nexus_set"])
     c.output_model = cfg["model"]
     c.output_scenario = nexus_scenario_name(cfg, scenario)
     for k, v in (n.get("context") or {}).items():
-        setattr(c, k, v)
+        # Settings of the water module, or additions to them in this repository
+        setattr(water if k in Config.__dataclass_fields__ else c, k, v)
     water_ini(c, code, None)
     return c
 

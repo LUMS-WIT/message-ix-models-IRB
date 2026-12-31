@@ -38,6 +38,7 @@ import logging
 import pandas as pd
 from message_ix import make_df
 
+from message_ix_models.model.water.config import Config
 from message_ix_models import Context, ScenarioInfo
 
 from .crops.irrigation_source import (
@@ -109,7 +110,7 @@ def _zero_for_unlisted(context: "Context", df: pd.DataFrame) -> pd.DataFrame:
     countries = {n.split("|")[-1] for n in df["node"]}
     listed = set(df["node"])
     others = sorted(
-        "B" + b for b in (getattr(context, "valid_basins", None) or [])
+        "B" + b for b in (Config.from_context(context).valid_basins or [])
         if str(b).split("|")[-1] in countries and "B" + str(b) not in listed
     )
     if not others:
@@ -190,7 +191,7 @@ def add_fossil_groundwater(context: "Context") -> dict[str, pd.DataFrame]:
     info = ScenarioInfo(context.get_scenario())
     pairs = info.yv_ya
     pairs = pairs[pairs["year_act"] >= pairs["year_vtg"]]
-    basins = sorted(getattr(context, "valid_basins", None) or [])
+    basins = sorted(Config.from_context(context).valid_basins or [])
     if not basins:
         return {}
     node_loc = pd.Series(["B" + b for b in basins])

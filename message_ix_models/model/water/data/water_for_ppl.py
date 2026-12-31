@@ -9,6 +9,7 @@ import yaml
 from message_ix import make_df
 
 from message_ix_models import Context
+from message_ix_models.model.water.config import Config
 from message_ix_models.model.water.data.water_supply import map_basin_region_wat
 from message_ix_models.model.water.utils import (
     basin_mode,
@@ -165,7 +166,8 @@ def _compute_cooling_rates(input_cool: pd.DataFrame) -> pd.DataFrame:
 
 def _make_input_params(input_cool: pd.DataFrame, context: "Context") -> pd.DataFrame:
     """Generate input parameter DataFrame."""
-    commodity = "surfacewater" if context.nexus_set == "nexus" else "freshwater"
+    cfg = Config.from_context(context)
+    commodity = "surfacewater" if cfg.nexus_set == "nexus" else "freshwater"
 
     # Electricity input for parasitic demand
     electr = input_cool[input_cool["parasitic_electricity_demand_fraction"] > 0].copy()
@@ -363,11 +365,12 @@ def _impact_to_model_nodes(df_impact: pd.DataFrame, context: "Context") -> pd.Da
 
 def _make_capacity_factor(inp: pd.DataFrame, context: "Context") -> pd.DataFrame:
     """Generate capacity_factor parameter with optional climate impacts."""
+    cfg = Config.from_context(context)
     cap_fact = make_matched_dfs(inp, capacity_factor=1)["capacity_factor"]
     cap_fact["unit"] = "-"  # capacity_factor is dimensionless
     cap_fact = cap_fact.drop_duplicates().reset_index(drop=True)
 
-    if context.RCP == "no_climate":
+    if cfg.RCP == "no_climate":
         return cap_fact
 
     # Apply climate impacts on freshwater cooling
@@ -380,7 +383,7 @@ def _make_capacity_factor(inp: pd.DataFrame, context: "Context") -> pd.DataFrame
         impact_path = package_data_path(
             "water",
             "ppl_cooling_tech",
-            f"power_plant_cooling_impact_MESSAGE_{context.regions}_{context.RCP}.csv",
+            f"power_plant_cooling_impact_MESSAGE_{context.regions}_{cfg.RCP}.csv",
         )
     if not impact_path.exists():
         log.warning(f"No {impact_path.name}; no climate impact on cooling capacity")
@@ -409,7 +412,8 @@ def _make_capacity_factor(inp: pd.DataFrame, context: "Context") -> pd.DataFrame
 
 def _make_investment_cost(context: "Context") -> pd.DataFrame:
     """Generate inv_cost from cost projection tool."""
-    from message_ix_models.tools.costs.config import MODULE, Config
+    from message_ix_models.tools.costs.config import MODULE
+    from message_ix_models.tools.costs.config import Config as CostConfig
     from message_ix_models.tools.costs.projections import create_cost_projections
 
     excluded = _excluded_cooling_techs(context)
@@ -421,7 +425,7 @@ def _make_investment_cost(context: "Context") -> pd.DataFrame:
     # (e.g. R12_PAK), so use R12 cost projections as the compatible source.
     cost_node = energy_region_code(context)
 
-    cfg = Config(
+    cfg = CostConfig(
         module=MODULE.cooling,
         scenario=context.ssp,
         method="convergence" if is_basin_node_set(context) else "gdp",
@@ -440,7 +444,7 @@ def _make_investment_cost(context: "Context") -> pd.DataFrame:
     if not matched.empty:
         return matched
 
-    if getattr(context, "type_reg", None) == "country":
+    if Config.from_context(context).type_reg == "country":
         candidate_nodes = [
             n
             for n in sorted(scenario_nodes)
@@ -452,7 +456,7 @@ def _make_investment_cost(context: "Context") -> pd.DataFrame:
             }
             and not str(n).startswith("B")
         ]
-        local_node = getattr(context, "map_ISO_c", {}).get(context.regions)
+        local_node = Config.from_context(context).map_ISO_c.get(context.regions)
         target_node = local_node or (candidate_nodes[0] if candidate_nodes else None)
 
         if target_node:
@@ -689,7 +693,7 @@ def _add_nexus_params(
     results: dict, context: "Context", node_region: list, info
 ) -> None:
     """Add basin-region distribution for nexus mode."""
-    if context.nexus_set != "nexus":
+    if Config.from_context(context).nexus_set != "nexus":
         return
 
     df_sw = map_basin_region_wat(context)
@@ -937,7 +941,11 @@ def non_cooling_tec(context: "Context", scenario=None) -> dict[str, pd.DataFrame
 
     merged = output_data.merge(non_cool, on="technology", how="right").dropna()
 
-    commodity = "surfacewater" if context.nexus_set == "nexus" else "freshwater"
+    commodity = (
+        "surfacewater"
+        if Config.from_context(context).nexus_set == "nexus"
+        else "freshwater"
+    )
 
     inp = make_df(
         "input",

@@ -155,7 +155,10 @@ def water(scen, f: Flows) -> pd.DataFrame:
                                              "groundwater_basin": "Natural recharge"})
     parts.append(_rows(nat.assign(value=-nat["value"]), "node", "year", "water", "indicator", "MCM/yr"))
     city = dem[dem["commodity"].isin(CITY_DEMANDS)].copy()
-    city["indicator"] = "Demand: " + city["commodity"].map(CITY_DEMANDS)
+    # Without separate demands of unconnected users, urban_mw and rural_mw are totals
+    split = city["commodity"].isin(["urban_disconnected", "rural_disconnected"]).any()
+    labels = CITY_DEMANDS if split else {**CITY_DEMANDS, "urban_mw": "Cities", "rural_mw": "Villages"}
+    city["indicator"] = "Demand: " + city["commodity"].map(labels)
     parts.append(_rows(city, "node", "year", "water", "indicator", "MCM/yr"))
 
     out, inp, act = f.get("output"), f.get("input"), f.act

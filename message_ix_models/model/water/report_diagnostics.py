@@ -115,8 +115,8 @@ HYDRO_TECHS = ("hydro_hc", "hydro_lc")
 #: guessed from the commodity name, so an unexpected sign is still shown
 #: correctly (just with a generic label if the commodity is unrecognized).
 DEMAND_LABELS: dict[str, str] = {
-    "urban_mw": "urban connected demand",
-    "rural_mw": "rural connected demand",
+    "urban_mw": "urban demand",
+    "rural_mw": "rural demand",
     "industry_mw": "industry demand",
     "urban_disconnected": "urban disconnected demand",
     "rural_disconnected": "rural disconnected demand",
