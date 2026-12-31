@@ -230,10 +230,6 @@ intersphinx_mapping = {
     "sphinx": ("https://www.sphinx-doc.org/en/master", None),
 }
 
-if not _token and intersphinx_mapping["m-data"][1] is None:
-    # Without a token, the server returns a login page that Sphinx cannot read
-    intersphinx_mapping.pop("m-data")
-
 # -- Options for sphinx.ext.linkcode / ixmp.util.sphinx_linkcode_github ----------------
 
 linkcode_github_repo_slug = "iiasa/message-ix-models"
