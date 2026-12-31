@@ -233,8 +233,9 @@ def annual_yield_factor(context: "Context | None" = None) -> dict[str, float]:
     The sum of the crop coefficients over the growing months when
     ``annual_yield_from_crop_coef`` is on (see config.yaml), else 1.
     """
+    calib = yield_calibration(context)
     if not CONFIG.get("annual_yield_from_crop_coef", False):
-        return {c: 1.0 for c in CROPS}
+        return {c: calib.get(c, 1.0) for c in CROPS}
     s = crop_coefficients(context).groupby("crop")["ccf"].sum()
     missing = [c for c in CROPS if c not in s.index]
     if missing:
@@ -244,7 +245,22 @@ def annual_yield_factor(context: "Context | None" = None) -> dict[str, float]:
             f"annual_yield_from_crop_coef is on but crop_tech_data_{basin_code(context)}"
             f".csv has no crop_coef rows for {missing}"
         )
-    return {c: float(s[c]) for c in CROPS}
+    return {c: float(s[c]) * calib.get(c, 1.0) for c in CROPS}
+
+
+def _by_code(name: str, context: "Context | None") -> dict:
+    """Setting ``name`` for this basin code: ``context.<name>`` if set (``{}`` turns
+    it off), else config.yaml. The mapping is keyed by basin code."""
+    value = getattr(context, name, None)
+    if value is None:
+        value = CONFIG.get(name)
+    return (value or {}).get(basin_code(context)) or {}
+
+
+def yield_calibration(context: "Context | None" = None) -> dict[str, float]:
+    """Crop -> base-year multiplier on the irrigated and rainfed yield
+    (``crop_yield_calibration``, config.yaml). Constant over time."""
+    return {c: float(v) for c, v in _by_code("crop_yield_calibration", context).items()}
 
 
 def read_crop_food_demand(context: "Context") -> pd.DataFrame:
@@ -320,7 +336,30 @@ def read_historical_irrigation_withdrawals(context: "Context") -> pd.DataFrame:
         factor = [target.get(c, {}).get(t, total.get((c, t), 0)) / total[(c, t)] if total.get((c, t), 0) > 0
                   else 1.0 for c, t in zip(country, df["tec"])]
         df = df.assign(value=df["value"] * pd.Series(factor, index=df.index))
-    return df
+    return _split_canal_floor_by_province(df, context)
+
+
+def _split_canal_floor_by_province(df: pd.DataFrame, context: "Context") -> pd.DataFrame:
+    """Rescale the canal (sw) floor so that provinces get the published shares
+    (``canal_floor_province_shares``, config.yaml).
+
+    The total of the listed provinces is unchanged, and so is the split between
+    the nodes of one province. Provinces not listed (GB, AJK) and other countries
+    keep their values.
+    """
+    shares = _by_code("canal_floor_province_shares", context)
+    if not shares or df.empty:
+        return df
+    split = _read_crop_csv("irrigation_sw_gw_split", context)
+    prov = df["node"].map(split.set_index("BCU_name")["prov"])
+    mask = (df["tec"] == "irrigation_sw_diversion") & prov.isin(list(shares))
+    current = df[mask].groupby(prov[mask])["value"].sum()
+    missing = [p for p in shares if not current.get(p, 0) > 0]
+    if missing:
+        raise ValueError(f"canal_floor_province_shares: no canal water in {missing}")
+    norm = sum(shares.values())
+    factor = {p: current.sum() * v / norm / current[p] for p, v in shares.items()}
+    return df.assign(value=df["value"].where(~mask, df["value"] * prov.map(factor)))
 
 
 def read_emission_factor(context: "Context") -> pd.DataFrame:
