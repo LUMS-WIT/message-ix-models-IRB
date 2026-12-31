@@ -1,0 +1,2 @@
+# Store these small workbooks in git itself: a public fork cannot receive new LFS files
+*.xlsx -filter binary
