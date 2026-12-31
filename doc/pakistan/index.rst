@@ -22,7 +22,7 @@ You do not need to know MESSAGEix to begin.
      - ``mix-models multisector-pak``
    * - Time for one run
      - About one minute
-     - More than one hour
+     - Several minutes to more than one hour
    * - Status
      - Published
      - Under development

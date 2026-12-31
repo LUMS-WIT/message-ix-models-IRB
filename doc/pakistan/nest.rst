@@ -51,8 +51,12 @@ Then build, solve and report the model with 49 nodes:
 
 The scenario is saved as ``my_first_run_IRBP``. For the version with 24 nodes, leave out ``--set basin.code=IRBP``.
 
-Expect more than an hour. One recorded run took 27 minutes to build, 2 to calibrate, 23 to solve, 4 to report and 12 to export.
+The time depends on the computer. On an Apple laptop with 16 GB of memory, this model took about 5 minutes to build, calibrate and solve.
+An earlier recorded run took 52 minutes for the same steps, and 16 more to report and export.
 Close other programs, because the database and GAMS together can fill 16 GB of memory.
+
+.. note:: Food demand is not calibrated yet. Food that the basin cannot grow is imported at a high placeholder price,
+   and this price makes up almost all of the total cost. Do not use the total cost of a run with food demand as a result.
 
 .. _pak-nest-outputs:
 
