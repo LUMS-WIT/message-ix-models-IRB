@@ -19,7 +19,7 @@ You do not need to know MESSAGEix to begin.
      - 24 or 49 parts of the basin
    * - Command
      - ``mix-models pakistan energy``
-     - ``mix-models nest-pak``
+     - ``mix-models multisector-pak``
    * - Time for one run
      - About one minute
      - More than one hour

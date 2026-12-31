@@ -28,8 +28,8 @@ These commands do not build or solve anything. The first lists the input files a
 
 .. code-block:: bash
 
-   mix-models nest-pak --config my_nest.yaml --set basin.code=IRBP data
-   mix-models nest-pak --config my_nest.yaml --set basin.code=IRBP check
+   mix-models multisector-pak --config my_nest.yaml --set basin.code=IRBP data
+   mix-models multisector-pak --config my_nest.yaml --set basin.code=IRBP check
 
 The second should report ``0 required file(s) missing``.
 Options such as ``--config`` and ``--set`` go before the command name.
@@ -41,13 +41,13 @@ Build the national energy model once for each database:
 
 .. code-block:: bash
 
-   mix-models nest-pak --config my_nest.yaml build-energy
+   mix-models multisector-pak --config my_nest.yaml build-energy
 
 Then build, solve and report the model with 49 nodes:
 
 .. code-block:: bash
 
-   mix-models nest-pak --config my_nest.yaml --set basin.code=IRBP --set nexus.context.crop_demand_enabled=true run -s my_first_run
+   mix-models multisector-pak --config my_nest.yaml --set basin.code=IRBP --set nexus.context.crop_demand_enabled=true run -s my_first_run
 
 The scenario is saved as ``my_first_run_IRBP``. For the version with 24 nodes, leave out ``--set basin.code=IRBP``.
 
@@ -81,7 +81,7 @@ Each scenario has a folder in the ``output_dir`` of your settings file:
 Change a setting
 ================
 
-Every assumption is in :pak:`message_ix_models/project/nest_pakistan/config.yaml`, with a comment that explains it.
+Every assumption is in :pak:`message_ix_models/project/multisector_pak/config.yaml`, with a comment that explains it.
 Do not edit that file. Put what you want to change in your own file, or change one value for one run with ``--set``.
 
 .. list-table::
@@ -120,7 +120,7 @@ For example, a warmer climate for one run:
 
 .. code-block:: bash
 
-   mix-models nest-pak --config my_nest.yaml --set basin.code=IRBP --set nexus.rcp=7p0 run -s warm
+   mix-models multisector-pak --config my_nest.yaml --set basin.code=IRBP --set nexus.rcp=7p0 run -s warm
 
 The same in a file that you can keep with the outputs:
 
@@ -138,15 +138,15 @@ Change inputs without building again
 
 .. code-block:: bash
 
-   mix-models nest-pak --config my_nest.yaml --set basin.code=IRBP clone -s my_first_run_IRBP -t my_test_IRBP
+   mix-models multisector-pak --config my_nest.yaml --set basin.code=IRBP clone -s my_first_run_IRBP -t my_test_IRBP
 
 Edit the copy in Python, as in any `MESSAGEix scenario <https://docs.messageix.org/en/latest/tutorials.html>`__, and close the database.
 Then solve and compare:
 
 .. code-block:: bash
 
-   mix-models nest-pak --config my_nest.yaml --set basin.code=IRBP solve -s my_test_IRBP
-   mix-models nest-pak --config my_nest.yaml --set basin.code=IRBP compare -s my_first_run_IRBP -s my_test_IRBP
+   mix-models multisector-pak --config my_nest.yaml --set basin.code=IRBP solve -s my_test_IRBP
+   mix-models multisector-pak --config my_nest.yaml --set basin.code=IRBP compare -s my_first_run_IRBP -s my_test_IRBP
 
 All commands
 ============

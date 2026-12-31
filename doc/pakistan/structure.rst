@@ -196,7 +196,7 @@ Where the code and data are
    |   |       `-- report/          report in the IAMC format
    |   `-- water/                   water and land technologies
    |-- project/
-   |   `-- nest_pakistan/           the command "mix-models nest-pak"
+   |   `-- multisector_pak/         the command "mix-models multisector-pak"
    |       |-- config.yaml          every NEST-Indus setting
    |       |-- workflow.py          build and solve
    |       |-- calibration.py       repairs of conflicting inputs

@@ -36,12 +36,12 @@ Another river basin: NEST
 The basin is a setting, and most water and land inputs can be built from global data.
 National data are still needed for the energy model, irrigation withdrawals and canals.
 
-:pak:`message_ix_models/project/nest_pakistan/DATA_REQUIREMENTS.md` lists every file, its global source,
+:pak:`message_ix_models/project/multisector_pak/DATA_REQUIREMENTS.md` lists every file, its global source,
 the ten steps, and the code that is still specific to the Indus.
 To see which files a new basin lacks, replace ``XYZ`` with your basin code:
 
 .. code-block:: bash
 
-   mix-models nest-pak --config my_nest.yaml --set basin.code=XYZ data
+   mix-models multisector-pak --config my_nest.yaml --set basin.code=XYZ data
 
 If you adapt a model, please :doc:`tell us <contribute>` what you had to change.
