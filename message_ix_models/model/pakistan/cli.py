@@ -9,7 +9,8 @@ import click
 def cli():
     """Models of Pakistan's energy, water and land systems.
 
-    The water and land model of the Indus basin has its own command, nest-pak.
+    The water and land model of the Indus basin has its own command,
+    multisector-pak.
     """
 
 
