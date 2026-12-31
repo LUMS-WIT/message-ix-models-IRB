@@ -62,6 +62,44 @@ def region_node_map(context: "Context | None" = None) -> dict[str, str]:
     return dict(getattr(context, "region_node_map", None) or REGION_NODE_MAP)
 
 
+#: Region codes of the global models, whose nodes are named ``<code>_<REGION>``.
+GLOBAL_CODES = ("R11", "R12", "R14", "R32", "RCP")
+
+
+def is_basin_node_set(context: "Context") -> bool:
+    """True for river-basin node sets (IRB, IRBP, ...), False for global and country
+    models. Behaviour introduced for the Indus models is limited to the former, so
+    that the existing regions (R11, R12, ZMB, ...) build as before.
+    """
+    return (
+        getattr(context, "type_reg", None) != "country"
+        and getattr(context, "regions", None) not in GLOBAL_CODES
+    )
+
+
+def parent_region_node(region: pd.Series, context: "Context") -> pd.Series:
+    """MESSAGEix node of each delineation ``REGION`` in `region`.
+
+    - Country models: the country node, ``context.map_ISO_c[context.regions]``.
+    - Global models (:data:`GLOBAL_CODES`): ``AFR`` -> ``R12_AFR``.
+    - River-basin node sets (IRB, IRBP, ...): the name itself, except for those in
+      :func:`region_node_map` (``PAKISTAN`` -> ``R12_PAK``).
+    """
+    if getattr(context, "type_reg", None) == "country":
+        return pd.Series(context.map_ISO_c[context.regions], index=region.index)
+    if context.regions in GLOBAL_CODES:
+        return f"{context.regions}_" + region.astype(str)
+    return region.replace(region_node_map(context))
+
+
+def basin_mode(bcu_name: pd.Series, context: "Context") -> pd.Series:
+    """Mode of each basin: ``M1|AFR``, or ``M1_PAKISTAN`` in a river-basin node set."""
+    name = bcu_name.astype(str)
+    if is_basin_node_set(context):
+        name = name.str.replace("|", "_", regex=False)
+    return "M" + name
+
+
 def read_cooling_cost_shares(context: "Context") -> pd.DataFrame:
     """Read ``cooltech_cost_and_shares_*.csv`` for this run.
 
@@ -142,13 +180,7 @@ def basin_region_map(context: Context) -> pd.DataFrame:
     valid_basins = getattr(context, "valid_basins", None)
     if valid_basins:
         df_node = df_node[df_node["BCU_name"].isin(valid_basins)]
-    df_node = df_node.assign(
-        region=(
-            context.map_ISO_c[context.regions]
-            if getattr(context, "type_reg", "global") == "country"
-            else df_node["REGION"].replace(region_node_map(context))
-        )
-    )
+    df_node = df_node.assign(region=parent_region_node(df_node["REGION"], context))
     return df_node.set_index("BCU_name")
 
 

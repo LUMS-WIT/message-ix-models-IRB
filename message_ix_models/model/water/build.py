@@ -10,7 +10,13 @@ from message_ix_models.model import build
 from message_ix_models.model.structure import get_codes
 from message_ix_models.util import broadcast, package_data_path
 
-from .utils import filter_basins_by_region, read_config
+from .utils import (
+    basin_mode,
+    filter_basins_by_region,
+    is_basin_node_set,
+    parent_region_node,
+    read_config,
+)
 
 log = logging.getLogger(__name__)
 
@@ -715,8 +721,6 @@ def map_basin(context: Context) -> Mapping[str, ScenarioInfo]:
     water sector regions for the nexus module.
     The nomenclature for basin names is <basin_id>|<MESSAGEregion> such as R1|AFR
     """
-    #context = read_config()
-
     add = ScenarioInfo()
 
     require = ScenarioInfo()
@@ -742,18 +746,8 @@ def map_basin(context: Context) -> Mapping[str, ScenarioInfo]:
     # basin in a multi-basin region into one technology/mode and breaks
     # share_mode_up (SHARE_CONSTRAINT_MODE_UP reduces to ACT <= share*ACT,
     # infeasible for any share < 1 once there is only one mode).
-    df["clean_basin"] = df["BCU_name"].apply(lambda x: str(x).replace("|", "_"))
-
-    # ✅ Use CLEAN names for nodes
     df["node"] = "B" + df["BCU_name"].astype(str)
-    df["mode"] = "M" + df["clean_basin"]
-
-    # Region mapping
-    df["region"] = (
-        context.map_ISO_c[context.regions]
-        if context.type_reg == "country"
-        else df["REGION"]
-    )
+    df["mode"] = basin_mode(df["BCU_name"], context)
 
     results["node"] = df["node"]
     results["mode"] = df["mode"]
@@ -761,9 +755,7 @@ def map_basin(context: Context) -> Mapping[str, ScenarioInfo]:
     # Translate CSV REGION names to MESSAGEix node IDs where they differ.
     # IRB.yaml uses R12_PAK (not PAKISTAN) as the Pakistan region node,
     # so the CSV value "PAKISTAN" must be mapped before building map_node.
-    from .utils import region_node_map
-
-    df["node_parent_region"] = df["REGION"].replace(region_node_map(context))
+    df["node_parent_region"] = parent_region_node(df["REGION"], context)
 
     # map nodes as per dimensions
     df1 = pd.DataFrame({"node_parent": df["node_parent_region"], "node": df["node"]})
@@ -822,50 +814,53 @@ def main(context: Context, scenario, **options):
             f"Water build failed during get_spec in "
             f"message_ix_models.model.water.build: {type(e).__name__}: {e}"
         ) from e
-    scenario.check_out()
-    # 🔥 STEP 1: Collect ALL technologies from spec1 (raw)
-    all_techs = set()
+    if is_basin_node_set(context):
+        # Existing regions use the specification as is: the name mapping below turns
+        # e.g. "bio_hpl__air" in the "remove" set into its parent "bio_hpl".
+        scenario.check_out()
+        # 🔥 STEP 1: Collect ALL technologies from spec1 (raw)
+        all_techs = set()
 
-    for section in ["add", "require", "remove"]:
-        if "technology" in spec1[section].set:
-            all_techs.update(spec1[section].set["technology"])
-
-        for df in spec1[section].par.values():
-            if hasattr(df, "columns") and "technology" in df.columns:
-                all_techs.update(df["technology"].astype(str).unique())
-
-    # 🔥 STEP 2: Register them in scenario BEFORE apply_spec
-    existing = set(scenario.set("technology"))
-
-    for tech in all_techs:
-        if tech not in existing:
-            scenario.add_set("technology", tech)
-
-    # 🔥 STEP 3: CLEAN + MAP technologies
-    def clean_spec_technologies(spec):
-
-        def map_tech(t):
-            return str(t).split("__")[0]
-
-        # --- CLEAN SETS ---
         for section in ["add", "require", "remove"]:
-            if "technology" in spec[section].set:
-                spec[section].set["technology"] = [
-                    map_tech(t) for t in spec[section].set["technology"]
-                ]
+            if "technology" in spec1[section].set:
+                all_techs.update(spec1[section].set["technology"])
 
-        # --- CLEAN PARAMETERS ---
-        for section in ["add", "require", "remove"]:
-            for par_name, df in spec[section].par.items():
+            for df in spec1[section].par.values():
                 if hasattr(df, "columns") and "technology" in df.columns:
-                    df = df.copy()
-                    df["technology"] = df["technology"].apply(map_tech)
-                    spec[section].par[par_name] = df
+                    all_techs.update(df["technology"].astype(str).unique())
 
-        return spec
+        # 🔥 STEP 2: Register them in scenario BEFORE apply_spec
+        existing = set(scenario.set("technology"))
 
-    # 🔥 APPLY CLEANING
-    spec1 = clean_spec_technologies(spec1)
+        for tech in all_techs:
+            if tech not in existing:
+                scenario.add_set("technology", tech)
+
+        # 🔥 STEP 3: CLEAN + MAP technologies
+        def clean_spec_technologies(spec):
+
+            def map_tech(t):
+                return str(t).split("__")[0]
+
+            # --- CLEAN SETS ---
+            for section in ["add", "require", "remove"]:
+                if "technology" in spec[section].set:
+                    spec[section].set["technology"] = [
+                        map_tech(t) for t in spec[section].set["technology"]
+                    ]
+
+            # --- CLEAN PARAMETERS ---
+            for section in ["add", "require", "remove"]:
+                for par_name, df in spec[section].par.items():
+                    if hasattr(df, "columns") and "technology" in df.columns:
+                        df = df.copy()
+                        df["technology"] = df["technology"].apply(map_tech)
+                        spec[section].par[par_name] = df
+
+            return spec
+
+        # 🔥 APPLY CLEANING
+        spec1 = clean_spec_technologies(spec1)
 
     # =========================
     # 3. Apply structure + data

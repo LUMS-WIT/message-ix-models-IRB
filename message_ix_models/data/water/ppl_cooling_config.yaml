@@ -45,9 +45,13 @@ excluded_cooling_techs:
   - mw_ppl
   - nuc_fbr
   - nuc_htemp
+
+# As above, only for river-basin node sets (IRB, IRBP).
+excluded_cooling_techs_basin:
   - bio_ppl
 
-# Technologies to exclude from non-cooling water linkage.
+# Technologies to exclude from non-cooling water linkage, only for river-basin
+# node sets (IRB, IRBP).
 excluded_non_cooling_techs:
   - ref_hil
   - ref_lol

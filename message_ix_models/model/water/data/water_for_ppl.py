@@ -11,8 +11,11 @@ from message_ix import make_df
 from message_ix_models import Context
 from message_ix_models.model.water.data.water_supply import map_basin_region_wat
 from message_ix_models.model.water.utils import (
+    basin_mode,
     energy_region_code,
     get_vintage_and_active_years,
+    is_basin_node_set,
+    parent_region_node,
     read_cooling_cost_shares,
     region_node_map,
 )
@@ -32,6 +35,14 @@ log = logging.getLogger(__name__)
 _CONFIG_PATH = package_data_path("water", "ppl_cooling_config.yaml")
 with open(_CONFIG_PATH) as f:
     CONFIG = yaml.safe_load(f)
+
+
+def _excluded_cooling_techs(context: "Context") -> set[str]:
+    """Parent technologies without cooling variants, for this kind of model."""
+    excluded = set(CONFIG.get("excluded_cooling_techs", []))
+    if is_basin_node_set(context):
+        excluded |= set(CONFIG.get("excluded_cooling_techs_basin", []))
+    return excluded
 
 
 def _load_scenario_and_cooling_data(
@@ -59,26 +70,17 @@ def _load_scenario_and_cooling_data(
     # FIXME Derive node_region from scenario/codelist rather than basin CSV
     df_node = pd.read_csv(basin_path)
     df_node["node"] = "B" + df_node["BCU_name"].astype(str)
-    # Keep full BCU_name so basins within one region get distinct modes
-    # (splitting to the region suffix collapses all basins in a region
-    # onto one mode, see build.py clean_basin comment).
-    df_node["clean_basin"] = df_node["BCU_name"].astype(str).str.replace("|", "_", regex=False)
-    df_node["mode"] = "M" + df_node["clean_basin"]
-    # df_node["region"] = (
-    #     context.map_ISO_c[context.regions]
-    #     if context.type_reg == "country"
-    #     else f"{context.regions}_" + df_node["REGION"].astype(str)
-    # )
-    # Map raw CSV REGION names to MESSAGEix node IDs (must match IRB.yaml / build.py)
-    df_node["region"] = df_node["REGION"].replace(region_node_map(context))
+    # Full BCU_name, so that basins within one region get distinct modes
+    df_node["mode"] = basin_mode(df_node["BCU_name"], context)
+    df_node["region"] = parent_region_node(df_node["REGION"], context)
     node_region = df_node["region"].unique()
 
     # Load cooling technology specs
     cooling_df = pd.read_csv(tech_perf_path)
     cooling_df = cooling_df[cooling_df["technology_group"] == "cooling"].copy()
     cooling_df["parent_tech"] = cooling_df["technology_name"].str.split("__").str[0]
-    excluded = set(CONFIG.get("excluded_cooling_techs", []))
-    if excluded:
+    excluded = _excluded_cooling_techs(context)
+    if excluded and is_basin_node_set(context):
         cooling_df = cooling_df[~cooling_df["parent_tech"].isin(excluded)].copy()
 
     # Get scenario and parent tech parameters
@@ -347,6 +349,8 @@ def _impact_to_model_nodes(df_impact: pd.DataFrame, context: "Context") -> pd.Da
     nmap.update({k: v for k, v in region_node_map(context).items()})
     df = df_impact.copy()
     df["node"] = df["node"].astype(str).map(lambda n: nmap.get(n, nmap.get(n.lower(), n)))
+    if not is_basin_node_set(context):
+        return df
     cols = ["2025s", "2050s", "2070s"]
     ok = df[cols].gt(0).all(axis=1) & df[cols].le(1.5).all(axis=1)
     if (~ok).any():
@@ -408,7 +412,7 @@ def _make_investment_cost(context: "Context") -> pd.DataFrame:
     from message_ix_models.tools.costs.config import MODULE, Config
     from message_ix_models.tools.costs.projections import create_cost_projections
 
-    excluded = CONFIG["excluded_cooling_techs"]
+    excluded = _excluded_cooling_techs(context)
     techs_to_remove = [
         f"{t}{suffix}" for t in excluded for suffix in CONFIG["cooling_suffixes"]
     ]
@@ -420,7 +424,7 @@ def _make_investment_cost(context: "Context") -> pd.DataFrame:
     cfg = Config(
         module=MODULE.cooling,
         scenario=context.ssp,
-        method="convergence",
+        method="convergence" if is_basin_node_set(context) else "gdp",
         node=cost_node,
     )
     cost_proj = create_cost_projections(cfg)
@@ -907,7 +911,7 @@ def non_cooling_tec(context: "Context", scenario=None) -> dict[str, pd.DataFrame
     is_fresh = df["water_supply_type"] == "freshwater_supply"
     non_cool = df[is_non_cool & is_fresh].copy()
     excluded = set(CONFIG.get("excluded_non_cooling_techs", []))
-    if excluded:
+    if excluded and is_basin_node_set(context):
         non_cool = non_cool[~non_cool["technology_name"].isin(excluded)].copy()
     non_cool.rename(columns={"technology_name": "technology"}, inplace=True)
 

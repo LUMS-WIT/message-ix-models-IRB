@@ -124,7 +124,7 @@ def add_par_data(
 
         # Work around iiasa/ixmp#425
         values["unit"] = values["unit"].str.replace("^$", "-", regex=True)
-        
+
         try:
             scenario.add_par(par_name, values)
         except Exception:  # pragma: no cover

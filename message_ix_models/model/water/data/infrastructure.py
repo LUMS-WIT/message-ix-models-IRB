@@ -15,9 +15,11 @@ from message_ix_models.model.water.utils import (
     KM3_TO_MCM,
     USD_M3DAY_TO_USD_MCM,
     GWa_KM3_TO_GWa_MCM,
+    basin_mode,
     get_vintage_and_active_years,
+    is_basin_node_set,
     kWh_m3_TO_GWa_MCM,
-    region_node_map,
+    parent_region_node,
 )
 from message_ix_models.util import (
     broadcast,
@@ -290,18 +292,9 @@ def add_infrastructure_techs(context: "Context") -> dict[str, pd.DataFrame]:
 
     # Assigning proper nomenclature
     df_node["node"] = "B" + df_node["BCU_name"].astype(str)
-    # Keep full BCU_name so basins within one region get distinct modes
-    # (splitting to the region suffix collapses all basins in a region
-    # onto one mode, see build.py clean_basin comment).
-    df_node["clean_basin"] = df_node["BCU_name"].astype(str).str.replace("|", "_", regex=False)
-    df_node["mode"] = "M" + df_node["clean_basin"]
-    # df_node["region"] = (
-    #     context.map_ISO_c[context.regions]
-    #     if context.type_reg == "country"
-    #     else f"{context.regions}_" + df_node["REGION"].astype(str)
-    # )
-    # Map raw CSV REGION names to MESSAGEix node IDs (must match IRB.yaml / build.py)
-    df_node["region"] = df_node["REGION"].replace(region_node_map(context))
+    # Full BCU_name, so that basins within one region get distinct modes
+    df_node["mode"] = basin_mode(df_node["BCU_name"], context)
+    df_node["region"] = parent_region_node(df_node["REGION"], context)
 
     # Reading water distribution mapping from csv
     path = package_data_path("water", "infrastructure", "water_distribution.csv")
@@ -844,17 +837,9 @@ def add_desalination(context: "Context") -> dict[str, pd.DataFrame]:
 
     # Assigning proper nomenclature
     df_node["node"] = "B" + df_node["BCU_name"].astype(str)
-    # Keep full BCU_name so basins within one region get distinct modes
-    # (splitting to the region suffix collapses all basins in a region
-    # onto one mode, see build.py clean_basin comment).
-    df_node["clean_basin"] = df_node["BCU_name"].astype(str).str.replace("|", "_", regex=False)
-    df_node["mode"] = "M" + df_node["clean_basin"]
-    # Map raw CSV REGION names to MESSAGEix node IDs (must match IRB.yaml / build.py)
-    df_node["region"] = (
-        context.map_ISO_c[context.regions]
-        if context.type_reg == "country"
-        else df_node["REGION"].replace(region_node_map(context))
-    )
+    # Full BCU_name, so that basins within one region get distinct modes
+    df_node["mode"] = basin_mode(df_node["BCU_name"], context)
+    df_node["region"] = parent_region_node(df_node["REGION"], context)
 
     # Filter to basins that exist after filtering
     df_hist = df_hist[df_hist["BCU_name"].isin(context.valid_basins)]
@@ -943,9 +928,10 @@ def add_desalination(context: "Context") -> dict[str, pd.DataFrame]:
     bound_up = bound_up[bound_up["year_act"] >= firstyear]
     # Every node and model year gets a bound: extract_salinewater_basin exists at
     # every node, so a missing (node, year) would mean unlimited saline extraction.
-    bound_up = _complete_desal_bound(
-        bound_up, df_node["node"], [y for y in info.Y if y >= firstyear]
-    )
+    if is_basin_node_set(context):
+        bound_up = _complete_desal_bound(
+            bound_up, df_node["node"], [y for y in info.Y if y >= firstyear]
+        )
 
     results["bound_total_capacity_up"] = bound_up
     # Investment costs

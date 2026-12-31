@@ -46,7 +46,7 @@ import pandas as pd
 from message_ix import make_df
 
 from message_ix_models import Context
-from message_ix_models.model.water.utils import region_node_map
+from message_ix_models.model.water.utils import basin_mode, parent_region_node
 from message_ix_models.util import broadcast, package_data_path
 
 
@@ -81,18 +81,9 @@ def add_irr_structure(context: "Context") -> dict[str, pd.DataFrame]:
 
     # Assigning proper nomenclature
     df_node["node"] = "B" + df_node["BCU_name"].astype(str)
-    # Keep full BCU_name so basins within one region get distinct modes
-    # (splitting to the region suffix collapses all basins in a region
-    # onto one mode, see build.py clean_basin comment).
-    df_node["clean_basin"] = df_node["BCU_name"].astype(str).str.replace("|", "_", regex=False)
-    df_node["mode"] = "M" + df_node["clean_basin"]
-    # df_node["region"] = (
-    #     context.map_ISO_c[context.regions]
-    #     if context.type_reg == "country"
-    #     else f"{context.regions}_" + df_node["REGION"].astype(str)
-    # )
-    # Map raw CSV REGION names to MESSAGEix node IDs (must match IRB.yaml / build.py)
-    df_node["region"] = df_node["REGION"].replace(region_node_map(context))
+    # Full BCU_name, so that basins within one region get distinct modes
+    df_node["mode"] = basin_mode(df_node["BCU_name"], context)
+    df_node["region"] = parent_region_node(df_node["REGION"], context)
     # Reference to the water configuration
     info = context["water build info"]
 

@@ -13,9 +13,11 @@ from message_ix_models.model.water.utils import (
     KM3_TO_MCM,
     USD_KM3_TO_USD_MCM,
     GWa_KM3_TO_GWa_MCM,
+    basin_mode,
     filter_basins_by_region,
     get_vintage_and_active_years,
-    region_node_map,
+    is_basin_node_set,
+    parent_region_node,
 )
 from message_ix_models.util import (
     broadcast,
@@ -112,10 +114,8 @@ def map_basin_region_wat(context: "Context") -> pd.DataFrame:
         # Filter df_sw to matching positional rows, then reset both indices
         df_sw = df_sw.iloc[valid_indices].reset_index(drop=True)
         df_sw["BCU_name"] = df_x["BCU_name"]
-        df_sw["MSGREG"] = (
-            context.map_ISO_c[context.regions]
-            if context.type_reg == "country"
-            else df_sw["BCU_name"].str.split("|").str[-1]
+        df_sw["MSGREG"] = parent_region_node(
+            df_sw["BCU_name"].str.split("|").str[-1], context
         )
 
         df_sw = df_sw.set_index(["MSGREG", "BCU_name"])
@@ -125,10 +125,7 @@ def map_basin_region_wat(context: "Context") -> pd.DataFrame:
         df_sw.reset_index(level=0, drop=True, inplace=True)
         df_sw.reset_index(inplace=True)
         df_sw["Region"] = "B" + df_sw["BCU_name"].astype(str)
-        # Keep full BCU_name so basins within one region get distinct modes
-        # (splitting to the region suffix collapses all basins in a region
-        # onto one mode, see build.py clean_basin comment).
-        df_sw["Mode"] = "M" + df_sw["BCU_name"].astype(str).str.replace("|", "_", regex=False)
+        df_sw["Mode"] = basin_mode(df_sw["BCU_name"], context)
         df_sw.drop(columns=["BCU_name"], inplace=True)
         df_sw.set_index(["MSGREG", "Region", "Mode"], inplace=True)
         if df_sw.empty or df_sw.shape[1] == 0:
@@ -167,12 +164,9 @@ def map_basin_region_wat(context: "Context") -> pd.DataFrame:
         df_sw = df_sw.iloc[valid_indices].reset_index(drop=True)
         df_sw["BCU_name"] = df_x["BCU_name"]
 
-        #df_sw["MSGREG"] = (
-        #    context.map_ISO_c[context.regions]
-         #   if context.type_reg == "country"
-          #  else f"{context.regions}_" + df_sw["BCU_name"].str.split("|").str[-1]
-        #)
-        df_sw["MSGREG"] = df_sw["BCU_name"].str.split("|").str[-1]
+        df_sw["MSGREG"] = parent_region_node(
+            df_sw["BCU_name"].str.split("|").str[-1], context
+        )
         df_sw = df_sw.set_index(["MSGREG", "BCU_name"])
         df_sw.drop(columns="Unnamed: 0", inplace=True)
 
@@ -181,10 +175,7 @@ def map_basin_region_wat(context: "Context") -> pd.DataFrame:
         df_sw.reset_index(level=0, drop=True, inplace=True)
         df_sw.reset_index(inplace=True)
         df_sw["Region"] = "B" + df_sw["BCU_name"].astype(str)
-        # Keep full BCU_name so basins within one region get distinct modes
-        # (splitting to the region suffix collapses all basins in a region
-        # onto one mode, see build.py clean_basin comment).
-        df_sw["Mode"] = "M" + df_sw["BCU_name"].astype(str).str.replace("|", "_", regex=False)
+        df_sw["Mode"] = basin_mode(df_sw["BCU_name"], context)
         df_sw.drop(columns=["BCU_name"], inplace=True)
         df_sw.set_index(["MSGREG", "Region", "Mode"], inplace=True)
         if df_sw.empty or df_sw.shape[1] == 0:
@@ -197,10 +188,6 @@ def map_basin_region_wat(context: "Context") -> pd.DataFrame:
         df_sw["time"] = pd.DatetimeIndex(df_sw["date"]).month
         df_sw = df_sw[df_sw["year"].isin(info.Y)]
         df_sw.reset_index(drop=True, inplace=True)
-
-    # Map raw region names extracted from BCU_name to MESSAGEix node IDs.
-    # MSGREG is used as node_share in share_mode_up — must be a valid node.
-    df_sw["MSGREG"] = df_sw["MSGREG"].replace(region_node_map(context))
 
     return df_sw
 
@@ -251,18 +238,9 @@ def add_water_supply(context: "Context") -> dict[str, pd.DataFrame]:
 
     # Assigning proper nomenclature
     df_node["node"] = "B" + df_node["BCU_name"].astype(str)
-    # Keep full BCU_name so basins within one region get distinct modes
-    # (splitting to the region suffix collapses all basins in a region
-    # onto one mode, see build.py clean_basin comment).
-    df_node["clean_basin"] = df_node["BCU_name"].astype(str).str.replace("|", "_", regex=False)
-    df_node["mode"] = "M" + df_node["clean_basin"]
-    # df_node["region"] = (
-    #     context.map_ISO_c[context.regions]
-    #     if context.type_reg == "country"
-    #     else f"{context.regions}_" + df_node["REGION"].astype(str)
-    # )
-    # Map raw CSV REGION names to MESSAGEix node IDs (must match IRB.yaml / build.py)
-    df_node["region"] = df_node["REGION"].replace(region_node_map(context))
+    # Full BCU_name, so that basins within one region get distinct modes
+    df_node["mode"] = basin_mode(df_node["BCU_name"], context)
+    df_node["region"] = parent_region_node(df_node["REGION"], context)
 
     # Storing the energy MESSAGE region names
     node_region = df_node["region"].unique()
@@ -271,11 +249,7 @@ def add_water_supply(context: "Context") -> dict[str, pd.DataFrame]:
     FILE1 = f"gw_energy_intensity_depth_{context.regions}.csv"
     PATH1 = package_data_path("water", "availability", FILE1)
     df_gwt = _align_to_nodes(pd.read_csv(PATH1), df_node, full_order, FILE1)
-    df_gwt["region"] = (
-        context.map_ISO_c[context.regions]
-        if context.type_reg == "country"
-        else df_gwt["REGION"].astype(str)
-    )
+    df_gwt["region"] = parent_region_node(df_gwt["REGION"], context)
 
     # reading groundwater energy intensity data
     FILE2 = f"historical_new_cap_gw_sw_km3_year_{context.regions}.csv"
@@ -802,11 +776,12 @@ def add_water_supply(context: "Context") -> dict[str, pd.DataFrame]:
             unit="MCM/year",
         ).pipe(broadcast, time=pd.Series(sub_time))  # same `time` as growth_activity_up
         hist_act_sw = hist_act_sw[hist_act_sw["value"] > 0]
-        results["historical_activity"] = (
-            pd.concat([results["historical_activity"], hist_act_sw])
-            if "historical_activity" in results
-            else hist_act_sw
-        )
+        if is_basin_node_set(context):
+            results["historical_activity"] = (
+                pd.concat([results["historical_activity"], hist_act_sw])
+                if "historical_activity" in results
+                else hist_act_sw
+            )
 
         # output data frame linking water supply to energy dummy technology
         output_df = pd.concat(
