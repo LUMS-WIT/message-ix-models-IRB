@@ -1,5 +1,6 @@
 import pytest
 
+from message_ix_models.model.water.config import Config
 from message_ix_models.model.water.data.crops.common import CROPS, crop_land_commodity, crop_yield_commodity
 from message_ix_models.model.water.data.crops.rainfed import (
     GENERIC_LAND_COMMODITY,
@@ -96,7 +97,7 @@ def test_add_rainfed_techs(water_context, water_scenario, assert_message_params)
 
 
 def test_add_rainfed_techs_no_valid_basins(water_context, water_scenario):
-    water_context.valid_basins = set()
+    Config.from_context(water_context).valid_basins = set()
     assert add_rainfed_techs(water_context) == {}
 
 

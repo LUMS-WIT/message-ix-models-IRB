@@ -1,10 +1,9 @@
 """Baseline v4 switches: canal floor split by province, base-year yields."""
 
-from types import SimpleNamespace
-
 import pytest
 
 from message_ix_models.model.water.data.crops import common
+from message_ix_models.tests.model.water.conftest import FakeContext
 
 
 def _sw(ctx):
@@ -15,8 +14,8 @@ def _sw(ctx):
 
 
 def test_canal_floor_split():
-    new = _sw(SimpleNamespace(regions="IRBP"))
-    old = _sw(SimpleNamespace(regions="IRBP", canal_floor_province_shares={}))
+    new = _sw(FakeContext(regions="IRBP"))
+    old = _sw(FakeContext(regions="IRBP", canal_floor_province_shares={}))
     sw, gw = "irrigation_sw_diversion", "irrigation_gw_diversion"
     provs = ["PB", "SD", "KP", "BA"]
     total = new[sw][provs].sum()
@@ -30,8 +29,8 @@ def test_canal_floor_split():
 
 
 def test_yield_calibration():
-    new = common.annual_yield_factor(SimpleNamespace(regions="IRBP"))
-    old = common.annual_yield_factor(SimpleNamespace(regions="IRBP", crop_yield_calibration={}))
+    new = common.annual_yield_factor(FakeContext(regions="IRBP"))
+    old = common.annual_yield_factor(FakeContext(regions="IRBP", crop_yield_calibration={}))
     ratio = {c: new[c] / old[c] for c in new}
     assert ratio.pop("wheat") == pytest.approx(0.782)
     assert ratio.pop("maize") == pytest.approx(1.544)
@@ -40,6 +39,6 @@ def test_yield_calibration():
 
 
 def test_irb_unchanged():
-    ctx = SimpleNamespace(regions="IRB")
+    ctx = FakeContext(regions="IRB")
     assert common.yield_calibration(ctx) == {}
     assert common._by_code("canal_floor_province_shares", ctx) == {}

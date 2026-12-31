@@ -23,7 +23,7 @@ Topic: irrigation withdrawals & canals. Status: SCOPING ONLY (2026-12-11). Nothi
    114-128 km3), which is the right level because the floor acts on diversion at the source. The gw
    target of 67 is ~1.6x Cheema's Pakistan value. See section 8.
 3. **`basin_irrigation_transfers_IRB.csv` is never read by the model.** Only `build_crop_data_IRB.py`
-   and the `nest-pak data` list (`basin_data.py:131`) mention it. In the R model it was PCR-GLOBWB
+   and the `multisector-pak data` list (`basin_data.py:131`) mention it. In the R model it was PCR-GLOBWB
    (Wada) irrigation withdrawal in canal-served cells *outside* the IRB footprint, credited to the
    nearest Pakistani PID: PAK_10 22.6, PAK_4 14.3, PAK_5 8.2 km3/yr (45.0 km3). The two IND_4 rows are
    the Indira Gandhi canal (138 m3/s) and Sutlej-Yamuna Link (136 m3/s) exports, ~4.3 km3/yr each.
@@ -51,7 +51,7 @@ Topic: irrigation withdrawals & canals. Status: SCOPING ONLY (2026-12-11). Nothi
 | `crops/irrigation_demand_growth_IRB.csv` | `..._IRBP.csv` | `region,year,demand_index`, region = REGION group, annual 2010-2060, 1.0 at 2015 | 306 | only if `irrigation_floor_growth: true` (it is false, `config.yaml:68`) |
 | `crops/irrigation_electricity_fraction_IRB.csv` | `..._IRBP.csv` | `node,fraction` (grid-electric share of pumping) | 24 | **no** (only `basin_data.py:128`). The values 0.15 for ids 1-5, 12, 21, 23, 24 look like a default fill |
 | `crops/irr_tech_data_IRB.csv` | `..._IRBP.csv` | `irr_tech,par,time,unit,value`, not node-keyed (7 methods x 8 pars) | 56 | yes (`common.read_irr_tech_data`) -> copy as is |
-| `monthly/irrigation_monthly_IRB.csv` | `..._IRBP.csv` | `source,node,year,month,value,share,unit`, value in **MCM per month**. Three sources: historical canal / tubewell withdrawal (year NaN) and crop water requirement x 2015 irrigated area (years 2010..2060) | 1960 | reference only (`project/nest_pakistan/monthly_data.py:94`) |
+| `monthly/irrigation_monthly_IRB.csv` | `..._IRBP.csv` | `source,node,year,month,value,share,unit`, value in **MCM per month**. Three sources: historical canal / tubewell withdrawal (year NaN) and crop water requirement x 2015 irrigated area (years 2010..2060) | 1960 | reference only (`project/multisector_pak/monthly_data.py:94`) |
 | `network/basin_links_IRBP.csv` (canal rows) | same (exists) | `from_basin,to_basin,link_type,name,distance_km,existing_capacity,capacity_unit,bidirectional,source`, capacity in **MCM/year** (= m3/s x 31.536) | 20 `canal_conv`: 10 link canals with capacity, 10 blank | yes: `network.py:141-200, 263-508` |
 
 ## 2. How the IRB files were built (scripts, raw sources, known bugs)

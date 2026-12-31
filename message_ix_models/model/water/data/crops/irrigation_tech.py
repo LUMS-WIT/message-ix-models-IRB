@@ -227,6 +227,7 @@ import logging
 import pandas as pd
 from message_ix import make_df
 
+from message_ix_models.model.water.config import Config
 from message_ix_models import Context, ScenarioInfo
 from message_ix_models.model.water.utils import (
     get_vintage_and_active_years,
@@ -277,7 +278,7 @@ def irrigation_technology_names(context: "Context") -> list[str]:
     Registers all 63 (7 methods x 9 crops) regardless of per-basin data
     coverage -- matches :func:`.land.crop_technology_names`'s convention.
     """
-    valid_basins = getattr(context, "valid_basins", None) or set()
+    valid_basins = Config.from_context(context).valid_basins or set()
     if not (basins_with_crop_data(context) & set(valid_basins)):
         return []
     return [irr_tech_name(m, c) for m in IRRIGATION_METHODS for c in CROPS]
@@ -323,7 +324,7 @@ def irrigation_floor_mode(context: "Context") -> str:
 def irrigation_relation_names(context: "Context") -> list[str]:
     """One ``hist_irr_withdrawal_<basin>`` relation per valid basin --
     see module docstring's "Demand-pull" section."""
-    valid_basins = set(getattr(context, "valid_basins", None) or set()) & basins_with_crop_data(context)
+    valid_basins = set(Config.from_context(context).valid_basins or set()) & basins_with_crop_data(context)
     return [f"hist_irr_withdrawal_{_sanitize(b)}" for b in sorted(valid_basins)]
 
 
@@ -341,13 +342,13 @@ def add_irrigation_techs(context: "Context") -> dict[str, pd.DataFrame]:
         Keys are MESSAGE parameter names such as 'input', 'output',
         'relation_activity'.
     """
-    valid_basins = set(getattr(context, "valid_basins", None) or set()) & basins_with_crop_data(context)
+    valid_basins = set(Config.from_context(context).valid_basins or set()) & basins_with_crop_data(context)
     if not valid_basins:
         return {}
 
     scen = context.get_scenario()
     scenario_info = ScenarioInfo(scen)
-    sub_time = pd.Series(context.time)
+    sub_time = pd.Series(Config.from_context(context).time)
     firstyear = scen.firstmodelyear
     field_eff = CONFIG["field_efficiency_conv"]
 

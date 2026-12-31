@@ -6,10 +6,7 @@ from abc import ABC, abstractmethod
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, fields
 from datetime import datetime
-from enum import Enum, Flag, auto
-
-# TODO Remove when Python 3.10 is no longer supported
-from enum import EnumMeta as EnumType
+from enum import Enum, EnumType, Flag, auto
 from functools import cache
 from importlib.metadata import version
 from itertools import chain
@@ -34,7 +31,7 @@ if TYPE_CHECKING:
     import pint
     from genno import Computer, Key
     from sdmx.message import StructureMessage
-    from sdmx.model.common import Item
+    from sdmx.model.common import Item, MaintainableArtefact
 
     from message_ix_models.types import KeyLike
 
@@ -407,6 +404,7 @@ class Dataflow:
         # template =
 
 
+# TODO When dropping support for Python 3.11, write StructureFactory[MaintainableT]
 class StructureFactory(ABC, Generic[MaintainableT]):
     """Class to generate an SDMX structural metadata artefact.
 
@@ -433,6 +431,11 @@ class StructureFactory(ABC, Generic[MaintainableT]):
     version: str
 
     @classmethod
+    @abstractmethod
+    def create(cls) -> MaintainableT:
+        """Create and return the artefact."""
+
+    @classmethod
     def get(cls, *, force: bool = False) -> MaintainableT:
         """Retrieve the artefact, possibly from file.
 
@@ -444,17 +447,29 @@ class StructureFactory(ABC, Generic[MaintainableT]):
         and up-to-date version of the artefact as of :attr:`version`. This updated
         version is stored using :func:`write`.
         """
-        existing = read(cls.urn)
+        try:
+            # Read the existing artefact from file
+            existing = read(cls.urn)
+        except FileNotFoundError:
+            # No existing file
+            existing = None
 
-        if existing.version != cls.version or force:
+        if existing is None or existing.version != cls.version or force:
             result = cls.create()
 
+            if isinstance(result, common.ItemScheme):
+                # Ensure all members of an ItemScheme have a complete URN
+                for item in result:
+                    item.urn = item.urn or sdmx.urn.make(item)
+
             # Touch up `existing` for a fair comparison
-            existing.maintainer = result.maintainer
+            if existing is not None:
+                existing.maintainer = result.maintainer
 
             # Compare `existing` and `result`
-            if not existing.compare(result, strict=True):
+            if existing is None or not existing.compare(result, strict=True):
                 # `result` somehow differs from `existing`:
+                # - No existing artefact.
                 # - `existing` is an older version; cls.version has been bumped.
                 # - Some other change to cls.generate()`
 
@@ -466,15 +481,28 @@ class StructureFactory(ABC, Generic[MaintainableT]):
             return existing
 
     @classmethod
-    @abstractmethod
-    def create(cls) -> MaintainableT:
-        """Create and return the artefact."""
+    def maintainable(cls, _type: type[MaintainableT]) -> MaintainableT:
+        """Shorthand to create an empty MaintainableArtefact.
+
+        - :attr:`urn` is parsed for a maintainer and artefact ID.
+        - :attr:`version` is used.
+        - A new instance of `_type` is created and returned.
+        """
+        agency_id, _, id_ = cls.urn.partition(":")
+
+        return _type(
+            id=id_,
+            maintainer=read("IIASA_ECE:AGENCIES")[agency_id],
+            version=cls.version,
+            is_final=True,
+            is_external_reference=False,
+        )
 
 
 T = TypeVar("T", bound=Enum)
 
 
-# TODO Replace with URNLookupMixin[T] once Python 3.10 is no longer supported
+# TODO When dropping support for Python 3.11, write URNLookupMixin[T]
 class URNLookupMixin(Generic[T]):
     """:class:`.Enum` mix-in class for looking up members by URN/retrieving URNs."""
 
@@ -494,6 +522,11 @@ class URNLookupMixin(Generic[T]):
             if name == self.name:
                 break
         return result
+
+    def __str__(self) -> str:
+        return self.urn.partition("=")[2]
+
+    __repr__ = __str__
 
 
 class URNLookupEnum(URNLookupMixin, Enum):
@@ -593,7 +626,7 @@ def as_codes(  # noqa: C901
 
     if isinstance(data, list):
         # FIXME typing ignored temporarily for PR#9
-        data = dict(zip(data, data))  # type: ignore [arg-type]
+        data = dict(zip(data, data))
     elif not isinstance(data, Mapping):
         raise TypeError(data)
 
@@ -907,6 +940,7 @@ def read(urn: str, base_dir: "PathLike | None" = None):
     except IndexError:
         raise FileNotFoundError(f"'*{urn}*.xml', '*{urn.upper()}*.xml' or similar")
 
+    cls: type["MaintainableArtefact"]
     for _, cls in msg.iter_collections():
         try:
             return next(iter(msg.objects(cls).values()))

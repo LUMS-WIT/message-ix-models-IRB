@@ -84,6 +84,7 @@ import logging
 import pandas as pd
 from message_ix import make_df
 
+from message_ix_models.model.water.config import Config
 from message_ix_models import Context, ScenarioInfo
 from message_ix_models.model.water.utils import get_vintage_and_active_years
 from message_ix_models.util import broadcast, same_node, same_time
@@ -133,7 +134,7 @@ def food_import_technology_names(context: "Context") -> list[str]:
     """
     if not getattr(context, "crop_demand_enabled", True):
         return []
-    valid_basins = getattr(context, "valid_basins", None) or set()
+    valid_basins = Config.from_context(context).valid_basins or set()
     if not (basins_with_crop_data(context) & set(valid_basins)):
         return []
     return [f"{FOOD_IMPORT_TECH_PREFIX}{crop}" for crop in CROPS]
@@ -168,7 +169,7 @@ def add_crop_demand(context: "Context") -> dict[str, pd.DataFrame]:
     # documented behavior, shared by every reader in this package) -- an
     # explicit check is needed here, same as every sibling module
     # (irrigation_tech.py, land.py, rainfed.py) already does its own way.
-    if not getattr(context, "valid_basins", None):
+    if not Config.from_context(context).valid_basins:
         return {}
 
     demand_df = read_crop_food_demand(context)

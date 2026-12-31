@@ -8,7 +8,7 @@ with their IRB ids 1-11 unchanged, 31 Pakistani with new ids 121-259).
 Present: `node/IRBP.yaml`, `delineation/basins_by_region_simpl_IRBP.csv`,
 `delineation/basins_country_IRBP.csv`, `network/basin_links_IRBP.csv`.
 Everything below exists only as `*_IRB.csv`. Built with
-`build_provincial_nodes_IRB.py`; checked with `mix-models nest-pak data --basin IRBP`
+`build_provincial_nodes_IRB.py`; checked with `mix-models multisector-pak data --basin IRBP`
 (no database access).
 
 Two facts shape every item:
@@ -82,9 +82,9 @@ not keyed by name.
   (`_pid_crosswalk.CROSSWALK`); with IRBP, no dam would match.
 * `model/water/data/water_for_ppl.py` tests `context.regions == "IRB"` to pick
   the `R12_GLB` node; with IRBP it would look for `IRBP_GLB`.
-* `model/water/cli.py` sets `type_reg = "basin"` only for `IRB`. The nest-pak
+* `model/water/cli.py` sets `type_reg = "basin"` only for `IRB`. The multisector-pak
   workflow sets it itself, so this matters only for `mix-models water-ix`.
-* `project/nest_pakistan/basin_data.py` (the `nest-pak data` list) does not
+* `project/multisector_pak/basin_data.py` (the `multisector-pak data` list) does not
   list `monthly/*`, `*_5y_m_*`, `dis_monthly`, `bottom_up_crop_water_demand`,
   `cooltech_cost_and_shares_ssp_msg` or the storage files, so its MISSING count
   understates the gap. Its current output for IRBP: 4 spatial files present,

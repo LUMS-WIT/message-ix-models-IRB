@@ -2,13 +2,12 @@
 at 160 l/person/day, WAPDA live storage and baseline dams, fixed annual reservoir
 evaporation."""
 
-from types import SimpleNamespace
-
 import pandas as pd
 import pytest
 import yaml
 
 from message_ix_models.util import package_data_path
+from message_ix_models.tests.model.water.conftest import FakeContext
 
 
 def _cfg(ssp="SSP2", check="error", code="IRBP"):
@@ -16,7 +15,7 @@ def _cfg(ssp="SSP2", check="error", code="IRBP"):
 
 
 def test_input_ssps_all_ssp2():
-    from message_ix_models.project.nest_pakistan.workflow import input_ssps
+    from message_ix_models.project.multisector_pak.workflow import input_ssps
 
     found = input_ssps(_cfg())
     assert found == {"water demand and population": "SSP2", "food demand": "SSP2", "energy model": "SSP2"}
@@ -25,7 +24,7 @@ def test_input_ssps_all_ssp2():
 
 
 def test_check_ssp_mismatch_stops_or_warns():
-    from message_ix_models.project.nest_pakistan.workflow import check_ssp
+    from message_ix_models.project.multisector_pak.workflow import check_ssp
 
     check_ssp(_cfg())  # match: no error
     with pytest.raises(ValueError, match="nexus.ssp = SSP1"):
@@ -37,7 +36,7 @@ def test_check_ssp_mismatch_stops_or_warns():
 def test_config_ssp_is_ssp2():
     from pathlib import Path
 
-    import message_ix_models.project.nest_pakistan as npk
+    import message_ix_models.project.multisector_pak as npk
 
     cfg = yaml.safe_load((Path(npk.__file__).parent / "config.yaml").read_text())
     assert cfg["nexus"]["ssp"] == "SSP2" and cfg["energy"]["ssp"] == "SSP2"
@@ -85,11 +84,11 @@ def test_apply_overrides_keeps_gross():
 def test_evaporation_fixed_switch():
     from message_ix_models.model.water.data.storage import evaporation_fixed
 
-    assert evaporation_fixed(SimpleNamespace(regions="IRBP", time="year")) is True
-    assert evaporation_fixed(SimpleNamespace(regions="IRBP", time=["year"])) is True
-    assert evaporation_fixed(SimpleNamespace(regions="IRB", time="year")) is False
-    assert evaporation_fixed(SimpleNamespace(regions="IRBP", time=["1", "2"])) is False
-    assert evaporation_fixed(SimpleNamespace(regions="IRBP", reservoir_evaporation_fixed=False)) is False
+    assert evaporation_fixed(FakeContext(regions="IRBP", time="year")) is True
+    assert evaporation_fixed(FakeContext(regions="IRBP", time=["year"])) is True
+    assert evaporation_fixed(FakeContext(regions="IRB", time="year")) is False
+    assert evaporation_fixed(FakeContext(regions="IRBP", time=["1", "2"])) is False
+    assert evaporation_fixed(FakeContext(regions="IRBP", reservoir_evaporation_fixed=False)) is False
 
 
 def test_evaporation_tarbela_in_published_range():

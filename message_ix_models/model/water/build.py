@@ -10,6 +10,7 @@ from message_ix_models.model import build
 from message_ix_models.model.structure import get_codes
 from message_ix_models.util import broadcast, package_data_path
 
+from .config import Config
 from .utils import (
     basin_mode,
     filter_basins_by_region,
@@ -290,7 +291,9 @@ def get_spec(context: Context) -> Mapping[str, ScenarioInfo]:
         # Elements to add
         add.set[set_name].extend(config.get("add", []))
 
-    if context.nexus_set == "nexus":
+    cfg = Config.from_context(context)
+
+    if cfg.nexus_set == "nexus":
         # Merge technology.yaml with set.yaml
         context["water set"]["nexus"]["technology"]["add"] = context[
             "water technology"
@@ -492,7 +495,7 @@ def get_spec(context: Context) -> Mapping[str, ScenarioInfo]:
 
         # Share commodity for groundwater
         results = {}
-        df_node = context.all_nodes
+        df_node = cfg.all_nodes
         n = len(df_node.values)
 
         d = {
@@ -729,6 +732,7 @@ def map_basin(context: Context) -> Mapping[str, ScenarioInfo]:
 
     # define an empty dictionary
     results = {}
+    cfg = Config.from_context(context)
     # read csv file for basin names and region mapping
     # reading basin_delineation
     FILE = f"basins_by_region_simpl_{context.regions}.csv"
@@ -773,9 +777,9 @@ def map_basin(context: Context) -> Mapping[str, ScenarioInfo]:
     parent_nodes = df["node_parent_region"].unique().tolist()
     add.set["node"].extend(parent_nodes)
 
-    context.all_nodes = df["node"]
+    cfg.all_nodes = df["node"]
     # Store the filtered basin names for use in other functions
-    context.valid_basins = set(df["BCU_name"].astype(str))
+    cfg.valid_basins = set(df["BCU_name"].astype(str))
 
     for set_name, config in results.items():
         # Sets to add
@@ -794,7 +798,7 @@ def main(context: Context, scenario, **options):
     # =========================
     # 1. Basin structure (OK)
     # =========================
-    if context.nexus_set == "nexus":
+    if Config.from_context(context).nexus_set == "nexus":
         try:
             spec = map_basin(context)
             build.apply_spec(scenario, spec, **options)

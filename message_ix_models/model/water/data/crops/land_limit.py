@@ -26,6 +26,7 @@ import logging
 import pandas as pd
 from message_ix import make_df
 
+from message_ix_models.model.water.config import Config
 from message_ix_models import Context, ScenarioInfo
 
 from .common import (
@@ -63,7 +64,7 @@ def land_limit_factor(context: "Context") -> "float | None":
 def _limits(context: "Context") -> pd.Series:
     """Basin -> cropland limit (Mha), or empty if the limit is off."""
     factor = land_limit_factor(context)
-    basins = set(getattr(context, "valid_basins", None) or set()) & basins_with_crop_data(context)
+    basins = set(Config.from_context(context).valid_basins or set()) & basins_with_crop_data(context)
     if factor is None or not basins:
         return pd.Series(dtype=float)
     la = read_land_availability(context)

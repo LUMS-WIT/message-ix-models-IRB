@@ -1,9 +1,10 @@
 import pandas as pd
 import pytest
 
+from message_ix_models.model.water.config import Config
 from message_ix_models.model.water.data.crops import food_demand as fd_mod
 from message_ix_models.model.water.data.crops.food_demand import add_crop_demand
-from message_ix_models.tests.model.water.conftest import water_params
+from message_ix_models.tests.model.water.conftest import FakeContext, water_params
 
 
 @pytest.mark.parametrize(
@@ -40,7 +41,7 @@ def test_add_crop_demand(water_context, water_scenario, assert_message_params):
 
 
 def test_add_crop_demand_no_valid_basins(water_context):
-    water_context.valid_basins = set()
+    Config.from_context(water_context).valid_basins = set()
     assert add_crop_demand(water_context) == {}
 
 
@@ -70,11 +71,8 @@ def test_add_crop_demand_drops_unmatched_rows(monkeypatch):
         # a single (year_vtg, year_act) combination is enough for this test.
         yv_ya = pd.DataFrame({"year_vtg": [2020], "year_act": [2020]})
 
-    class FakeContext:
-        valid_basins = {"1|TEST"}
-
-        def get_scenario(self):
-            return None  # unused -- ScenarioInfo is monkeypatched below
+    # get_scenario() is unused -- ScenarioInfo is monkeypatched below
+    context = FakeContext(valid_basins={"1|TEST"}, get_scenario=lambda: None)
 
     demand_data = pd.DataFrame(
         [
@@ -92,7 +90,7 @@ def test_add_crop_demand_drops_unmatched_rows(monkeypatch):
     monkeypatch.setattr(fd_mod, "CROPS", ["wheat", "rice"])
     monkeypatch.setattr(fd_mod, "ScenarioInfo", lambda scen: FakeInfo())
 
-    result = add_crop_demand(FakeContext())
+    result = add_crop_demand(context)
     dmd = result["demand"]
     assert set(dmd["commodity"]) == {"wheat_yield"}
     assert dmd["node"].iloc[0] == "B1|TEST"
@@ -100,9 +98,8 @@ def test_add_crop_demand_drops_unmatched_rows(monkeypatch):
 
 
 def test_add_crop_demand_empty_when_no_data(monkeypatch):
-    class FakeContext:
-        def get_scenario(self):
-            raise AssertionError("should short-circuit before ever needing a scenario")
+    def get_scenario():
+        raise AssertionError("should short-circuit before ever needing a scenario")
 
     monkeypatch.setattr(fd_mod, "read_crop_food_demand", lambda context: pd.DataFrame())
-    assert add_crop_demand(FakeContext()) == {}
+    assert add_crop_demand(FakeContext(get_scenario=get_scenario)) == {}

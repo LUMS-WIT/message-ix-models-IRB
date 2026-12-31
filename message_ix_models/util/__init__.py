@@ -3,6 +3,7 @@ from collections import ChainMap, defaultdict
 from collections.abc import Collection, Iterable, Mapping, MutableMapping, Sequence
 from datetime import datetime
 from functools import partial, singledispatch
+from hashlib import blake2s
 from itertools import count
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal, Protocol
@@ -13,6 +14,7 @@ import pint
 
 from ._convert_units import convert_units
 from ._logging import mark_time, once, preserve_log_level, silence_log
+from ._re import Substitutions
 from .cache import cached
 from .common import (
     HAS_MESSAGE_DATA,
@@ -28,7 +30,13 @@ from .common import (
     private_data_path,
 )
 from .importlib import minimum_version
-from .node import adapt_R11_R12, adapt_R11_R14, identify_nodes, nodes_ex_world
+from .node import (
+    adapt_R11_R12,
+    adapt_R11_R14,
+    adapt_R12_R11,
+    identify_nodes,
+    nodes_ex_world,
+)
 from .scenarioinfo import ScenarioInfo, Spec
 from .sdmx import CodeLike, as_codes, eval_anno
 
@@ -47,9 +55,11 @@ __all__ = [
     "MESSAGE_MODELS_PATH",
     "Adapter",
     "MappingAdapter",
+    "Substitutions",
     "WildcardAdapter",
     "adapt_R11_R12",
     "adapt_R11_R14",
+    "adapt_R12_R11",
     "add_par_data",
     "aggregate_codes",
     "as_codes",
@@ -73,6 +83,7 @@ __all__ = [
     "maybe_query",
     "merge_data",
     "minimum_version",
+    "nodes_ex_world",
     "package_data_path",
     "path_fallback",
     "preserve_log_level",
@@ -779,6 +790,11 @@ def _(data: "MutableParameterData") -> "MutableParameterData":
     for key, df in data.items():
         data[key] = same_time(df)
     return data
+
+
+def short_hash(value: str, len: int = 3) -> str:
+    """Return a short (length `len`) hash of `value`."""
+    return blake2s(value.encode()).hexdigest()[:len]
 
 
 def show_versions() -> str:

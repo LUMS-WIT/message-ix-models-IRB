@@ -1,10 +1,9 @@
 """Global and country models keep their node and mode names; basins use their own."""
 
-from types import SimpleNamespace
-
 import pandas as pd
 import pytest
 
+from message_ix_models.model.water.config import Config
 from message_ix_models.model.water.build import map_basin
 from message_ix_models.model.water.data.infrastructure import add_desalination
 from message_ix_models.model.water.data.irrigation import add_irr_structure
@@ -13,6 +12,7 @@ from message_ix_models.model.water.utils import (
     basin_mode,
     is_basin_node_set,
     parent_region_node,
+    region_type,
 )
 from message_ix_models.tests.model.water.conftest import water_params
 
@@ -27,10 +27,11 @@ from message_ix_models.tests.model.water.conftest import water_params
         ("IRBP", "basin", "INDIA", "3|INDIA", "INDIA", "M3_INDIA"),
     ],
 )
-def test_names(regions, type_reg, region, bcu, node, mode):
-    c = SimpleNamespace(
-        regions=regions, type_reg=type_reg, map_ISO_c={"ZMB": "Zambia"}
-    )
+def test_names(test_context, regions, type_reg, region, bcu, node, mode):
+    c = test_context
+    c.regions = regions
+    Config.from_context(c).update(type_reg=type_reg, map_ISO_c={"ZMB": "Zambia"})
+    assert region_type(regions) == type_reg
     assert is_basin_node_set(c) is (type_reg == "basin")
     assert parent_region_node(pd.Series([region]), c).tolist() == [node]
     assert basin_mode(pd.Series([bcu]), c).tolist() == [mode]
@@ -48,7 +49,7 @@ def test_names(regions, type_reg, region, bcu, node, mode):
 def test_existing_regions(water_context, water_scenario):
     """Data for existing regions refers only to nodes and modes of the model."""
     c = water_context
-    parents = {c.map_ISO_c[c.regions]} if c.type_reg == "country" else None
+    parents = {Config.from_context(c).map_ISO_c[c.regions]} if Config.from_context(c).type_reg == "country" else None
 
     spec = map_basin(c)["add"].set
     nodes, modes = set(spec["node"]), set(spec["mode"]) | {"M1", "M2", "Mf"}

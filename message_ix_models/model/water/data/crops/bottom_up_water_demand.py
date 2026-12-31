@@ -55,6 +55,7 @@ import logging
 import pandas as pd
 from message_ix import make_df
 
+from message_ix_models.model.water.config import Config
 from message_ix_models import Context
 
 from .common import read_bottom_up_crop_water_demand
@@ -116,7 +117,7 @@ def add_bottom_up_crop_water_demand(context: "Context") -> dict[str, pd.DataFram
     """
     if not bottom_up_enabled(context):
         return {}
-    if not getattr(context, "valid_basins", None):
+    if not Config.from_context(context).valid_basins:
         return {}
 
     demand = read_bottom_up_crop_water_demand(context)

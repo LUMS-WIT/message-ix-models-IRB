@@ -7,13 +7,11 @@ from typing import TYPE_CHECKING
 
 import pandas as pd
 from genno import Computer, Key, Quantity, quote
-from message_ix import make_df
 from sdmx.model.v21 import Code
 
 from message_ix_models.util import (
     broadcast,
     make_io,
-    make_matched_dfs,
     merge_data,
     package_data_path,
     same_node,
@@ -21,11 +19,10 @@ from message_ix_models.util import (
 )
 from message_ix_models.util.genno import Collector
 
-from .key import exo
+from . import key as K
 
 if TYPE_CHECKING:
     from message_ix_models import Context
-    from message_ix_models.types import ParameterData
 
     from .config import Config
 
@@ -63,8 +60,6 @@ collect = Collector(TARGET, "{}::P+ixmp".format)
 
 
 def prepare_computer(c: Computer):
-    from .key import n, t_modes, y
-
     context: "Context" = c.graph["context"]
 
     # Collect data in `TARGET` and connect to the "add transport data" key
@@ -81,9 +76,6 @@ def prepare_computer(c: Computer):
     else:
         raise ValueError(f"Unknown source for non-LDV data: {source!r}")
 
-    # Dummy/placeholder data for 2-wheelers (not present in IKARUS)
-    collect("2W", get_2w_dummies, "context")
-
     # TODO add these steps within the above, using a utility function
     # # Compute CO₂ emissions factors
     # for k in map(Key, list(keys[:-1])):
@@ -92,7 +84,7 @@ def prepare_computer(c: Computer):
     #     keys.append(k + "emi")
 
     # Data for usage pseudo-technologies
-    collect("usage", usage_data, exo.load_factor_nonldv, t_modes, n, y)
+    collect("usage", usage_data, K.exo.load_factor_p, K.t_modes, K.n, K.y)
 
     #### NB lines below duplicated from .transport.base
     e_iea = Key("energy:n-y-product-flow:iea")
@@ -125,53 +117,9 @@ def prepare_computer(c: Computer):
     bound_activity(c)
 
 
-def get_2w_dummies(context) -> "ParameterData":
-    """Generate dummy, equal-cost output for 2-wheeler technologies.
-
-    **NB** this is analogous to :func:`.ldv.get_dummy`.
-    """
-    # Information about the target structure
-    config: "Config" = context.transport
-    info = config.base_model_info
-
-    # List of years to include
-    years = list(filter(lambda y: y >= 2010, info.set["year"]))
-
-    # List of 2-wheeler technologies
-    all_techs = config.spec.add.set["technology"]
-    techs = list(map(str, all_techs[all_techs.index("2W")].child))
-
-    # 'output' parameter values: all 1.0 (ACT units == output units)
-    # - Broadcast across nodes.
-    # - Broadcast across LDV technologies.
-    # - Add commodity ID based on technology ID.
-    output = (
-        make_df(
-            "output",
-            value=1.0,
-            commodity="transport vehicle 2w",
-            year_act=years,
-            year_vtg=years,
-            unit="Gv * km",
-            level="useful",
-            mode="all",
-            time="year",
-            time_dest="year",
-        )
-        .pipe(broadcast, node_loc=info.N[1:], technology=techs)
-        .pipe(same_node)
-    )
-
-    # Add matching data for 'capacity_factor' and 'var_cost'
-    data = make_matched_dfs(output, capacity_factor=1.0, var_cost=1.0)
-    data["output"] = output
-
-    return data
-
-
 def bound_activity(c: "Computer") -> None:
     """Constrain activity of non-LDV technologies based on :file:`act-non_ldv.csv`."""
-    base = exo.act_non_ldv
+    base = K.exo.act_non_ldv
 
     # Produce MESSAGE parameters bound_activity_{lo,up}:nl-t-ya-m-h
     kw = dict(
@@ -203,11 +151,12 @@ def bound_activity_lo(c: Computer) -> None:
         # Extract MESSAGEix-Transport configuration
         cfg: "Config" = config["transport"]
 
+        # TODO Remove this if Config.minimum_activity is no longer used
         # Construct a set of all (node, technology, commodity) to constrain
         rows: list[list] = []
         cols = ["n", "t", "c", "value"]
         for (n, modes, c), value in cfg.minimum_activity.items():
-            for m in ["2W", "BUS", "F ROAD"] if modes == "ROAD" else ["RAIL"]:
+            for m in ["2W", "BUS", "F ROAD"] if modes == "ROAD" else ["RAIL"]:  # type: ignore [comparison-overlap]
                 m_idx = technologies.index(m)
                 rows.extend([n, t, c, value] for t in techs_for(technologies[m_idx], c))
 
@@ -220,7 +169,7 @@ def bound_activity_lo(c: Computer) -> None:
         )
 
     k = Key("bound_activity_lo:n-t-y:transport minimum")
-    c.add(next(k), _, "n::ex world", "t::transport", "y0", "config")
+    c.add(next(k), _, K.n, K.t, "y0", "config")
 
     # Produce MESSAGE parameter bound_activity_lo:nl-t-ya-m-h
     kw = dict(

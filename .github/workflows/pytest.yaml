@@ -9,6 +9,7 @@ on:
     types: [ labeled, opened, reopened, synchronize ]
   schedule:
   - cron: "0 5 * * *"  # = 06:00 CET = 07:00 CEST
+  workflow_dispatch: {}
 
 # Cancel previous runs that have not completed
 concurrency:
@@ -22,7 +23,8 @@ defaults:
 env:
   gams-version: 48.7.0
   label: "safe to test"
-  python-version: "3.14"
+  python-version: "3.15"
+  r-version: "4.6"
 
 jobs:
   check:
@@ -32,11 +34,12 @@ jobs:
     - if: >
         !(
           github.event_name == 'schedule'
+          || github.event_name == 'workflow_dispatch'
           || github.repository == github.event.pull_request.head.repo.full_name
           || contains(github.event.pull_request.labels.*.name, env.label)
         )
       run: |
-        echo "Pytest workflow will not run for branch in fork without label \`${{ env.label }}\`." >>$GITHUB_STEP_SUMMARY
+        echo "Workflow will not run for branch in fork without label \`${{ env.label }}\`." >>$GITHUB_STEP_SUMMARY
         exit 1
 
     - name: Identify ref to check out
@@ -44,6 +47,7 @@ jobs:
       run: echo "ref=${{ github.event_name != 'pull_request_target' && github.ref || github.event.pull_request.head.sha }}" >> $GITHUB_OUTPUT
 
     outputs:
+      # This is available in the following jobs as needs.check.outputs.ref
       ref: ${{ steps.ref.outputs.ref }}
 
   warm-lfs-cache:
@@ -53,25 +57,45 @@ jobs:
     strategy:
       matrix:
         os: [ macos-15-intel, macos-latest, ubuntu-latest, windows-latest ]
+
     runs-on: ${{ matrix.os }}
+
     steps:
-    - uses: francisbilham11/action-cached-lfs-checkout@v3
+    - uses: actions/checkout@v7
       with:
         ref: ${{ needs.check.outputs.ref }}
+        # This step only runs if the 'check' job above succeeds
+        allow-unsafe-pr-checkout: true
+
+    - name: Create Git LFS file list
+      run: git lfs ls-files -l | cut -d' ' -f1 | sort >.git/lfs-hashes.txt
+
+    - name: Cache Git LFS objects
+      uses: actions/cache@v6
+      with:
+        path: .git/lfs
+        key: ${{ runner.os }}-lfsdata-v1-${{ hashFiles('.git/lfs-hashes.txt') }}
+        restore-keys: |
+          ${{ runner.os }}-lfsdata-v1-
+          ${{ runner.os }}-lfsdata
+
+    - name: Fetch any needed Git LFS objects and prune extraneous ones
+      run: git lfs fetch --prune
+      # The objects are not checked out or used in this job
 
     - name: Cache static data
-      uses: actions/cache@v5
+      uses: actions/cache@v6
       with:
         path: message-static-data
-        key: static-data-${{ matrix.os }}
+        key: static-data-${{ runner.os }}
 
-    - uses: webfactory/ssh-agent@v0.9.0
+    - uses: webfactory/ssh-agent@v0.10.0
       with:
         ssh-private-key: |
           ${{ secrets.MESSAGE_STATIC_DATA_PRIVATE_KEY }}
 
     - name: Check out message-static-data
-      uses: actions/checkout@v6
+      uses: actions/checkout@v7
       with:
         repository: iiasa/message-static-data
         path: message-static-data
@@ -81,6 +105,7 @@ jobs:
         sparse-checkout: |
           iea/eei
           ssp
+        allow-unsafe-pr-checkout: true
 
   pytest:
     needs: [ check, warm-lfs-cache ]
@@ -98,13 +123,13 @@ jobs:
         # - Latest supported Python version for those or other dependencies.
         # Minimum version given in pyproject.toml + earlier version of Python
         # For this job only, the oldest version of Python supported by message-ix-models
-        - { upstream: v3.8.0,  python: "3.10"  }  # Released 2024-01-12
+        - { upstream: v3.8.0,  python: "3.11" }  # Released 2024-01-12
         - { upstream: v3.9.0,  python: "3.13" }  # 2024-06-04
         - { upstream: v3.10.0, python: "3.14" }  # 2025-02-21
-        # Latest released version + latest released Python
+        # Latest released version + latest version of Python it explicitly supports
         - { upstream: v3.11.0, python: "3.14" }  # 2025-05-27
         # Development version + latest released Python
-        - { upstream: main,    python: "3.14" }
+        - { upstream: main,    python: "3.15" }
 
         exclude:
         # Specific version combinations that are invalid / not to be used
@@ -115,6 +140,9 @@ jobs:
         - { os: macos-15-intel, version: { upstream: v3.10.0 }}
         - { os: macos-15-intel, version: { upstream: v3.11.0 }}
         - { os: macos-15-intel, version: { upstream: main }}
+        # Temporary; see https://github.com/iiasa/message-ix-models/pull/574
+        # Pre-built wheels for JPype1 v1.7.1 are not available for Windows
+        - { os: windows-latest, version: { python: "3.15" }}
 
       fail-fast: false
 
@@ -122,24 +150,35 @@ jobs:
     name: ${{ matrix.os }}-py${{ matrix.version.python }}-upstream-${{ matrix.version.upstream }}
 
     steps:
+    - uses: actions/checkout@v7
+      with:
+        ref: ${{ needs.check.outputs.ref }}
+        allow-unsafe-pr-checkout: true
+
+    - name: Restore Git LFS objects from cache
+      uses: actions/cache/restore@v6
+      with:
+        key: ${{ runner.os }}-lfsdata-v1-FOO
+        restore-keys: |
+          ${{ runner.os }}-lfsdata-v1-
+        path: .git/lfs
+
+    - name: Check out Git LFS files
+      run: git lfs checkout
+
+    - name: Restore message-static-data from cache
+      uses: actions/cache/restore@v6
+      with:
+        key: static-data-${{ runner.os }}
+        path: message-static-data
+
     - name: Cache test data
-      uses: actions/cache@v5
+      uses: actions/cache@v6
       with:
         path: |
           local-data
           .pytest_cache/d
-        key: local-data-${{ matrix.os }}-upstream-${{ matrix.version.upstream }}
-
-    - name: Check out message-ix-models
-      uses: francisbilham11/action-cached-lfs-checkout@v3
-      with:
-        ref: ${{ needs.check.outputs.ref }}
-
-    - name: Restore message-static-data from cache
-      uses: actions/cache/restore@v5
-      with:
-        path: message-static-data
-        key: static-data-${{ matrix.os }}
+        key: local-data-${{ runner.os }}-upstream-${{ matrix.version.upstream }}
 
     - name: Set up uv, Python
       uses: astral-sh/setup-uv@v7
@@ -153,63 +192,49 @@ jobs:
         license: ${{ secrets.GAMS_LICENSE }}
 
     - uses: ts-graphviz/setup-graphviz@v2
+      if: matrix.os != 'macos-15-intel'
 
     - name: Set Java version on Windows
       if: startsWith(matrix.os, 'windows-')
-      uses: actions/setup-java@v5
+      uses: actions/setup-java@v6
       with:
         distribution: temurin
         java-version: '21'
 
+    - uses: ikalnytskyi/action-setup-postgres@v9
+      id: setup-postgres
+      # NB Defaults include username=password=database="postgres", port=5432
+      with: { postgres-version: "16" }
+
+    - uses: r-lib/actions/setup-r@v2
+      if: matrix.os != 'macos-15-intel'
+      with:
+        r-version: ${{ env.r-version }}
+
     - name: Install packaging
       run: uv pip install packaging
 
-    - name: Determine extra dependencies
-      id: dependencies
-      run : |
-        from os import environ
-        from packaging.version import InvalidVersion, Version as V
-        from pathlib import Path
-
-        try:
-            version, deps = V("${{ matrix.version.upstream }}"), ""
-        except InvalidVersion:
-            # version 'main' → force latest pandas
-            result = 'extra="pandas >= 3"'
-        else:
-            result = "extra=--help\nvalue="
-            for condition, dependency in (
-                # Upstream versions < 3.9.0 use hook arguments
-                # removed in pytest 8.1.0 (#155) and 9.0.0
-                (version < V("3.9"), "pytest < 8.1"),
-                # https://github.com/iiasa/message-ix-models/issues/366
-                (V("3.8") < version < V("3.11"), "ixmp4 < 0.11"),
-                # ixmp.util.ixmp4 contains compatibility code that only
-                # works with pandas < 3.
-                (version == V("3.11"), "pandas < 3"),
-            ):
-                result += f' "{dependency}"' if condition else ""
- 
-        Path(environ["GITHUB_OUTPUT"]).write_text(result + "\n")
-      shell: python
+    - name: Determine additional dependencies
+      id: extra
+      run: |
+        python .github/dependencies.py \
+          "${{ matrix.version.upstream }}" \
+          "${{ steps.setup-postgres.outputs.connection-uri }}"
 
     - name: Install packages and dependencies
       # By default, install:
       # - ixmp, message_ix: from GitHub branches/tags per matrix.version.upstream (above)
-      # - dask: work around https://github.com/khaeru/genno/issues/171
       # - other dependencies: from PyPI.
       #
       # To test against unreleased code (on `main`, or other branches for open PRs),
       # temporarily edit or add lines below as needed. DO NOT merge such changes to `main`.
       run: |
         uv pip install --upgrade \
-          ${{ steps.dependencies.outputs.value }} \
-          "dask < 2025.4.0" \
+          ${{ steps.extra.outputs.dependencies }} \
           "ixmp @ git+https://github.com/iiasa/ixmp.git@${{ matrix.version.upstream }}" \
           "message-ix @ git+https://github.com/iiasa/message_ix.git@${{ matrix.version.upstream }}" \
           "message-ix-buildings @ git+https://github.com/iiasa/message-ix-buildings@main" \
-          .[docs,tests]
-        uv pip install ${{ steps.dependencies.outputs.extra }}
+          .[tests]
 
     - name: Configure local data path
       run: |
@@ -218,7 +243,7 @@ jobs:
         mix-models config show
         # Symlink message-static-data into local data path
         mkdir -p ${{ github.workspace }}/local-data
-        cp -rsv $(realpath message-static-data)/* local-data/
+        cp -frsv $(realpath message-static-data)/* local-data/ || true
 
     - name: Run test suite using pytest
       run: |
@@ -226,11 +251,12 @@ jobs:
           -m "not (ece_db or snapshot)" \
           --color=yes --durations=20 -rA --verbose \
           --cov-report=term-missing --cov-report=xml \
-          --numprocesses=auto --dist=loadscope \
-          --local-cache --jvmargs="-Xmx6G"
+          --numprocesses=2 --dist=loadscope \
+          ${{ steps.extra.outputs.pytest-args }} \
+          --jvmargs="-Xmx6G" --local-cache
 
     - name: Upload test coverage to Codecov.io
-      uses: codecov/codecov-action@v5
+      uses: codecov/codecov-action@v7
       with:
         token: ${{ secrets.CODECOV_TOKEN }}  # Required
 
@@ -239,8 +265,10 @@ jobs:
     needs: check
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v6
-      with: { ref: "${{ needs.check.outputs.ref }}" }
+    - uses: actions/checkout@v7
+      with:
+        ref: ${{ needs.check.outputs.ref }}
+        allow-unsafe-pr-checkout: true
     - uses: astral-sh/setup-uv@v7
       with: { python-version: "${{ env.python-version }}" }
     - name: Clear and re-create the pre-commit environments
