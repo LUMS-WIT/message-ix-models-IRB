@@ -3,7 +3,7 @@
 The water and land module reads every basin-specific input from files named
 with a basin code (`*_IRB.csv` for the Indus). A new basin needs the same files
 under a new code, plus a national energy model for at least one country.
-`mix-models nest-pak --set basin.code=XYZ data` lists each file, whether it
+`mix-models multisector-pak --set basin.code=XYZ data` lists each file, whether it
 exists, and where it can come from.
 
 ## What can come from global data
@@ -58,7 +58,7 @@ Steps (`model/water/data/pre_processing/`):
 4. Optionally, monthly files, which let reservoirs shift water between seasons.
    The ISIMIP monthly values are a **rate in km³/year** for each month, so a
    month's volume is rate × days / 365.
-   `pre_processing/build_monthly_data_IRB.py` (or `mix-models nest-pak
+   `pre_processing/build_monthly_data_IRB.py` (or `mix-models multisector-pak
    monthly-data`, which also draws them) writes every monthly input as a
    volume per month to `data/water/monthly/`. These inputs are hydrology with
    reliability levels per calendar month, irrigation, sectoral profiles and

@@ -132,7 +132,7 @@ Phase 3  variable builds (parallel where arrows allow)                      ~5-7
   └─ infrastructure  ← PET, links            build_infrastructure_IRBP.py     3-5 d
   │
 Phase 4  assemble + validate                                                ~2 d
-  build_monthly_data_IRB --code IRBP · nest-pak data --basin IRBP (0 MISSING) ·
+  build_monthly_data_IRB --code IRBP · multisector-pak data --basin IRBP (0 MISSING) ·
   cross-variable checks (§6) · build/solve IRBP · compare with IRB (national, provincial)
 ```
 

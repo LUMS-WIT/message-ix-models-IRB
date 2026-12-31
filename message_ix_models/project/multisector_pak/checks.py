@@ -1,7 +1,7 @@
 """Input and assumption checks on a built (not necessarily solved) scenario.
 
 Each check returns a :class:`Check`: a status (PASS, WARN, FAIL, INFO), a
-one-line finding and an optional table. ``mix-models nest-pak check`` runs
+one-line finding and an optional table. ``mix-models multisector-pak check`` runs
 them all and writes a PDF and CSVs. The checks encode problems found while
 building the Indus model, so they are caught automatically next time:
 

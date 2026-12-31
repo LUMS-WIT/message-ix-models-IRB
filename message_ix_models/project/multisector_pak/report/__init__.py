@@ -1,4 +1,4 @@
-"""Reporting for NEST-Pakistan: tidy result tables, CSV exports and PDF reports.
+"""Reporting for the multi-sector model: tidy result tables, CSV exports and PDF reports.
 
 - :func:`report` -- one solved scenario: CSVs at node and region level plus a
   PDF covering every theme (or the ones asked for).

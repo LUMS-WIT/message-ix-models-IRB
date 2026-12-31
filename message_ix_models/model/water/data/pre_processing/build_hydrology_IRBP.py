@@ -607,7 +607,7 @@ def main(argv=None):
       "not clipped (not in H6); the readers clip surface supply at 0 (water_supply.py dmd_df))")
     P("\n== Notes / deviations ==\n"
       "- dis_* and e-flow_dis_* not built (D3; no model reader: grep of model/water finds none; only "
-      "project/nest_pakistan/basin_data.py:58 lists dis_5y as an inventory item -> shows 'missing' for IRBP).\n"
+      "project/multisector_pak/basin_data.py:58 lists dis_5y as an inventory item -> shows 'missing' for IRBP).\n"
       "- Annual low/med/high = inter-annual percentiles of annual totals (20-yr window), D3. The IRB artefact "
       "(--reliability irb) puts 'low' 30-40 % below the mean; the new 'low' (p50) is within a few % of the 5-yr mean.\n"
       "  IRBP annual supply is therefore much larger than IRB's (qtot_5y_2p6_low total 240 vs 144 km3/yr).\n"

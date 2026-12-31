@@ -64,7 +64,7 @@ class Pdf:
 
     def close(self):
         d = self.pdf.infodict()
-        d["Title"], d["Creator"] = self.title, "message_ix_models.project.nest_pakistan"
+        d["Title"], d["Creator"] = self.title, "message_ix_models.project.multisector_pak"
         self.pdf.close()
         log.info(f"wrote {self.path} ({self.n} pages)")
 

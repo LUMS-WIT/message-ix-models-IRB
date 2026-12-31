@@ -129,7 +129,7 @@ b) Per-node gw share (D2): today the model has ONE floor per node, hist_irr_with
    read_historical_irrigation_withdrawals (tec == irrigation_gw_diversion), plus the same for sw
    (or sw only = floor - gw). Data: this file (tec column) or crops/irrigation_sw_gw_split_IRBP.csv.
 c) Fossil allowance: no reader loads availability/fossil_gw_limit_IRBP.csv. Load it into
-   context.fossil_gw_limit (columns node, year, value) before build (e.g. nest-pak cli option /
+   context.fossil_gw_limit (columns node, year, value) before build (e.g. multisector-pak cli option /
    workflow); fossil_groundwater.add_fossil_groundwater then writes bound_emission for the 3 nodes.
    Nodes not in the file stay unbounded.
 d) Canal capacities: merge network/raw/canal_capacities_IRBP.csv capacity_mcm_yr into the

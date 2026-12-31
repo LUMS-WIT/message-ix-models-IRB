@@ -86,7 +86,7 @@ Short version:
     1 437 ft, 25th percentile 1 396 ft, i.e. at or near dead level (~1 390-1 400 ft) for a large part of the
     year.
   * **So the >92 % full curve is an artefact, not an operating rule.** The model uses it only as a
-    diagnostic (`storage.py:213-246`, `validate_storage_initial`), and `project/nest_pakistan/monthly_data.py:137`
+    diagnostic (`storage.py:213-246`, `validate_storage_initial`), and `project/multisector_pak/monthly_data.py:137`
     already warns about it. It must not become a bound.
 * **storage_monthly_IRB.csv**: `pre_processing/build_monthly_data_IRB.py:170-181` (`storage()`); maps PID via
   `CROSSWALK` (lines 57, 70, 173, 177).
@@ -405,7 +405,7 @@ Provides to others:
 
 The `irbp_missing_inputs.md` "Code blockers" list is **partly stale**: `crops/common.py`, `water_for_ppl.py`
 (GLB node) and `cli.py` are already generalised. Current state (grep of `model/water` and
-`project/nest_pakistan`; docstrings and comments excluded):
+`project/multisector_pak`; docstrings and comments excluded):
 
 Storage:
 * **S1** `model/water/data/storage.py:142,155-164`: `PID_BASIN_CODE = "IRB"`; for any other code it reads
@@ -442,11 +442,11 @@ Other code paths that hard-code IRB:
 
 | # | file:line | what | one-line fix |
 |---|---|---|---|
-| H1 | `project/nest_pakistan/config.yaml:26` | `basin: code: IRB` | set `IRBP` for IRBP runs (or the CLI `--basin IRBP` override) |
-| H2 | `project/nest_pakistan/config.yaml:38, 119` | `NEST_IRB/...` workbook and report `output_dir` | add `NEST_IRBP/` output dir so IRB and IRBP reports don't overwrite each other |
+| H1 | `project/multisector_pak/config.yaml:26` | `basin: code: IRB` | set `IRBP` for IRBP runs (or the CLI `--basin IRBP` override) |
+| H2 | `project/multisector_pak/config.yaml:38, 119` | `NEST_IRB/...` workbook and report `output_dir` | add `NEST_IRBP/` output dir so IRB and IRBP reports don't overwrite each other |
 | H3 | `model/water/data/crops/common.py:93` | `DEFAULT_BASIN_CODE = "IRB"` fallback (only when the context is not a basin code) | none; OK |
 | H4 | `model/water/utils.py:68` | `BASIN_CODES = ("IRB", "IRBP")` | none; OK |
-| H5 | `project/nest_pakistan/basin_data.py:190-199` | `LEGACY_IRB` PID file names | none; add the missing storage/monthly items (already listed at 151-164) |
+| H5 | `project/multisector_pak/basin_data.py:190-199` | `LEGACY_IRB` PID file names | none; add the missing storage/monthly items (already listed at 151-164) |
 | H6 | `model/water/data/storage.py:142, 226-228` | S1/S2 above | see S2 |
 | H7 | `model/water/data/pre_processing/build_monthly_data_IRB.py:61, 173, 177` | S3 | see S3 |
 | H8 | `model/water/data/pre_processing/build_provincial_nodes_IRB.py:986-990` | reads `basin_links_IRB.csv` + CROSSWALK to map transmission | replace the transmission section with the OSM-on-v1.1 recompute (section 4.2) |
@@ -455,7 +455,7 @@ Other code paths that hard-code IRB:
 | H11 | `model/water/data/water_for_ppl.py:53`, `model/water/build.py:188-189` | C1 | see C1 |
 | H12 | `model/water/data/water_for_ppl.py:74`, `water_supply.py:163, 225` | C2 | see C2 |
 | H13 | `model/water/data/network.py:149` | `basin_links_{regions}.csv` | none; OK |
-| H14 | `project/nest_pakistan/monthly_data.py:15, 94` | imports `build_monthly_data_IRB`, expects `storage_monthly_<code>` | OK once S3 is fixed |
+| H14 | `project/multisector_pak/monthly_data.py:15, 94` | imports `build_monthly_data_IRB`, expects `storage_monthly_<code>` | OK once S3 is fixed |
 
 ## 7. Checks and benchmarks
 
@@ -518,7 +518,7 @@ python -m ...build_infrastructure_IRBP cooling --code IRBP [--plants <curated pl
   -> byte copies of the 3 ppl_cooling_tech *_IRB files; optional ppl_basin_share_IRBP.csv
 ```
 then `build_monthly_data_IRB.py --code IRBP` (after fix S3), giving `monthly/storage_monthly_IRBP.csv`.
-QA: `mix-models nest-pak data --basin IRBP`, plus the checks in section 7 as asserts.
+QA: `mix-models multisector-pak data --basin IRBP`, plus the checks in section 7 as asserts.
 
 Effort:
 * Storage with copy-evap and disk coordinates: 0.5 day.

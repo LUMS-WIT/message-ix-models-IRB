@@ -1,8 +1,8 @@
-# NEST-Pakistan workflow configuration.
+# Configuration of the multi-sector model of Pakistan.
 #
 # Every assumption the workflow applies lives here, so a run is fully
 # described by this file plus any `--set key=value` overrides given on the
-# command line (see `mix-models nest-pak --help`). Copy this file and pass it
+# command line (see `mix-models multisector-pak --help`). Copy this file and pass it
 # with `--config my.yaml` to keep a scenario's settings with its results.
 
 # ---------------------------------------------------------------- platform
@@ -20,10 +20,10 @@ model: "MESSAGEix-Pakistan 1"
 
 # ------------------------------------------------------------------- basin
 # The river basin the water/land module is built for. Every basin-specific
-# input file is named *_<code>.csv (see `mix-models nest-pak data --basin
+# input file is named *_<code>.csv (see `mix-models multisector-pak data --basin
 # <code>` and DATA_REQUIREMENTS.md for what a new basin needs).
 #
-# The basin is a pure config switch: `mix-models nest-pak --set basin.code=IRBP
+# The basin is a pure config switch: `mix-models multisector-pak --set basin.code=IRBP
 # run -s NAME` builds the 49-node provincial set. For a code other than
 # default_code, "_<code>" is appended to nexus scenario names (NAME_IRBP), so an
 # IRBP build never adds a version to the IRB scenario of the same name.
@@ -154,7 +154,7 @@ solve:
   # After `run`, write the scenario's input data (all sets and parameters) to
   # <report dir>/<scenario>/<scenario>_v<version>.xlsx as an Excel baseline
   # (ixmp Scenario.to_excel; re-import with Scenario.read_excel). Also:
-  # `mix-models nest-pak export -s NAME[:VERSION]`.
+  # `mix-models multisector-pak export -s NAME[:VERSION]`.
   export_excel: true
 
 # ------------------------------------------------------------ 5. reporting

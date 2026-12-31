@@ -102,7 +102,7 @@ def test_land_limit_months_take_context():
 
 
 def test_nexus_scenario_name_suffix():
-    from message_ix_models.project.nest_pakistan.config import load_config, nexus_scenario_name
+    from message_ix_models.project.multisector_pak.config import load_config, nexus_scenario_name
 
     cfg = load_config()
     assert nexus_scenario_name(cfg, "LTS_nexus_crop3") == "LTS_nexus_crop3"

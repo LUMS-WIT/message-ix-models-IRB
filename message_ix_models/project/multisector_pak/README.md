@@ -1,4 +1,4 @@
-# NEST-Pakistan workflow
+# Multi-sector model of Pakistan
 
 A national energy model (MESSAGEix-Pakistan) coupled to the NEST water and
 land module of a river basin (the Indus by default), run from the command
@@ -19,16 +19,16 @@ the NEST-Pakistan repository as legacy and are no longer needed to run the model
 
 | Step | Command | Code |
 |---|---|---|
-| Which input files the basin has | `mix-models nest-pak data` | `basin_data.py` |
-| Build the national energy model from Excel | `mix-models nest-pak build-energy` | `workflow.build_energy` |
-| Relax, add water/land, calibrate | `mix-models nest-pak build -s NAME` | `workflow.relax_energy`, `build_nexus`, `calibration.py` |
-| Check inputs and structure before solving | `mix-models nest-pak check -s NAME` | `checks.py` |
-| Solve | `mix-models nest-pak solve -s NAME` | `workflow.solve` |
-| All of the above + report | `mix-models nest-pak run -s NAME` | `workflow.run` |
-| Report one scenario | `mix-models nest-pak report -s NAME` | `report/` |
-| Compare scenarios | `mix-models nest-pak compare -s A -s B` | `report.compare` |
-| Scenarios in the database | `mix-models nest-pak list` | |
-| Settings in effect | `mix-models nest-pak config` | `config.py` |
+| Which input files the basin has | `mix-models multisector-pak data` | `basin_data.py` |
+| Build the national energy model from Excel | `mix-models multisector-pak build-energy` | `workflow.build_energy` |
+| Relax, add water/land, calibrate | `mix-models multisector-pak build -s NAME` | `workflow.relax_energy`, `build_nexus`, `calibration.py` |
+| Check inputs and structure before solving | `mix-models multisector-pak check -s NAME` | `checks.py` |
+| Solve | `mix-models multisector-pak solve -s NAME` | `workflow.solve` |
+| All of the above + report | `mix-models multisector-pak run -s NAME` | `workflow.run` |
+| Report one scenario | `mix-models multisector-pak report -s NAME` | `report/` |
+| Compare scenarios | `mix-models multisector-pak compare -s A -s B` | `report.compare` |
+| Scenarios in the database | `mix-models multisector-pak list` | |
+| Settings in effect | `mix-models multisector-pak config` | `config.py` |
 
 `-s` takes `NAME` or `NAME:VERSION`.
 
@@ -43,7 +43,7 @@ reporting years and region groups.
 Change a setting for one run with `--set`, before the command name:
 
 ```
-mix-models nest-pak --set nexus.rcp=7p0 --set nexus.context.external_electricity_cost=350 run -s LTS_nexus_rcp70_elec350
+mix-models multisector-pak --set nexus.rcp=7p0 --set nexus.context.external_electricity_cost=350 run -s LTS_nexus_rcp70_elec350
 ```
 
 Electricity prices in the regions without an energy model (India, China,
@@ -56,13 +56,13 @@ before and after conversion; `report` shows the price and the electricity bill
 per region. For example, cheaper power in China after 2030:
 
 ```
-mix-models nest-pak --set "nexus.context.external_electricity_cost.CHINA={2030: 0.065, 2050: 0.04}" run -s LTS_nexus_cn_cheap
+mix-models multisector-pak --set "nexus.context.external_electricity_cost.CHINA={2030: 0.065, 2050: 0.04}" run -s LTS_nexus_cn_cheap
 ```
 
 or keep a scenario's settings in its own file, which only needs the keys it changes:
 
 ```
-mix-models nest-pak --config scenarios/fossil_cap.yaml run -s LTS_nexus_fossilcap
+mix-models multisector-pak --config scenarios/fossil_cap.yaml run -s LTS_nexus_fossilcap
 ```
 
 ## Reports
@@ -100,4 +100,4 @@ family, so adding an indicator there is enough to get it into every report.
 
 See [DATA_REQUIREMENTS.md](DATA_REQUIREMENTS.md): the files a basin needs,
 which can come from global datasets (ISIMIP and others), and the steps to set
-it up. `mix-models nest-pak --set basin.code=XYZ data` lists what is missing.
+it up. `mix-models multisector-pak --set basin.code=XYZ data` lists what is missing.

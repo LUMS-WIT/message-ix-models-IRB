@@ -33,7 +33,7 @@ or `project/` was changed.
   `e-flow_5y_m_{rcp}` (`water_supply.py:1067,1091`); `qtot`/`qr_5y_no_climate_low`
   (`utils.py:282-287`). Only `build_monthly_data_IRB.py` reads the `*_monthly_*` files.
   **No model code reads `dis_*`, `e-flow_dis_*`, `e-flow_qr_*` or `e-flow_qtot_*`.** The dis
-  files are only listed in `project/nest_pakistan/basin_data.py:58`.
+  files are only listed in `project/multisector_pak/basin_data.py:58`.
 
 ## 2. How the IRB files were built
 
@@ -260,7 +260,7 @@ Provides:
   as volumes. This is not IRBP-specific, but it blocks any monthly IRBP run.
 * Positional readers (`water_supply.py:56-73`): IRBP files must have exactly 51 rows in
   `basins_by_region_simpl_IRBP.csv` order. A wrong order is silent.
-* `project/nest_pakistan/basin_data.py:58` lists `dis_5y`, which nothing consumes. Fine, but do
+* `project/multisector_pak/basin_data.py:58` lists `dis_5y`, which nothing consumes. Fine, but do
   not treat its "present" status as a model check.
 * `pre_processing/hydro_agg_spatial.R` and `hydro_agg_basin.py` in the repo are not the scripts
   that built IRB (ZMB/R11 stubs). The real port lives only in the OneDrive thesis folder; it

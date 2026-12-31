@@ -6,7 +6,7 @@ code (``*_IRB.csv`` for the Indus, ``*_IRBP.csv`` for the provincial node set). 
 open global dataset that can produce each one and the script in
 ``model/water/data/pre_processing`` that does it. :func:`status` checks a
 basin code against the package data; the CLI command
-``mix-models nest-pak data --basin <code>`` prints it and writes it to CSV.
+``mix-models multisector-pak data --basin <code>`` prints it and writes it to CSV.
 """
 
 from dataclasses import dataclass

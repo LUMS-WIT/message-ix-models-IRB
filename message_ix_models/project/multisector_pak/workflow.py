@@ -1,4 +1,4 @@
-"""The NEST-Pakistan pipeline, one function per step.
+"""The multi-sector pipeline, one function per step.
 
 1. :func:`build_energy` -- the national energy model from its Excel workbook.
 2. :func:`relax_energy` -- drop constraints that bind once water enters.

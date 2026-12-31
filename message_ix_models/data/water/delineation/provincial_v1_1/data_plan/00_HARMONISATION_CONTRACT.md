@@ -15,7 +15,7 @@ do not silently change it.
   `basins_country_IRBP.csv`, `data/water/network/basin_links_IRBP.csv`
 - Build scripts: `<root>/model/water/data/pre_processing/`
 - Model readers (what the model actually consumes): `<root>/model/water/data/` and
-  `<root>/project/nest_pakistan/`
+  `<root>/project/multisector_pak/`
 - Reference NEST R model: `C:/Users/IST/Documents/WIT-WORK/NEST/MESSAGEix`, CWatM: `NEST/Community_Water_Model`
 - 24-node solved baseline (for benchmarks): `C:/Users/IST/Documents/WIT-WORK/model_snapshots/2026-12-02_24node_baseline/`
 - Your output: `provincial_v1_1/data_plan/<NN>_<variable>.md` (the ONLY file you write)

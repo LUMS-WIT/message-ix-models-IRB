@@ -15,7 +15,7 @@ def _cfg(ssp="SSP2", check="error", code="IRBP"):
 
 
 def test_input_ssps_all_ssp2():
-    from message_ix_models.project.nest_pakistan.workflow import input_ssps
+    from message_ix_models.project.multisector_pak.workflow import input_ssps
 
     found = input_ssps(_cfg())
     assert found == {"water demand and population": "SSP2", "food demand": "SSP2", "energy model": "SSP2"}
@@ -24,7 +24,7 @@ def test_input_ssps_all_ssp2():
 
 
 def test_check_ssp_mismatch_stops_or_warns():
-    from message_ix_models.project.nest_pakistan.workflow import check_ssp
+    from message_ix_models.project.multisector_pak.workflow import check_ssp
 
     check_ssp(_cfg())  # match: no error
     with pytest.raises(ValueError, match="nexus.ssp = SSP1"):
@@ -36,7 +36,7 @@ def test_check_ssp_mismatch_stops_or_warns():
 def test_config_ssp_is_ssp2():
     from pathlib import Path
 
-    import message_ix_models.project.nest_pakistan as npk
+    import message_ix_models.project.multisector_pak as npk
 
     cfg = yaml.safe_load((Path(npk.__file__).parent / "config.yaml").read_text())
     assert cfg["nexus"]["ssp"] == "SSP2" and cfg["energy"]["ssp"] == "SSP2"

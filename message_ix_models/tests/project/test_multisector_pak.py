@@ -1,14 +1,14 @@
-"""Tests for message_ix_models.project.nest_pakistan (no database needed)."""
+"""Tests for message_ix_models.project.multisector_pak (no database needed)."""
 
 import pandas as pd
 import pytest
 from click.testing import CliRunner
 
-from message_ix_models.project.nest_pakistan import basin_data
-from message_ix_models.project.nest_pakistan.cli import cli
-from message_ix_models.project.nest_pakistan.config import apply_overrides, load_config, national_node
-from message_ix_models.project.nest_pakistan.report import extract as ex
-from message_ix_models.project.nest_pakistan.report import pdf as pdf_
+from message_ix_models.project.multisector_pak import basin_data
+from message_ix_models.project.multisector_pak.cli import cli
+from message_ix_models.project.multisector_pak.config import apply_overrides, load_config, national_node
+from message_ix_models.project.multisector_pak.report import extract as ex
+from message_ix_models.project.multisector_pak.report import pdf as pdf_
 
 
 def test_config_defaults_and_overrides(tmp_path):
@@ -124,3 +124,17 @@ def test_monthly_data_units():
     assert lvl["high"] < lvl["med"] < lvl["low"]
     i = bm.irrigation()
     assert i.groupby(["source", "node", "year"], dropna=False)["share"].sum().round(6).isin([0, 1]).all()
+
+
+def test_former_command_name():
+    """The command under its former name still works and names the new one."""
+    from click.testing import CliRunner
+
+    from message_ix_models.cli import main
+
+    assert {"multisector-pak", "nest-pak"} <= set(main.commands)
+    r = CliRunner().invoke(main.commands["nest-pak"], ["config"])
+    assert r.exit_code == 0, r.output
+    assert "multisector-pak" in r.stderr
+    new = CliRunner().invoke(main.commands["multisector-pak"], ["config"])
+    assert new.stdout == r.stdout and new.stderr == ""

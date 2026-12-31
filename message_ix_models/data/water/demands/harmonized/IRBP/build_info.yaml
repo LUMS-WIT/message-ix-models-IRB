@@ -1,4 +1,4 @@
-# Written by build_demands_IRBP.py; the nest-pak workflow checks ssp against nexus.ssp.
+# Written by build_demands_IRBP.py; the multisector-pak workflow checks ssp against nexus.ssp.
 # File names stay ssp2_* whatever the SSP.
 ssp: SSP2
 lpcd_pakistan_urban: 160.0

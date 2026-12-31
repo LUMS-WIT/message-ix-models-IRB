@@ -1,6 +1,6 @@
 """Monthly input data: build it and draw it, before any monthly model run.
 
-``mix-models nest-pak monthly-data`` runs
+``mix-models multisector-pak monthly-data`` runs
 :mod:`.pre_processing.build_monthly_data_IRB` (unit-consistent monthly files
 in ``data/water/monthly/``) and writes ``monthly_data_<code>.pdf`` with the
 seasonal pattern of water supply and demand per region, the reliability

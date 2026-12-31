@@ -1,19 +1,19 @@
-"""Command line for the NEST-Pakistan workflow: ``mix-models nest-pak ...``.
+"""Command line for the multi-sector model of Pakistan: ``mix-models multisector-pak ...``.
 
 Typical sequence::
 
-    mix-models nest-pak data                      # which input files exist for the basin
-    mix-models nest-pak build-energy              # national energy model from Excel (once)
-    mix-models nest-pak run -s LTS_nexus          # relax, build, calibrate, solve, report
-    mix-models nest-pak check -s LTS_nexus        # input/assumption checks (PDF)
-    mix-models nest-pak report -s LTS_nexus --theme water --theme energy-for-water
-    mix-models nest-pak compare -s LTS_nexus -s LTS_nexus_riveronly
-    mix-models nest-pak clone -s LTS_nexus -t LTS_nexus_test   # change inputs, then `solve`
-    mix-models nest-pak export -s LTS_nexus       # inputs to Excel (also after `run`)
+    mix-models multisector-pak data                      # which input files exist for the basin
+    mix-models multisector-pak build-energy              # national energy model from Excel (once)
+    mix-models multisector-pak run -s LTS_nexus          # relax, build, calibrate, solve, report
+    mix-models multisector-pak check -s LTS_nexus        # input/assumption checks (PDF)
+    mix-models multisector-pak report -s LTS_nexus --theme water --theme energy-for-water
+    mix-models multisector-pak compare -s LTS_nexus -s LTS_nexus_riveronly
+    mix-models multisector-pak clone -s LTS_nexus -t LTS_nexus_test   # change inputs, then `solve`
+    mix-models multisector-pak export -s LTS_nexus       # inputs to Excel (also after `run`)
 
 Every command takes ``--config FILE`` and ``--set key=value`` (YAML value,
 dotted key) before the command name, e.g.
-``mix-models nest-pak --set nexus.rcp=7p0 run -s LTS_nexus_rcp70``.
+``mix-models multisector-pak --set nexus.rcp=7p0 run -s LTS_nexus_rcp70``.
 """
 
 import logging
@@ -27,7 +27,7 @@ THEME_CHOICES = ["water", "energy-for-water", "water-for-energy", "energy", "lan
 
 
 def _cfg():
-    return click.get_current_context().meta["nest_pak_cfg"]
+    return click.get_current_context().meta["multisector_pak_cfg"]
 
 
 def _platform():
@@ -57,17 +57,17 @@ def _spec(text: str) -> tuple[str, int | None]:
     return name, int(v) if v else None
 
 
-@click.group("nest-pak")
+@click.group("multisector-pak")
 @click.option("--config", "config_path", type=click.Path(exists=True, dir_okay=False),
               help="YAML file overriding the default config.yaml.")
 @click.option("--set", "overrides", multiple=True, metavar="KEY=VALUE",
               help="Override one setting, e.g. --set nexus.rcp=7p0 (repeatable).")
 @click.pass_context
 def cli(ctx, config_path, overrides):
-    """NEST-Pakistan: national energy model + NEST water/land module of a river basin."""
+    """Multi-sector model of Pakistan: national energy model + NEST water/land module of a river basin."""
     from .config import load_config
 
-    ctx.meta["nest_pak_cfg"] = load_config(config_path, overrides)
+    ctx.meta["multisector_pak_cfg"] = load_config(config_path, overrides)
 
 
 @cli.command("config")
@@ -222,7 +222,7 @@ def clone(source, target):
     """Copy a built scenario (no solution) to change inputs and re-solve without rebuilding.
 
     Then edit it (notebook: scen.check_out() ... scen.commit()) and run
-    ``mix-models nest-pak solve -s TARGET``; ``report -s TARGET`` writes its report.
+    ``mix-models multisector-pak solve -s TARGET``; ``report -s TARGET`` writes its report.
     """
     from .workflow import clone as _clone
 
