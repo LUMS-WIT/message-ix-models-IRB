@@ -4,6 +4,7 @@ import logging
 import re
 from pathlib import Path
 
+import ixmp
 import numpy as np
 import pandas as pd
 import pytest
@@ -14,7 +15,6 @@ from message_ix.testing import make_dantzig
 from pandas.testing import assert_series_equal
 
 from message_ix_models import ScenarioInfo
-from message_ix_models.testing import MARK
 from message_ix_models.util import (
     MESSAGE_DATA_PATH,
     MESSAGE_MODELS_PATH,
@@ -283,10 +283,9 @@ def test_make_source_tech0():
         make_source_tech(info, _MST_COMMON, **values)
 
 
-@MARK["ixmp#595"]
-@MARK["ixmp#600"]
-def test_make_source_tech1(test_mp):
-    """Test make_source_tech() with a Scenario object as input."""
+@pytest.mark.xfail_old_ixmp4
+def test_make_source_tech1(test_mp: ixmp.Platform) -> None:
+    """Test :func:`make_source_tech` with a |Scenario| as input."""
     s = Scenario(test_mp, model="model", scenario="scenario", version="new")
     s.add_set("node", ["World", "node0", "node1"])
     s.add_set("technology", ["t"])

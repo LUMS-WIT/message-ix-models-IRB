@@ -1,68 +1,113 @@
 import os.path
-from typing import Any
 
 import numpy as np
 import pandas as pd
 import pytest
-from message_ix import Scenario
+from message_ix import Scenario, make_df
 
-from message_ix_models import ScenarioInfo
-from message_ix_models.model.structure import get_codes
+from message_ix_models import Context, ScenarioInfo
+from message_ix_models.model.water.config import Config
 from message_ix_models.model.water.report import (
     ScenarioMetadata,
     aggregate_totals,
     get_population_values,
+    get_rates_data,
     process_rates,
+    report,
     report_full,
+    split_municipal_withdrawal,
 )
+from message_ix_models.testing import SOLVE_OPTIONS, bare_res
 from message_ix_models.util import package_data_path
 
 
-# NB: this tests all functions in model/water/reporting
-@pytest.mark.xfail(reason="Temporary, for #106")
-def test_report_full(test_context: Any, request: pytest.FixtureRequest) -> None:
-    # FIXME You probably want this to be part of a common setup rather than writing
-    # something like this for every test
-    test_context.time = "year"
-    test_context.type_reg = "global"
+@pytest.fixture
+def solved_water_scenario(
+    request: pytest.FixtureRequest, test_context: Context
+) -> Scenario:
+    """A fixture with a solved scenario.
+
+    .. todo:: Expand this to a mock or complete solved water scenario, such that
+       :func:`test_report` runs through completely.
+    """
+
     test_context.regions = "R12"
-    codes = get_codes(f"node/{test_context.regions}")
-    world_code = [n for n in codes if str(n) == "World"][0]
-    nodes = [str(n) for n in world_code.child]
-    # test_context.map_ISO_c = {test_context.regions: nodes[0]}
 
-    mp = test_context.get_platform()
-    scenario_info = {
-        "mp": mp,
-        "model": f"{request.node.name}/test water model",
-        "scenario": f"{request.node.name}/test water scenario",
-        "version": "new",
-    }
-    s = Scenario(**scenario_info)
-    s.add_horizon(year=[2020, 2030, 2040])
-    s.add_set("technology", ["tech1", "tech2"])
-    s.add_set("year", [2020, 2030, 2040])
-    s.add_set("node", nodes)
+    # Prepare water configuration
+    cfg = Config.from_context(test_context)
+    cfg.time = ["year"]
+    cfg.type_reg = "global"
 
-    s.commit(comment="basic water report_full test model")
-    s.set_as_default()
-    # Remove quiet=True to debug using the output
-    s.solve(quiet=True)
+    # Generate a bare_res
+    s = bare_res(request, test_context)
 
-    test_context.set_scenario(s)
+    common = dict(
+        commodity="electr",
+        emission="CO2",
+        level="final",
+        mode="all",
+        node_dest="R12_AFR",
+        node_loc="R12_AFR",
+        technology="coal_ppl",
+        time="year",
+        time_dest="year",
+        year_act=2020,
+        year_vtg=2020,
+        value=1.0,
+        unit="kg",
+    )
 
-    # FIXME same as above
+    with s.transact("Add minimal data for testing .water.report"):
+        ef = "emission_factor"
+        s.add_par(ef, make_df(ef, **common))
+
+        # Force at least one technology to be active
+        bal = "bound_activity_lo"
+        s.add_par(bal, make_df(bal, **common))
+        tl = "technical_lifetime"
+        s.add_par(tl, make_df(tl, **common))
+
+        # Force values for one tech so that "CAP_NEW|new capacity|extract_gw_fossil" is
+        # in the output
+        t = "extract_gw_fossil"
+        s.add_set("technology", t)
+        bncu = "bound_new_capacity_lo"
+        s.add_par(bncu, make_df(bncu, **(common | dict(technology=t))))
+
+        o = "output"
+        s.add_par(o, make_df(o, **common))
+
+    s.solve(**SOLVE_OPTIONS)
+
     test_context["water build info"] = ScenarioInfo(s)
 
+    return s
+
+
+@pytest.mark.xfail(
+    # Currently fails in report() around `Add water prices`; different exceptions by
+    # upstream version
+    raises=(KeyError, ValueError),
+    reason="Incomplete test or fixture",
+)
+def test_report(test_context: Context, solved_water_scenario: Scenario) -> None:
+    report(solved_water_scenario, reg=test_context.model.regions, ssp="SSP2")
+
+
+def test_report_full(test_context: Context, solved_water_scenario: Scenario) -> None:
+    """Test all functions in :mod:`.model.water.report`."""
+    s = solved_water_scenario
     # Run the function to be tested
     report_full(sc=s, reg=test_context.regions, ssp="SSP2")
 
     # Since the function doesn't return anything, check that output file is produced in
     # correct location
     result_file = (
-        package_data_path().parents[0] / f"reporting_output/{s.model}_{s.scenario}.csv"
+        package_data_path().parents[0]
+        / f"reporting_output/{s.model}_{s.scenario}_nexus.csv"
     )
     assert os.path.isfile(result_file)
+    result_file.unlink()
 
 
 @pytest.mark.parametrize(
@@ -174,6 +219,21 @@ def test_get_population_values() -> None:
     assert np.isnan(rural_val)
 
 
+def test_get_rates_data() -> None:
+    """:func:`.get_rates_data` runs with mock region mapping."""
+    reg_map = pd.DataFrame(
+        [["R12_CHN", "", "", ""]],
+        columns=["region", "mapped_to", "parent", "hierarchy"],
+    )
+
+    # Function runs
+    result = get_rates_data(reg="R12", ssp="SSP2", _reg_map=reg_map)
+
+    # TODO Expand with assertions about the result
+
+    del result
+
+
 def test_aggregate_totals() -> None:
     """Test aggregate_totals creates correct regional aggregations."""
     # Create mock result data
@@ -235,3 +295,40 @@ def test_aggregate_totals() -> None:
     pop_total = next(df for df in totals if df["variable"].iloc[0] == "Population")
     assert len(pop_total) == 1
     assert pop_total["value"].iloc[0] == 800.0  # 500 + 300
+
+
+@pytest.mark.parametrize("regions, node", [("IRB", "13|PAKISTAN"), ("IRBP", "121|PAKISTAN")])
+def test_split_municipal_withdrawal(regions: str, node: str) -> None:
+    """Volumes per basin are split with the connection rate, and add up to the total."""
+    prefix = "Water Withdrawal|Municipal Water"
+    columns = ["model", "scenario", "region", "variable", "unit", "year", "value"]
+    df = pd.DataFrame(
+        [
+            ["m", "s", f"B{node}", f"{prefix}|Connected|Urban", "MCM/yr", 2020, 10.0],
+            ["m", "s", f"B{node}", f"{prefix}|Connected|Rural Eff", "MCM/yr", 2020, 5.0],
+            ["m", "s", f"B{node}", prefix, "MCM/yr", 2020, 15.0],
+        ],
+        columns=columns,
+    )
+    result = split_municipal_withdrawal(df, regions, "SSP2").set_index("variable")["value"]
+
+    rates = pd.read_csv(
+        package_data_path(
+            "water",
+            "demands",
+            "harmonized",
+            regions,
+            "ssp2_regional_urban_connection_rate_baseline.csv",
+        ),
+        index_col=0,
+    )
+    rate = rates.loc[2020, node]
+    assert 0 < rate < 1
+    assert result[f"{prefix}|Connected|Urban"] == pytest.approx(10 * rate)
+    assert result[f"{prefix}|Unconnected|Urban"] == pytest.approx(10 * (1 - rate))
+    assert result.filter(like="Rural Eff").sum() == pytest.approx(5)
+    assert result[prefix] == 15
+
+    # A scenario that has its own unconnected volumes is not changed
+    df.loc[1, "variable"] = f"{prefix}|Unconnected|Urban"
+    pd.testing.assert_frame_equal(split_municipal_withdrawal(df, regions, "SSP2"), df)

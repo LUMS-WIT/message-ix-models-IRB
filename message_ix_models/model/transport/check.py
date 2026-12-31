@@ -13,6 +13,7 @@ from message_ix_models.model.transport import (
     other,
     passenger,
     policy,
+    vehicle,
 )
 from message_ix_models.model.transport.testing import assert_units
 from message_ix_models.testing.check import (
@@ -20,6 +21,7 @@ from message_ix_models.testing.check import (
     ContainsDataForParameters,
     HasCoords,
     HasUnits,
+    InRange,
     NoDuplicates,
     NoneMissing,
     NonNegative,
@@ -107,11 +109,13 @@ class Passenger(Check):
             assert_units(df_input[mask1], registry("GWa"))
         assert_units(df_input[~(mask0 | mask1)], registry("1.0 GWa / (Gv km)"))
 
-        # Output data exist for all non-LDV modes
+        # Output data exist for:
+        # - "transport pax …" (PDT) for all non-LDV modes.
+        # - "transport vehicle …" (VDT) for all modes *except* 2W.
         df_output = obj["output"]
         modes = list(filter(lambda m: m != "LDV", Config().demand_modes))
         obs = set(df_output["commodity"].unique())
-        assert len(modes) * 2 == len(obs)
+        assert len(modes) * 2 - 1 == len(obs)
 
         # Output data have expected units
         mask = df_output["technology"].str.endswith(" usage")
@@ -153,25 +157,11 @@ CHECKS: dict["KeyLike", tuple[Check, ...]] = {
     #
     # From .freight
     # The following replicates a deleted .transport.test_data.test_get_freight_data()
-    freight.TARGET: (
-        ContainsDataForParameters(
-            {
-                "demand",
-                "capacity_factor",
-                "input",
-                "output",
-                "technical_lifetime",
-            }
-        ),
-        # HasCoords({"technology": ["f rail electr"]}),
+    freight.TARGET: (ContainsDataForParameters({"demand", "input", "output"}),),
+    # input values are generated for usage technologies
+    "usage input::F+ixmp": (
+        HasCoords({"technology": ["transport F RAIL usage", "transport F ROAD usage"]}),
     ),
-    "output::F+ixmp": (
-        HasCoords(
-            {"commodity": ["transport F RAIL vehicle", "transport F ROAD vehicle"]}
-        ),
-    ),
-    # .freight.other()
-    "other::F+ixmp": (HasCoords({"technology": ["f rail electr"]}),),
     #
     # The following are intermediate checks formerly in .test_demand.test_exo
     "mode share:n-t-y:base": (HasUnits(""),),
@@ -190,7 +180,7 @@ CHECKS: dict["KeyLike", tuple[Check, ...]] = {
     "pdt factor:n-y-t": (HasUnits(""),),
     # "fv factor:n-y": (HasUnits(""),),  # Fails: this key no longer exists
     # "fv:n:advance": (HasUnits(""),),  # Fails: only fuzzed data in message-ix-models
-    key.fv_cny: (HasUnits("Gt km"),),
+    key.fv_cny: (HasUnits("Gt km / a"),),
     #
     # Exogenous demand calculation succeeds
     "transport demand::ixmp": (
@@ -209,8 +199,6 @@ CHECKS: dict["KeyLike", tuple[Check, ...]] = {
     # .disutility.prepare_computer()
     "disutility:n-cg-t-y": (Size(dict(cg=27 * 12)),),
     disutility.TARGET: (ContainsDataForParameters({"input"}),),
-    #
-    "historical_new_capacity::LDV+ixmp": (HasUnits("million * v / a"),),
     # The following partly replicates .test_ldv.test_get_ldv_data()
     # NB Cannot use NoDuplicates here yet due to:
     # - inv_cost: 50076 duplicated keys
@@ -219,17 +207,13 @@ CHECKS: dict["KeyLike", tuple[Check, ...]] = {
     ldv.TARGET: (
         ContainsDataForParameters(
             {
-                "bound_new_capacity_lo",
-                "bound_new_capacity_up",
                 "capacity_factor",
                 "emission_factor",
                 "fix_cost",
-                "historical_new_capacity",
                 "input",
                 "inv_cost",
                 "output",
                 "relation_activity",
-                "technical_lifetime",
                 "var_cost",
             }
         ),
@@ -244,7 +228,6 @@ CHECKS: dict["KeyLike", tuple[Check, ...]] = {
             {
                 "bound_activity_lo",  # From .passenger.other(). For R11 this is empty.
                 "bound_activity_up",  # act-non_ldv.csv via .passenger.bound_activity()
-                "capacity_factor",
                 # "emission_factor",
                 "fix_cost",
                 "input",
@@ -262,6 +245,45 @@ CHECKS: dict["KeyLike", tuple[Check, ...]] = {
         # No structure in base scenarios to accommodate these values → discard
         HasCoords({"type_emission": ["CO2_shipping_IMO"]}, inverse=True),
     ),
+    vehicle.TARGET: (
+        ContainsDataForParameters(
+            {
+                "bound_new_capacity_lo",
+                "bound_new_capacity_up",
+                "capacity_factor",
+                "historical_new_capacity",
+                "input",
+                "inv_cost",
+                "output",
+                "technical_lifetime",
+            }
+        ),
+    ),
+    # Contains data for individual BUS technologies
+    "capacity_factor::P ex LDV+ixmp": (HasCoords({"technology": ["ICE_H_bus"]}),),
+    # Contains data for individual F RAIL technologies
+    "capacity_factor::F+ixmp": (HasCoords({"technology": ["f rail electr"]}),),
+    "historical_new_capacity::LDV+ixmp": (HasUnits("million * v / a"),),
+    "input::vehicle+ixmp": (
+        # Includes data for historical vintages operating within the model time horizon
+        HasCoords({"year_vtg": [2010]}),
+        # No data are generated for R12_GLB
+        HasCoords({"node_loc": ["R12_GLB"]}, inverse=True),
+    ),
+    "inv_cost::vehicle+ixmp": (
+        HasCoords({"technology": ["ELE_moto", "f road electr", "f rail electr"]}),
+    ),
+    "output::vehicle+ixmp": (
+        HasCoords(
+            {
+                "commodity": ["transport F RAIL vehicle", "transport F ROAD vehicle"],
+                "year_vtg": [2010],
+            }
+        ),
+    ),
+    "technical_lifetime::vehicle+ixmp": (
+        HasCoords({"technology": ["ICE_H_bus", "f rail electr"]}),
+    ),
 }
 
 CHECKS_CONDITIONAL: dict[str, dict["KeyLike", tuple[Check, ...]]] = {
@@ -272,17 +294,31 @@ CHECKS_CONDITIONAL: dict[str, dict["KeyLike", tuple[Check, ...]]] = {
             ),
         )
     },
-    'context.transport.modules == "FOO"': {
+    '"material" in context.transport.modules': {
         material.TARGET: (
             ContainsDataForParameters({"demand", "input_cap_new", "output_cap_ret"}),
             NoDuplicates(),
         ),
+        # Share of non-transport demand in the total must be in the range (0.2, 1.0)
+        "demand:c-h-l-n-y:MT+share": (InRange(min=0.2, max=1.0),),
+        # This key/quantity is the computed total demand for materials for transport
+        # vehicles. The adjusted `demand` values that actually enter the model cannot
+        # be computed without dummy or real data in the base scenario used for testing.
+        "demand:c-h-l-n-y:MT+1": (HasCoords({"commodity": ["aluminum", "steel"]}),),
     },
 }
 
 
 def insert(c: "Computer", N_node: int, verbosity: int, path: "Path") -> "CheckResult":
-    """Insert :data:`CHECKS` into `c`."""
+    """Insert :data:`CHECKS` into `c`.
+
+    Parameters
+    ----------
+    verbosity :
+        Passed to :func:`.verbose_check`.
+    path :
+        Passed to :func:`.verbose_check`.
+    """
     context: "Context" = c.graph["context"]  # noqa: F841
     info: "ScenarioInfo" = c.get("info")
 

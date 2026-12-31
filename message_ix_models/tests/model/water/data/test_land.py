@@ -1,6 +1,7 @@
 import pandas as pd
 import pytest
 
+from message_ix_models.model.water.config import Config
 from message_ix_models.model.water.data.crops.common import CROPS, crop_land_commodity, crop_tech_name
 from message_ix_models.model.water.data.crops.land import (
     add_crop_land_techs,
@@ -104,7 +105,7 @@ def test_add_crop_land_techs(water_context, water_scenario, assert_message_param
 def test_add_crop_land_techs_no_valid_basins(water_context, water_scenario):
     """No valid_basins at all (e.g. basin filtering excluded everything) ->
     empty dict, not an error."""
-    water_context.valid_basins = set()
+    Config.from_context(water_context).valid_basins = set()
     assert add_crop_land_techs(water_context) == {}
 
 
@@ -198,9 +199,9 @@ def test_add_crop_land_techs_solves(test_context, monkeypatch):
             mp.add_unit(unit)
 
     test_context.regions = regions
-    test_context.time = "year"
-    test_context.type_reg = "global"
-    test_context.valid_basins = {basin}
+    Config.from_context(test_context).time = "year"
+    Config.from_context(test_context).type_reg = "global"
+    Config.from_context(test_context).valid_basins = {basin}
     test_context.set_scenario(scen)
     from message_ix_models import ScenarioInfo
 

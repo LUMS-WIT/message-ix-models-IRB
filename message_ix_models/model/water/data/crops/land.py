@@ -115,6 +115,7 @@ import logging
 import pandas as pd
 from message_ix import make_df
 
+from message_ix_models.model.water.config import Config
 from message_ix_models import Context, ScenarioInfo
 from message_ix_models.model.water.utils import get_vintage_and_active_years
 from message_ix_models.util import broadcast, same_node, same_time
@@ -156,7 +157,7 @@ def crop_technology_names(context: "Context") -> list[str]:
     parameter data that references them. Empty if there are no valid
     basins for this region set.
     """
-    valid_basins = getattr(context, "valid_basins", None) or set()
+    valid_basins = Config.from_context(context).valid_basins or set()
     if not (basins_with_crop_data(context) & set(valid_basins)):
         return []
     return [crop_tech_name(c) for c in CROPS]
@@ -180,7 +181,7 @@ def add_crop_land_techs(context: "Context") -> dict[str, pd.DataFrame]:
         Keys are MESSAGE parameter names such as 'output', 'inv_cost'.
     """
     valid_basins = sorted(
-        (getattr(context, "valid_basins", None) or set()) & basins_with_crop_data(context)
+        (Config.from_context(context).valid_basins or set()) & basins_with_crop_data(context)
     )
     if not valid_basins:
         return {}
@@ -189,7 +190,7 @@ def add_crop_land_techs(context: "Context") -> dict[str, pd.DataFrame]:
     scenario_info = ScenarioInfo(scen)
     lifetime = CONFIG["crop_technical_lifetime"]
     firstyear = scen.firstmodelyear
-    sub_time = pd.Series(context.time)
+    sub_time = pd.Series(Config.from_context(context).time)
 
     # Full, natural get_vintage_and_active_years() -- the same pattern any
     # ordinary message_ix investment technology uses, deliberately NOT

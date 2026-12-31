@@ -4,6 +4,7 @@ groundwater accounting and its "Nonrenewable Groundwater extraction" limit."""
 import pandas as pd
 import pytest
 
+from message_ix_models.model.water.config import Config
 from message_ix_models.model.water.data import fossil_groundwater as fgw
 from message_ix_models.model.water.data.crops import irrigation_source as src
 from message_ix_models.tests.model.water.conftest import water_params
@@ -48,7 +49,7 @@ def test_accounting_tags_every_fossil_source(water_context, water_scenario):
     assert set(ef["technology"]) == {fgw.FOSSIL_EXTRACT}
     assert set(ef["emission"]) == {fgw.EMISSION} and set(ef["value"]) == {1.0}
     assert (ef["year_act"] >= ef["year_vtg"]).all()
-    assert set(ef["node_loc"]) == {"B" + b for b in water_context.valid_basins}
+    assert set(ef["node_loc"]) == {"B" + b for b in Config.from_context(water_context).valid_basins}
 
     # With the irrigation source layer on, its fossil mode is tagged too.
     water_context.irrigation_source_layer = True
@@ -60,7 +61,7 @@ def test_accounting_tags_every_fossil_source(water_context, water_scenario):
 
 @pytest.mark.parametrize("water_context", IRB, indirect=True)
 def test_limit_becomes_bound_emission(water_context, water_scenario):
-    node = "B" + sorted(water_context.valid_basins)[0]
+    node = "B" + sorted(Config.from_context(water_context).valid_basins)[0]
     water_context.fossil_gw_limit = pd.DataFrame([
         {"node": node, "year": 2020, "value": 5.0},
         {"node": node, "year": 1990, "value": 9.0},  # outside the horizon: dropped
@@ -102,8 +103,8 @@ def _solve(test_context, monkeypatch, limit, model):
         if unit not in mp.units():
             mp.add_unit(unit)
 
-    test_context.time = "year"
-    test_context.valid_basins = {basin}
+    Config.from_context(test_context).time = "year"
+    Config.from_context(test_context).valid_basins = {basin}
     test_context.irrigation_source_layer = True
     test_context.fossil_gw_accounting = True
     test_context.fossil_gw_limit = limit

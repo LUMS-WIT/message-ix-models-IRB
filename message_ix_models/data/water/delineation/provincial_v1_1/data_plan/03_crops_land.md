@@ -281,7 +281,7 @@ Provides to others:
   their demand without any warning. `:219-225` places demand per node (see 4d).
 * `model/water/data/crops/irrigation_source.py:208` reads `basins_by_region_simpl_{context.regions}.csv`:
   OK for IRBP.
-* `project/nest_pakistan/basin_data.py:96-137` lists the crop files with `{code}`. OK.
+* `project/multisector_pak/basin_data.py:96-137` lists the crop files with `{code}`. OK.
   `irbp_missing_inputs.md` "Code blockers" bullet 1 is out of date.
 * Build scripts are IRB-only:
   * `_pid_crosswalk.CROSSWALK` (24 old PIDs) is imported by `build_crop_data_IRB.py`,

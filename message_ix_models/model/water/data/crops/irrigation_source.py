@@ -84,6 +84,7 @@ import logging
 import pandas as pd
 from message_ix import make_df
 
+from message_ix_models.model.water.config import Config
 from message_ix_models import Context, ScenarioInfo
 from message_ix_models.model.water.utils import REGION_NODE_MAP as _DEFAULT_REGION_NODE_MAP
 from message_ix_models.model.water.utils import (
@@ -175,7 +176,7 @@ def irrigation_source_enabled(context: "Context") -> bool:
 
 
 def _valid_basins(context: "Context") -> set[str]:
-    return set(getattr(context, "valid_basins", None) or set()) & basins_with_crop_data(context)
+    return set(Config.from_context(context).valid_basins or set()) & basins_with_crop_data(context)
 
 
 def _sanitize(basin: str) -> str:
@@ -303,7 +304,7 @@ def add_irrigation_source_techs(context: "Context") -> dict[str, pd.DataFrame]:
     scen = context.get_scenario()
     info = ScenarioInfo(scen)
     firstyear = scen.firstmodelyear
-    sub_time = pd.Series(context.time)
+    sub_time = pd.Series(Config.from_context(context).time)
     nodes = sorted(basins)
     node_loc = pd.Series(["B" + n for n in nodes])
     elec_origin = electricity_origin(context, basins)

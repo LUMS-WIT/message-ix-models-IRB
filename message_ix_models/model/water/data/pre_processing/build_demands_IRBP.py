@@ -31,7 +31,7 @@ Method
   IRB-implied level. Foreign nodes: ``--lpcd-foreign`` (default 84, unchanged;
   ``--lpcd-foreign same`` = the Pakistani values, the behaviour before 2026-12-28).
 - ``demands/harmonized/IRBP/build_info.yaml`` records the SSP and the lpcd values;
-  the nest-pak workflow checks the SSP against ``nexus.ssp``.
+  the multisector-pak workflow checks the SSP against ``nexus.ssp``.
 - Returns = withdrawal x the IRB Pakistani return ratio of the same sector and
   year (sum of IRB PAK return / withdrawal columns; flat after 2070).
 - Manufacturing (Pakistan): national withdrawal = 1.4 km3 in 2010 (AQUASTAT 2008
@@ -199,7 +199,7 @@ def main(argv=None):
     info = {"ssp": a.ssp, "lpcd_pakistan_urban": lpcd_u, "lpcd_pakistan_rural": lpcd_r,
             "lpcd_foreign_urban": f_u, "lpcd_foreign_rural": f_r}
     (out / "build_info.yaml").write_text(
-        "# Written by build_demands_IRBP.py; the nest-pak workflow checks ssp against nexus.ssp.\n"
+        "# Written by build_demands_IRBP.py; the multisector-pak workflow checks ssp against nexus.ssp.\n"
         "# File names stay ssp2_* whatever the SSP.\n"
         + "".join(f"{k}: {v}\n" for k, v in info.items()))
 
@@ -387,7 +387,7 @@ def write_qa(a, pop, d, tables, mfg_nat, ratio, nat_des, share, irb_pak, notes, 
         "the Pakistani per-urban-person value.",
         "Return ratios of all nodes = IRB Pakistani ratios; rates = IRB regional values, flat after 2070.",
         "Demand files are always read as ssp2_* (demands.py ignores context.ssp). build_info.yaml records "
-        f"ssp={a.ssp}; the nest-pak workflow stops if nexus.ssp differs. Rerun with --ssp SSPx to write "
+        f"ssp={a.ssp}; the multisector-pak workflow stops if nexus.ssp differs. Rerun with --ssp SSPx to write "
         "another SSP into the same file names.",
         "Population groups: PAKISTAN is now the whole country (IRB: Indus part, 164 M in 2020); GDP per capita in "
         "USD2017 PPP (IRB: PID_pop_gdp currency, PAK 2020 = 2 888). build_irrigation_demand_growth uses ratios only.",

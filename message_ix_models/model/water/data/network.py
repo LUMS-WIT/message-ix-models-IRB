@@ -58,6 +58,7 @@ import pandas as pd
 import yaml
 from message_ix import make_df
 
+from message_ix_models.model.water.config import Config
 from message_ix_models import Context, ScenarioInfo
 from message_ix_models.model.water.utils import (
     basin_region_map,
@@ -159,7 +160,7 @@ def read_basin_links(context: "Context") -> pd.DataFrame:
 
     df = pd.read_csv(path, dtype={"from_basin": str, "to_basin": str})
 
-    valid_basins = getattr(context, "valid_basins", None)
+    valid_basins = Config.from_context(context).valid_basins
     if valid_basins:
         before = len(df)
         df = df[
@@ -296,7 +297,7 @@ def add_network_techs(context: "Context") -> dict[str, pd.DataFrame]:
     info = context["water build info"]
     scen = context.get_scenario()
     scenario_info = ScenarioInfo(scen)
-    sub_time = pd.Series(context.time)
+    sub_time = pd.Series(Config.from_context(context).time)
     year_wat = (*range(2010, info.Y[0] + 1, 5), *info.Y)
     firstyear = scen.firstmodelyear
 

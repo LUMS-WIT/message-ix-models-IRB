@@ -99,7 +99,7 @@ canal_floor_province_shares:
 
 # SSP the food demand (crop_food_demand_<code>.csv) is built for. The source
 # table (indus_demands_new.csv) only has SSP2 crop demand, so a run with another
-# nexus.ssp stops at the SSP check (project/nest_pakistan/workflow.py).
+# nexus.ssp stops at the SSP check (project/multisector_pak/workflow.py).
 food_demand_ssp: SSP2
 
 # Annual crop yield = GAEZ yield (crop_input_data *_yield) x the sum of the

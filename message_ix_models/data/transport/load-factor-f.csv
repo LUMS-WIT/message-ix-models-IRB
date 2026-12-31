@@ -1,0 +1,11 @@
+# Load factor of freight vehicles
+#
+# Units: tonne / vehicle
+#
+# Source: placeholder
+#
+scenario, node, technology, year, value
+*,        *,    F RAIL,     2020, 1.0
+*,        *,    F RAIL,     2110, 1.0
+*,        *,    F ROAD,     2020, 1.0
+*,        *,    F ROAD,     2110, 1.0

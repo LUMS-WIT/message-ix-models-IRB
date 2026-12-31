@@ -27,7 +27,7 @@ All paths are relative to `data/water/`. Volumes are in **MCM/yr** (the reader w
 | `crops/population_group_IRB.csv` | `crops/population_group_IRBP.csv` | Long table `region,year,value` (persons). 6 REGION groups. Years 2010, 2020, then 2025..2060 in 5-year steps. The IRB PAKISTAN group (Indus part only) is 164.1 M in 2020 and 176.7 M in 2025. |
 | `crops/gdp_per_capita_group_IRB.csv` | `crops/gdp_per_capita_group_IRBP.csv` | `region,year,value`. Value = GDP per person in the currency of `PID_pop_gdp.csv`, assumed to be USD PPP of the harmonised dataset (PAK 2020 = 2 888). Years 2010..2060, decadal. |
 | `crops/Pakistan_country_population_all_SSP.csv` | unchanged (input) | `ssp,year,population`, SSP1-5, 2025..2100 in 5-year steps. SSP2 2025 = **248.49 M**. Byte-identical to `~/Downloads/Population_data/` copy. |
-| `monthly/sectoral_monthly_profile_IRB.csv` | `monthly/sectoral_monthly_profile_IRBP.csv` (copy) | `sector,type,month,share,note`: 72 rows (3 sectors x withdrawal/return x 12). Flat days/365. Not node-keyed. Only `nest_pakistan/monthly_data.py:94` reads it (a report). |
+| `monthly/sectoral_monthly_profile_IRB.csv` | `monthly/sectoral_monthly_profile_IRBP.csv` (copy) | `sector,type,month,share,note`: 72 rows (3 sectors x withdrawal/return x 12). Flat days/365. Not node-keyed. Only `multisector_pak/monthly_data.py:94` reads it (a report). |
 | `infrastructure/projected_desalination_potential_km3_year_IRB.csv` | `..._IRBP.csv` | `BCU_name,year,desal_km3_year` (km3/yr). 24 nodes x 2020..2090 in 5-year steps. **No `rcp` column**: the R11/R12/ZMB files have one, and the reader then uses the same values for every RCP (`infrastructure.py:779`). Becomes `bound_total_capacity_up` on `extract_salinewater_basin` (`infrastructure.py:882`). |
 | `infrastructure/historical_capacity_desalination_km3_year_IRB.csv` | `..._IRBP.csv` | **Verified byte-identical** to `availability/historical_new_cap_gw_sw_km3_year_IRB.csv` (`cmp` = identical): `hist_cap_gw/sw` columns keyed on the old delineation (`13|IND`, `25|PAK`..`30|PAK`). The reader expects `BCU_name,year,tec_type,cap_km3_year` (km3/yr). It logs a warning and uses zero historical capacity (`infrastructure.py:812-831`). |
 
@@ -286,8 +286,8 @@ This agent provides:
   silently (only a log warning). Fine once the IRBP file has the right schema.
 - **B7 `pre_processing/build_pop_gdp_group_IRB.py:108-111`.** Paths are hard-coded to `_IRB`, the
   script has no `--basin` option, and the PAK cap year is 2060.
-- B8 `project/nest_pakistan/basin_data.py`: the inventory lists no `demands/harmonized/{code}/`
-  directory check, so the nest-pak data check cannot see that IRBP demands are missing. Add the 11
+- B8 `project/multisector_pak/basin_data.py`: the inventory lists no `demands/harmonized/{code}/`
+  directory check, so the multisector-pak data check cannot see that IRBP demands are missing. Add the 11
   required `ssp2_regional_*` stems.
 
 ## 7. Checks and benchmarks
@@ -319,7 +319,7 @@ Checks the build must run:
 6. AFG 101 + 102 = the rebuilt AFG_1 value. Foreign rows: either identical to IRB (if the copy
    rule is kept) or documented as rebuilt.
 7. Desalination potential: inland nodes = 0; coastal sum = national series; all 51 nodes present.
-8. After a build: rerun `mix-models nest-pak data --basin IRBP` and compare `urban_mw`,
+8. After a build: rerun `mix-models multisector-pak data --basin IRBP` and compare `urban_mw`,
    `rural_mw` and `industry_mw` in the parameter with the files. `rural_mw` must be > 0.
 
 ## 8. Gaps needing external data or a user decision

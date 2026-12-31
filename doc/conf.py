@@ -7,6 +7,8 @@ import os
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from message_ix_models.util import HAS_MESSAGE_DATA
+
 if TYPE_CHECKING:
     import sphinx.application
 
@@ -29,10 +31,9 @@ extensions = [
     "sphinx.ext.intersphinx",
     "sphinx.ext.napoleon",
     "sphinx.ext.todo",
-    "sphinx.ext.viewcode",
     # Others
     "genno.compat.sphinx.rewrite_refs",
-    # "ixmp.util.sphinx_linkcode_github",  # TODO Address build errors, then enable
+    "ixmp.util.sphinx_linkcode_github",
     "sphinxcontrib.bibtex",
 ]
 
@@ -66,6 +67,8 @@ nitpick_ignore_regex = {
     # These are a consequence of autosummary-class.rst
     ("py:(obj|meth)", r".*\.Test.*\.test_.*"),
 }
+if not HAS_MESSAGE_DATA:
+    nitpick_ignore_regex.add(("py:mod", "message_data"))
 
 # A string of reStructuredText included at the beginning of every source file
 rst_prolog = r"""
@@ -80,6 +83,7 @@ rst_prolog = r"""
 .. |t| replace:: :math:`t`
 .. |y| replace:: :math:`y`
 .. |y0| replace:: :math:`y_0`
+.. |yV| replace:: :math:`y^V`
 
 .. |MESSAGEix| replace:: MESSAGE\ :emphasis:`ix`
 
@@ -207,12 +211,13 @@ intersphinx_mapping = {
     "click": ("https://click.palletsprojects.com/en/8.1.x/", None),
     "genno": ("https://genno.readthedocs.io/en/stable", None),
     "ixmp": ("https://docs.messageix.org/projects/ixmp/en/latest/", None),
+    "jinja": ("https://jinja.palletsprojects.com/en/stable/", None),
     "message-ix": ("https://docs.messageix.org/en/latest/", None),
-    "m-data": (
-        f"https://{_token}:@docs.messageix.org/projects/models-internal/en/latest/",
-        # Use a local copy of objects.inv, if the user has one
-        local_inv("message_data"),
-    ),
+    # "m-data": (
+    #     f"https://{_token}:@docs.messageix.org/projects/models-internal/en/latest/",
+    #     # Use a local copy of objects.inv, if the user has one
+    #     local_inv("message_data"),
+    # ),
     "pandas": ("https://pandas.pydata.org/pandas-docs/stable/", None),
     "pint": ("https://pint.readthedocs.io/en/stable/", None),
     "platformdirs": ("https://platformdirs.readthedocs.io/en/latest", None),

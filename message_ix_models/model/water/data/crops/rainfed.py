@@ -51,6 +51,7 @@ import logging
 import pandas as pd
 from message_ix import make_df
 
+from message_ix_models.model.water.config import Config
 from message_ix_models import Context, ScenarioInfo
 from message_ix_models.model.water.utils import get_vintage_and_active_years
 from message_ix_models.util import broadcast, same_node, same_time
@@ -82,7 +83,7 @@ def rainfed_technology_names(context: "Context") -> list[str]:
     convention). Empty if this module doesn't apply to ``context`` at all
     (see :func:`.common.basins_with_crop_data`).
     """
-    valid_basins = getattr(context, "valid_basins", None) or set()
+    valid_basins = Config.from_context(context).valid_basins or set()
     if not (basins_with_crop_data(context) & set(valid_basins)):
         return []
     return [rainfed_tech_name(c) for c in CROPS]
@@ -106,7 +107,7 @@ def add_rainfed_techs(context: "Context") -> dict[str, pd.DataFrame]:
     data : dict of (str -> pandas.DataFrame)
         Keys are MESSAGE parameter names such as 'input', 'output'.
     """
-    valid_basins = set(getattr(context, "valid_basins", None) or set()) & basins_with_crop_data(context)
+    valid_basins = set(Config.from_context(context).valid_basins or set()) & basins_with_crop_data(context)
     if not valid_basins:
         return {}
 
@@ -118,7 +119,7 @@ def add_rainfed_techs(context: "Context") -> dict[str, pd.DataFrame]:
     # the crop lifetime when the key is absent. See config.yaml.
     lifetime = CONFIG.get("rainfed_technical_lifetime", CONFIG["crop_technical_lifetime"])
     firstyear = scen.firstmodelyear
-    sub_time = pd.Series(context.time)
+    sub_time = pd.Series(Config.from_context(context).time)
 
     # Full, natural get_vintage_and_active_years() -- same design, same
     # reason, as land.py's crop_<crop> (see that module's docstring

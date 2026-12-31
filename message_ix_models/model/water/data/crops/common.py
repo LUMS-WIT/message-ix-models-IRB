@@ -13,6 +13,7 @@ import logging
 import pandas as pd
 import yaml
 
+from message_ix_models.model.water.config import Config
 from message_ix_models import Context
 from message_ix_models.model.water.utils import basin_region_map, is_basin_code
 from message_ix_models.util import package_data_path
@@ -150,10 +151,10 @@ def basins_with_crop_data(context: "Context | None" = None) -> set[str]:
 
 
 def _filter_basins(df: pd.DataFrame, context: "Context") -> pd.DataFrame:
-    """Filter a node-keyed frame to ``context.valid_basins``, if set."""
+    """Filter a node-keyed frame to ``context.water.valid_basins``, if set."""
     if df.empty or "node" not in df.columns:
         return df
-    valid_basins = getattr(context, "valid_basins", None)
+    valid_basins = Config.from_context(context).valid_basins
     if not valid_basins:
         return df
     return df[df["node"].isin(valid_basins)].reset_index(drop=True)

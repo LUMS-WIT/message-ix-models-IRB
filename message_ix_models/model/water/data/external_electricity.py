@@ -42,6 +42,7 @@ import logging
 import pandas as pd
 from message_ix import make_df
 
+from message_ix_models.model.water.config import Config
 from message_ix_models import Context, ScenarioInfo
 from message_ix_models.util import broadcast, same_time
 
@@ -140,7 +141,7 @@ def external_electricity_nodes(context: "Context") -> list[str]:
     power from: every region not mapped to a national energy node by
     :func:`.utils.region_node_map` (for the Indus: all but Pakistan)."""
     mapping = region_node_map(context)
-    basins = sorted(getattr(context, "valid_basins", None) or [])
+    basins = sorted(Config.from_context(context).valid_basins or [])
     origin = electricity_origin(context, basins)
     modelled = set(mapping.values())
     return sorted({o for b, o in origin.items()
@@ -165,7 +166,7 @@ def add_external_electricity(context: "Context") -> dict[str, pd.DataFrame]:
     base = pd.merge(pd.DataFrame({"node_loc": nodes}), pd.DataFrame({"year_act": years}), how="cross")
     common = dict(technology=EXTERNAL_TECH, node_loc=base["node_loc"], year_vtg=base["year_act"],
                   year_act=base["year_act"], mode="M1")
-    sub_time = pd.Series(context.time)
+    sub_time = pd.Series(Config.from_context(context).time)
 
     results = {
         "output": make_df("output", **common, node_dest=base["node_loc"], commodity="electr",

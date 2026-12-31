@@ -1,6 +1,7 @@
 import pandas as pd
 import pytest
 
+from message_ix_models.model.water.config import Config
 from message_ix_models.model.water.data.network import (
     add_network_techs,
     network_technology_names,
@@ -27,9 +28,9 @@ def test_read_basin_links(water_context):
         "transmission",
     }
     # Every from_basin (and non-blank to_basin) is a real IRB basin.
-    assert df["from_basin"].isin(water_context.valid_basins).all()
+    assert df["from_basin"].isin(Config.from_context(water_context).valid_basins).all()
     dest = df["to_basin"].dropna()
-    assert dest.isin(water_context.valid_basins).all()
+    assert dest.isin(Config.from_context(water_context).valid_basins).all()
 
 
 @pytest.mark.parametrize(
@@ -226,9 +227,9 @@ def test_add_network_techs_solves(test_context, tmp_path, monkeypatch):
             mp.add_unit(unit)
 
     test_context.regions = regions
-    test_context.time = "year"
-    test_context.type_reg = "global"
-    test_context.valid_basins = {basin_x, basin_y}
+    Config.from_context(test_context).time = "year"
+    Config.from_context(test_context).type_reg = "global"
+    Config.from_context(test_context).valid_basins = {basin_x, basin_y}
     test_context.set_scenario(scen)
     test_context["water build info"] = ScenarioInfo(scen)
 
@@ -348,9 +349,9 @@ def test_sink_technology_has_no_output(tmp_path, monkeypatch, test_context):
     )
 
     test_context.regions = regions
-    test_context.time = "year"
-    test_context.type_reg = "global"
-    test_context.valid_basins = {"1|SINKTEST"}
+    Config.from_context(test_context).time = "year"
+    Config.from_context(test_context).type_reg = "global"
+    Config.from_context(test_context).valid_basins = {"1|SINKTEST"}
 
     names = network_mod.network_technology_names(test_context)
     assert names == ["interbasin_canal|1|SINKTEST|SINK"]
@@ -380,9 +381,9 @@ def test_duplicate_link_disambiguation(tmp_path, monkeypatch, test_context):
     )
 
     test_context.regions = regions
-    test_context.time = "year"
-    test_context.type_reg = "global"
-    test_context.valid_basins = {"1|DUPTEST", "2|DUPTEST"}
+    Config.from_context(test_context).time = "year"
+    Config.from_context(test_context).type_reg = "global"
+    Config.from_context(test_context).valid_basins = {"1|DUPTEST", "2|DUPTEST"}
 
     names = network_mod.network_technology_names(test_context)
     assert sorted(names) == [

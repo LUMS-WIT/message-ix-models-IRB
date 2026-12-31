@@ -1,8 +1,7 @@
 """Utilities for testing :mod:`~message_ix_models.model.transport`."""
 
 import logging
-from collections import ChainMap
-from collections.abc import Callable, Hashable, Mapping
+from collections.abc import Mapping
 from contextlib import nullcontext
 from functools import cache
 from pathlib import Path
@@ -12,12 +11,11 @@ import pytest
 from message_ix import Reporter, Scenario
 
 import message_ix_models.report
-from message_ix_models import ScenarioInfo, testing
+from message_ix_models import ScenarioInfo
 from message_ix_models.report.sim import add_simulated_solution
-from message_ix_models.testing import GHA, SOLVE_OPTIONS, bare_res
-from message_ix_models.util import silence_log
+from message_ix_models.util import package_data_path, silence_log
 
-from . import build
+from . import build, key
 from .config import CL_SCENARIO, Config
 
 if TYPE_CHECKING:
@@ -30,40 +28,26 @@ if TYPE_CHECKING:
 
 log = logging.getLogger(__name__)
 
-# Common marks for transport code. Do not reuse keys that are less than the highest key
-# appearing in the dict.
-MARK: Mapping[Hashable, pytest.MarkDecorator] = ChainMap(
-    {
-        0: pytest.mark.xfail(
-            reason="Missing R14 input data/config", raises=FileNotFoundError
-        ),
-        1: pytest.mark.skip(
-            reason="Currently only possible with regions=R12 input data/config",
-        ),
-        3: pytest.mark.xfail(
-            raises=NotImplementedError,
-            reason="Missing ISR/mer-to-ppp.csv + not supported by MaybeAdaptR11Source",
-        ),
-        4: pytest.mark.xfail(reason="Currently unsupported"),
-        9: pytest.mark.xfail(reason="Missing R14 input data/config"),
-        10: pytest.mark.usefixtures(
-            "advance_test_data", "iea_eweb_test_data", "ssp_user_data"
-        ),
-    },
-    testing.MARK,
-)
-
-make_mark: dict[Hashable, Callable[..., pytest.MarkDecorator]] = {
-    2: lambda t: pytest.mark.xfail(
-        reason="Missing input data/assumptions for this node codelist", raises=t
+#: Common marks for :mod:`.transport` tests. These are automatically merged with and
+#: made available in the same manner as :data:`message_ix_models.testing.MARK`, for
+#: instance :py:`@pytest.mark.R12_only`.
+MARK: dict[str, pytest.MarkDecorator] = {
+    "GEA_not_implemented": pytest.mark.xfail(
+        reason="Not implemented with GEA input data"
     ),
-    5: lambda f: pytest.mark.xfail(
-        raises=FileNotFoundError, reason=f"Requires non-public data ({f})"
+    "ISR_no_data": pytest.mark.xfail(
+        raises=FileNotFoundError,
+        reason="Missing ISR/mer-to-ppp.csv + not supported by MaybeAdaptR11Source",
     ),
-    "gh": lambda f: pytest.mark.xfail(
-        condition=GHA,
-        reason=f"Temporary, for https://github.com/iiasa/message-ix-models/pull/{f}:"
-        " fails on GHA, but not locally",
+    "R12_only": pytest.mark.skip(
+        reason="Currently only possible with node=R12 input data/config",
+    ),
+    "R14_no_data": pytest.mark.xfail(reason="Missing R14 input data/config"),
+    "SHAPE_not_implemented": pytest.mark.xfail(
+        reason="Not implemented with SHAPE input data"
+    ),
+    "transport_build_data": pytest.mark.usefixtures(
+        "advance_test_data", "iea_eweb_test_data", "ssp_user_data"
     ),
 }
 
@@ -91,14 +75,21 @@ def assert_units(
 
 
 def configure_build(
-    test_context: "Context",
+    context: "Context",
     regions: str,
     years: str,
     tmp_path: Path | None = None,
+    with_base: "pytest.FixtureRequest | None" = None,
     **kwargs,
 ) -> tuple["Computer", ScenarioInfo]:
     """:func:`.transport.build.get_computer` wrapper for testing."""
-    test_context.update(regions=regions, years=years, output_path=tmp_path)
+    from message_ix_models.testing import bare_res
+
+    context.update(regions=regions, years=years, output_path=tmp_path)
+
+    # Fixture: a base scenario with the given `regions` and `years`
+    if with_base is not None:
+        kwargs.setdefault("scenario", bare_res(with_base, context))
 
     # Set defaults for some arguments to get_computer
     kwargs.setdefault("visualize", False)
@@ -109,13 +100,14 @@ def configure_build(
     # Use scenario code "SSP2"
     options.setdefault("code", _default_scenario_code())
 
-    # Omit plots for shorter test run times
+    # - Call prepare_computer() in this module to add test-specific data
+    # - Omit plots for shorter test run times
     options.setdefault("extra_modules", [])
-    options["extra_modules"].append("-plot")
+    options["extra_modules"].extend(["testing", "-plot"])
 
-    c = build.get_computer(test_context, **kwargs)
+    c = build.get_computer(context, **kwargs)
 
-    return c, test_context.transport.base_model_info
+    return c, context.transport.base_model_info
 
 
 def built_transport(
@@ -126,6 +118,8 @@ def built_transport(
     quiet: bool = True,
 ) -> Scenario:
     """Analogous to :func:`.testing.bare_res`, with transport detail added."""
+    from message_ix_models.testing import SOLVE_OPTIONS, bare_res
+
     # Retrieve (generate if necessary) a bare scenario with the same settings
     res = bare_res(request, context, solved)
 
@@ -179,6 +173,34 @@ def built_transport(
     # result.to_excel(dump_path)
 
     return result
+
+
+def prepare_computer(c: "Computer") -> None:
+    """Adjust the transport build computer `c` for tests.
+
+    Data used by :mod:`.transport.material` is read from a file instead of the base
+    scenario.
+    """
+    from ixmp.report.common import RENAME_DIMS
+
+    context = c.graph["context"]
+
+    if context.transport.with_scenario and context.model.regions == "R12":
+        # Remove existing task to load data from the base scenario
+        c.graph.pop(key.demand_base)
+
+        # Replace with data from a file
+        c.add(
+            "load_file",
+            package_data_path(
+                "test",
+                "transport",
+                "MESSAGEix-GLOBIOM_2.2-BMT-R12_baseline_BM_20260216",
+                "demand.csv",
+            ),
+            key=key.demand_base,
+            dims=RENAME_DIMS,
+        )
 
 
 @cache
