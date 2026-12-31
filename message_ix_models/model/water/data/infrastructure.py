@@ -1,6 +1,7 @@
 """Prepare data for adding techs related to water distribution,
 treatment in urban & rural"""
 
+import logging
 from collections import defaultdict
 from typing import Any
 
@@ -9,13 +10,17 @@ import pandas as pd
 from message_ix import make_df
 
 from message_ix_models import Context, ScenarioInfo
+from message_ix_models.model.water.config import Config
 from message_ix_models.model.water.utils import (
     ANNUAL_CAPACITY_FACTOR,
     KM3_TO_MCM,
     USD_M3DAY_TO_USD_MCM,
     GWa_KM3_TO_GWa_MCM,
+    basin_mode,
     get_vintage_and_active_years,
+    is_basin_node_set,
     kWh_m3_TO_GWa_MCM,
+    parent_region_node,
 )
 from message_ix_models.util import (
     broadcast,
@@ -24,6 +29,8 @@ from message_ix_models.util import (
     same_node,
     same_time,
 )
+
+log = logging.getLogger(__name__)
 
 
 def is_dummy_technology(df_row) -> bool:
@@ -44,6 +51,11 @@ def is_dummy_technology(df_row) -> bool:
         and df_row.get("fix_cost_mid", 0) == 0.0
         and df_row.get("var_cost_mid", 0) == 0.0
     )
+
+
+def _concat_grouped(result_dc: dict[str, list[pd.DataFrame]]) -> dict[str, pd.DataFrame]:
+    """Concatenate grouped frames, skipping empty frame lists."""
+    return {par_name: pd.concat(dfs) for par_name, dfs in result_dc.items() if dfs}
 
 
 def _make_dist_output(
@@ -122,26 +134,53 @@ def start_creating_input_dataframe(
     sub_time,
 ) -> pd.DataFrame:
     """Creates an input pd.DataFrame and adds some data to it."""
-    inp_df = pd.DataFrame([])
+    inp_frames = []
     # Input Dataframe for non elec commodities
     for index, rows in df_non_elec.iterrows():
         # Check if this is a dummy technology
         use_same_year = is_dummy_technology(rows)
 
-        inp_df = pd.concat(
-            [
-                inp_df,
+        inp_frames.append(
+            (
+                make_df(
+                    "input",
+                    technology=rows["tec"],
+                    value=rows["value_high"],
+                    unit="MCM",
+                    # MCM as all non elec technology have water as input
+                    level=rows["inlvl"],
+                    commodity=rows["incmd"],
+                    mode="M1",
+                    node_loc=df_node["node"],
+                )
+                .pipe(
+                    broadcast,
+                    get_vintage_and_active_years(
+                        scenario_info,
+                        rows["technical_lifetime_mid"],
+                        same_year_only=use_same_year,
+                    ),
+                    time=sub_time,
+                )
+                .pipe(same_node)
+                .pipe(same_time)
+            )
+        )
+    if sdg != "baseline":
+        for index, rows in df_dist.iterrows():
+            # Check if this is a dummy technology
+            use_same_year = is_dummy_technology(rows)
+
+            inp_frames.append(
                 (
                     make_df(
                         "input",
                         technology=rows["tec"],
-                        value=rows["value_high"],
+                        value=rows["value_mid"],
                         unit="MCM",
-                        # MCM as all non elec technology have water as input
                         level=rows["inlvl"],
                         commodity=rows["incmd"],
-                        mode="M1",
-                        node_loc=df_node["node"],
+                        mode="Mf",
                     )
                     .pipe(
                         broadcast,
@@ -150,45 +189,12 @@ def start_creating_input_dataframe(
                             rows["technical_lifetime_mid"],
                             same_year_only=use_same_year,
                         ),
+                        node_loc=df_node["node"],
                         time=sub_time,
                     )
                     .pipe(same_node)
                     .pipe(same_time)
-                ),
-            ]
-        )
-    if sdg != "baseline":
-        for index, rows in df_dist.iterrows():
-            # Check if this is a dummy technology
-            use_same_year = is_dummy_technology(rows)
-
-            inp_df = pd.concat(
-                [
-                    inp_df,
-                    (
-                        make_df(
-                            "input",
-                            technology=rows["tec"],
-                            value=rows["value_mid"],
-                            unit="MCM",
-                            level=rows["inlvl"],
-                            commodity=rows["incmd"],
-                            mode="Mf",
-                        )
-                        .pipe(
-                            broadcast,
-                            get_vintage_and_active_years(
-                                scenario_info,
-                                rows["technical_lifetime_mid"],
-                                same_year_only=use_same_year,
-                            ),
-                            node_loc=df_node["node"],
-                            time=sub_time,
-                        )
-                        .pipe(same_node)
-                        .pipe(same_time)
-                    ),
-                ]
+                )
             )
     else:
         for index, rows in df_dist.iterrows():
@@ -196,65 +202,55 @@ def start_creating_input_dataframe(
             use_same_year = is_dummy_technology(rows)
 
             # Add M1 mode input
-            inp_df = pd.concat(
-                [
-                    inp_df,
-                    (
-                        make_df(
-                            "input",
-                            technology=rows["tec"],
-                            value=rows["value_high"],
-                            unit="MCM",
-                            level=rows["inlvl"],
-                            commodity=rows["incmd"],
-                            mode="M1",
-                        )
-                        .pipe(
-                            broadcast,
-                            get_vintage_and_active_years(
-                                scenario_info,
-                                rows["technical_lifetime_mid"],
-                                same_year_only=use_same_year,
-                            ),
-                            node_loc=df_node["node"],
-                            time=sub_time,
-                        )
-                        .pipe(same_node)
-                        .pipe(same_time)
+            inp_frames.append(
+                make_df(
+                    "input",
+                    technology=rows["tec"],
+                    value=rows["value_high"],
+                    unit="MCM",
+                    level=rows["inlvl"],
+                    commodity=rows["incmd"],
+                    mode="M1",
+                )
+                .pipe(
+                    broadcast,
+                    get_vintage_and_active_years(
+                        scenario_info,
+                        rows["technical_lifetime_mid"],
+                        same_year_only=use_same_year,
                     ),
-                ]
+                    node_loc=df_node["node"],
+                    time=sub_time,
+                )
+                .pipe(same_node)
+                .pipe(same_time)
             )
             # Add Mf mode input for baseline to match Mf output mode
-            inp_df = pd.concat(
-                [
-                    inp_df,
-                    (
-                        make_df(
-                            "input",
-                            technology=rows["tec"],
-                            value=rows["value_mid"],
-                            unit="MCM",
-                            level=rows["inlvl"],
-                            commodity=rows["incmd"],
-                            mode="Mf",
-                        )
-                        .pipe(
-                            broadcast,
-                            get_vintage_and_active_years(
-                                scenario_info,
-                                rows["technical_lifetime_mid"],
-                                same_year_only=use_same_year,
-                            ),
-                            node_loc=df_node["node"],
-                            time=sub_time,
-                        )
-                        .pipe(same_node)
-                        .pipe(same_time)
+            inp_frames.append(
+                make_df(
+                    "input",
+                    technology=rows["tec"],
+                    value=rows["value_mid"],
+                    unit="MCM",
+                    level=rows["inlvl"],
+                    commodity=rows["incmd"],
+                    mode="Mf",
+                )
+                .pipe(
+                    broadcast,
+                    get_vintage_and_active_years(
+                        scenario_info,
+                        rows["technical_lifetime_mid"],
+                        same_year_only=use_same_year,
                     ),
-                ]
+                    node_loc=df_node["node"],
+                    time=sub_time,
+                )
+                .pipe(same_node)
+                .pipe(same_time)
             )
 
-    return inp_df
+    return pd.concat(inp_frames) if inp_frames else pd.DataFrame([])
 
 
 def add_infrastructure_techs(context: "Context") -> dict[str, pd.DataFrame]:
@@ -273,11 +269,12 @@ def add_infrastructure_techs(context: "Context") -> dict[str, pd.DataFrame]:
         ``context["water build info"]``, plus the additional year 2010.
     """
     # Reference to the water configuration
+    cfg = Config.from_context(context)
     info = context["water build info"]
 
     # define an empty dictionary
     results = {}
-    sub_time = pd.Series(context.time)
+    sub_time = pd.Series(cfg.time)
     # load the scenario from context
     scen = context.get_scenario()
 
@@ -293,27 +290,30 @@ def add_infrastructure_techs(context: "Context") -> dict[str, pd.DataFrame]:
     df_node = pd.read_csv(PATH)
 
     # Filter to only valid basins (already filtered in map_basin)
-    df_node = df_node[df_node["BCU_name"].isin(context.valid_basins)]
+    df_node = df_node[df_node["BCU_name"].isin(cfg.valid_basins)]
 
     # Assigning proper nomenclature
     df_node["node"] = "B" + df_node["BCU_name"].astype(str)
-    df_node["mode"] = "M" + df_node["BCU_name"].astype(str)
-    df_node["region"] = (
-        context.map_ISO_c[context.regions]
-        if context.type_reg == "country"
-        else f"{context.regions}_" + df_node["REGION"].astype(str)
-    )
+    # Full BCU_name, so that basins within one region get distinct modes
+    df_node["mode"] = basin_mode(df_node["BCU_name"], context)
+    df_node["region"] = parent_region_node(df_node["REGION"], context)
 
     # Reading water distribution mapping from csv
     path = package_data_path("water", "infrastructure", "water_distribution.csv")
     df = pd.read_csv(path)
+    # Optional lifetime override (context.water_lifetime_override, {tec: years}).
+    # Meant for technologies without inv_cost/fix_cost (urban_t_d, rural_t_d):
+    # they have no capacity variable, so the vintage only multiplies ACT rows.
+    for tec, years in (getattr(context, "water_lifetime_override", None) or {}).items():
+        sel = df["tec"] == tec
+        if sel.any():
+            df.loc[sel, "technical_lifetime_mid"] = float(years)
+            log.info("infrastructure: technical_lifetime of %s set to %s y", tec, years)
 
     techs = [
         "urban_t_d",
-        "urban_unconnected",
         "industry_unconnected",
         "rural_t_d",
-        "rural_unconnected",
     ]
 
     df_non_elec = df[df["incmd"] != "electr"].reset_index()
@@ -322,7 +322,7 @@ def add_infrastructure_techs(context: "Context") -> dict[str, pd.DataFrame]:
     df_elec = df[df["incmd"] == "electr"].reset_index()
 
     inp_df = start_creating_input_dataframe(
-        sdg=context.SDG,
+        sdg=cfg.SDG,
         df_node=df_node,
         df_non_elec=df_non_elec,
         df_dist=df_dist,
@@ -339,7 +339,7 @@ def add_infrastructure_techs(context: "Context") -> dict[str, pd.DataFrame]:
         df_elec=df_elec,
     )
 
-    results_new = {par_name: pd.concat(dfs) for par_name, dfs in result_dc.items()}
+    results_new = _concat_grouped(result_dc)
 
     inp_df = pd.concat([inp_df, results_new["input"]])
 
@@ -348,80 +348,71 @@ def add_infrastructure_techs(context: "Context") -> dict[str, pd.DataFrame]:
     df_out_dist = df_out[df_out["tec"].isin(techs)]
     df_out = df_out[~df_out["tec"].isin(techs)]
 
-    out_df = pd.DataFrame([])
+    out_frames = []
     for index, rows in df_out.iterrows():
         # Check if this is a dummy technology
         use_same_year = is_dummy_technology(rows)
 
-        out_df = pd.concat(
-            [
-                out_df,
-                (
-                    make_df(
-                        "output",
-                        technology=rows["tec"],
-                        value=rows["out_value_mid"],
-                        unit="MCM",
-                        level=rows["outlvl"],
-                        commodity=rows["outcmd"],
-                        mode="M1",
-                    )
-                    .pipe(
-                        broadcast,
-                        get_vintage_and_active_years(
-                            scenario_info,
-                            rows["technical_lifetime_mid"],
-                            same_year_only=use_same_year,
-                        ),
-                        node_loc=df_node["node"],
-                        time=sub_time,
-                    )
-                    .pipe(same_node)
-                    .pipe(same_time)
+        out_frames.append(
+            make_df(
+                "output",
+                technology=rows["tec"],
+                value=rows["out_value_mid"],
+                unit="MCM",
+                level=rows["outlvl"],
+                commodity=rows["outcmd"],
+                mode="M1",
+            )
+            .pipe(
+                broadcast,
+                get_vintage_and_active_years(
+                    scenario_info,
+                    rows["technical_lifetime_mid"],
+                    same_year_only=use_same_year,
                 ),
-            ]
+                node_loc=df_node["node"],
+                time=sub_time,
+            )
+            .pipe(same_node)
+            .pipe(same_time)
         )
+    out_df = pd.concat(out_frames) if out_frames else pd.DataFrame([])
 
     # Process distribution outputs using helper function
-    dist_out = _make_dist_output(
-        df_out_dist, scenario_info, df_node, sub_time, context.SDG
-    )
+    dist_out = _make_dist_output(df_out_dist, scenario_info, df_node, sub_time, cfg.SDG)
     out_df = pd.concat([out_df, dist_out]) if not dist_out.empty else out_df
 
     results["output"] = out_df
 
     # Filtering df for capacity factors
     df_cap = df.dropna(subset=["capacity_factor_mid"])
-    cap_df = pd.DataFrame([])
+    cap_frames = []
     # Adding capacity factor dataframe
     for index, rows in df_cap.iterrows():
         # Check if this is a dummy technology
         use_same_year = is_dummy_technology(rows)
 
-        cap_df = pd.concat(
-            [
-                cap_df,
-                make_df(
-                    "capacity_factor",
-                    technology=rows["tec"],
-                    value=rows["capacity_factor_mid"],
-                    unit="%",
-                )
-                .pipe(
-                    broadcast,
-                    get_vintage_and_active_years(
-                        scenario_info,
-                        rows["technical_lifetime_mid"],
-                        same_year_only=use_same_year,
-                    ),
-                    node_loc=df_node["node"],
-                    time=sub_time,
-                )
-                .pipe(same_node),
-            ]
+        cap_frames.append(
+            make_df(
+                "capacity_factor",
+                technology=rows["tec"],
+                value=rows["capacity_factor_mid"],
+                unit="%",
+            )
+            .pipe(
+                broadcast,
+                get_vintage_and_active_years(
+                    scenario_info,
+                    rows["technical_lifetime_mid"],
+                    same_year_only=use_same_year,
+                ),
+                node_loc=df_node["node"],
+                time=sub_time,
+            )
+            .pipe(same_node)
         )
 
-    results["capacity_factor"] = cap_df
+    results["capacity_factor"] = pd.concat(cap_frames) if cap_frames else pd.DataFrame([])
 
     # Filtering df for capacity factors
     df_tl = df.dropna(subset=["technical_lifetime_mid"])
@@ -459,33 +450,33 @@ def add_infrastructure_techs(context: "Context") -> dict[str, pd.DataFrame]:
 
     # Fixed costs
     # Prepare data frame for fix_cost
-    fix_cost = pd.DataFrame([])
-    var_cost = pd.DataFrame([])
+    fix_frames = []
 
     for index, rows in df_inv.iterrows():
         # Check if this is a dummy technology
         use_same_year = is_dummy_technology(rows)
 
-        fix_cost = pd.concat(
-            [
-                fix_cost,
-                make_df(
-                    "fix_cost",
-                    technology=df_inv["tec"],
-                    value=df_inv["fix_cost_mid"] * USD_M3DAY_TO_USD_MCM,
-                    unit="USD/MCM",
-                ).pipe(
-                    broadcast,
-                    get_vintage_and_active_years(
-                        scenario_info,
-                        rows["technical_lifetime_mid"],
-                        same_year_only=use_same_year,
-                    ),
-                    node_loc=df_node["node"],
+        # One technology per row. (Before: every row re-emitted fix_cost for
+        # *all* technologies of df_inv over this row's vintage years, giving
+        # duplicate rows and rows at vintages outside a technology's lifetime.)
+        fix_frames.append(
+            make_df(
+                "fix_cost",
+                technology=rows["tec"],
+                value=rows["fix_cost_mid"] * USD_M3DAY_TO_USD_MCM,
+                unit="USD/MCM",
+            ).pipe(
+                broadcast,
+                get_vintage_and_active_years(
+                    scenario_info,
+                    rows["technical_lifetime_mid"],
+                    same_year_only=use_same_year,
                 ),
-            ]
+                node_loc=df_node["node"],
+            )
         )
 
+    fix_cost = pd.concat(fix_frames) if fix_frames else pd.DataFrame([])
     fix_cost = fix_cost[~fix_cost["technology"].isin(techs)]
 
     results["fix_cost"] = fix_cost
@@ -496,32 +487,30 @@ def add_infrastructure_techs(context: "Context") -> dict[str, pd.DataFrame]:
     df_var = df_inv[~df_inv["tec"].isin(techs)]
     df_var_dist = df_inv[df_inv["tec"].isin(techs)]
 
-    if context.SDG != "baseline":
+    var_frames = []
+    if cfg.SDG != "baseline":
         for index, rows in df_var.iterrows():
             # Check if this is a dummy technology
             use_same_year = is_dummy_technology(rows)
 
             # Variable cost
-            var_cost = pd.concat(
-                [
-                    var_cost,
-                    make_df(
-                        "var_cost",
-                        technology=rows["tec"],
-                        value=rows["var_cost_mid"] * USD_M3DAY_TO_USD_MCM,
-                        unit="USD/MCM",
-                        mode="M1",
-                    ).pipe(
-                        broadcast,
-                        get_vintage_and_active_years(
-                            scenario_info,
-                            rows["technical_lifetime_mid"],
-                            same_year_only=use_same_year,
-                        ),
-                        node_loc=df_node["node"],
-                        time=sub_time,
+            var_frames.append(
+                make_df(
+                    "var_cost",
+                    technology=rows["tec"],
+                    value=rows["var_cost_mid"] * USD_M3DAY_TO_USD_MCM,
+                    unit="USD/MCM",
+                    mode="M1",
+                ).pipe(
+                    broadcast,
+                    get_vintage_and_active_years(
+                        scenario_info,
+                        rows["technical_lifetime_mid"],
+                        same_year_only=use_same_year,
                     ),
-                ]
+                    node_loc=df_node["node"],
+                    time=sub_time,
+                )
             )
 
         # Variable cost for distribution technologies
@@ -529,104 +518,92 @@ def add_infrastructure_techs(context: "Context") -> dict[str, pd.DataFrame]:
             # Check if this is a dummy technology
             use_same_year = is_dummy_technology(rows)
 
-            var_cost = pd.concat(
-                [
-                    var_cost,
-                    make_df(
-                        "var_cost",
-                        technology=rows["tec"],
-                        value=rows["var_cost_high"] * USD_M3DAY_TO_USD_MCM,
-                        unit="USD/MCM",
-                        mode="Mf",
-                    ).pipe(
-                        broadcast,
-                        get_vintage_and_active_years(
-                            scenario_info,
-                            rows["technical_lifetime_mid"],
-                            same_year_only=use_same_year,
-                        ),
-                        node_loc=df_node["node"],
-                        time=sub_time,
+            var_frames.append(
+                make_df(
+                    "var_cost",
+                    technology=rows["tec"],
+                    value=rows["var_cost_high"] * USD_M3DAY_TO_USD_MCM,
+                    unit="USD/MCM",
+                    mode="Mf",
+                ).pipe(
+                    broadcast,
+                    get_vintage_and_active_years(
+                        scenario_info,
+                        rows["technical_lifetime_mid"],
+                        same_year_only=use_same_year,
                     ),
-                ]
+                    node_loc=df_node["node"],
+                    time=sub_time,
+                )
             )
-        results["var_cost"] = var_cost
+        results["var_cost"] = pd.concat(var_frames) if var_frames else pd.DataFrame([])
     else:
         # Variable cost
         for index, rows in df_var.iterrows():
             # Check if this is a dummy technology
             use_same_year = is_dummy_technology(rows)
 
-            var_cost = pd.concat(
-                [
-                    var_cost,
-                    make_df(
-                        "var_cost",
-                        technology=rows["tec"],
-                        value=df_var["var_cost_mid"] * USD_M3DAY_TO_USD_MCM,
-                        unit="USD/MCM",
-                        mode="M1",
-                    ).pipe(
-                        broadcast,
-                        get_vintage_and_active_years(
-                            scenario_info,
-                            rows["technical_lifetime_mid"],
-                            same_year_only=use_same_year,
-                        ),
-                        node_loc=df_node["node"],
-                        time=sub_time,
+            var_frames.append(
+                make_df(
+                    "var_cost",
+                    technology=rows["tec"],
+                    value=df_var["var_cost_mid"] * USD_M3DAY_TO_USD_MCM,
+                    unit="USD/MCM",
+                    mode="M1",
+                ).pipe(
+                    broadcast,
+                    get_vintage_and_active_years(
+                        scenario_info,
+                        rows["technical_lifetime_mid"],
+                        same_year_only=use_same_year,
                     ),
-                ]
+                    node_loc=df_node["node"],
+                    time=sub_time,
+                )
             )
 
         for index, rows in df_var_dist.iterrows():
             # Check if this is a dummy technology
             use_same_year = is_dummy_technology(rows)
 
-            var_cost = pd.concat(
-                [
-                    var_cost,
-                    make_df(
-                        "var_cost",
-                        technology=rows["tec"],
-                        value=rows["var_cost_mid"] * USD_M3DAY_TO_USD_MCM,
-                        unit="USD/MCM",
-                        mode="M1",
-                    ).pipe(
-                        broadcast,
-                        get_vintage_and_active_years(
-                            scenario_info,
-                            rows["technical_lifetime_mid"],
-                            same_year_only=use_same_year,
-                        ),
-                        node_loc=df_node["node"],
-                        time=sub_time,
+            var_frames.append(
+                make_df(
+                    "var_cost",
+                    technology=rows["tec"],
+                    value=rows["var_cost_mid"] * USD_M3DAY_TO_USD_MCM,
+                    unit="USD/MCM",
+                    mode="M1",
+                ).pipe(
+                    broadcast,
+                    get_vintage_and_active_years(
+                        scenario_info,
+                        rows["technical_lifetime_mid"],
+                        same_year_only=use_same_year,
                     ),
-                ]
+                    node_loc=df_node["node"],
+                    time=sub_time,
+                )
             )
 
-            var_cost = pd.concat(
-                [
-                    var_cost,
-                    make_df(
-                        "var_cost",
-                        technology=rows["tec"],
-                        value=rows["var_cost_high"] * USD_M3DAY_TO_USD_MCM,
-                        unit="USD/MCM",
-                        mode="Mf",
-                    ).pipe(
-                        broadcast,
-                        get_vintage_and_active_years(
-                            scenario_info,
-                            rows["technical_lifetime_mid"],
-                            same_year_only=use_same_year,
-                        ),
-                        node_loc=df_node["node"],
-                        time=sub_time,
+            var_frames.append(
+                make_df(
+                    "var_cost",
+                    technology=rows["tec"],
+                    value=rows["var_cost_high"] * USD_M3DAY_TO_USD_MCM,
+                    unit="USD/MCM",
+                    mode="Mf",
+                ).pipe(
+                    broadcast,
+                    get_vintage_and_active_years(
+                        scenario_info,
+                        rows["technical_lifetime_mid"],
+                        same_year_only=use_same_year,
                     ),
-                ]
+                    node_loc=df_node["node"],
+                    time=sub_time,
+                )
             )
-        results["var_cost"] = var_cost
+        results["var_cost"] = pd.concat(var_frames) if var_frames else pd.DataFrame([])
 
     # Add the input dataframe to results
     results["input"] = inp_df
@@ -646,6 +623,7 @@ def prepare_input_dataframe(
     df_elec: pd.DataFrame,
 ) -> defaultdict[Any, list]:
     result_dc = defaultdict(list)
+    cfg = Config.from_context(context)
     # Unit 1 KWh/m^3 = 10^3 GWh/Km^3 = 1 GWh/MCM,
     # Parkinson et al.
     # which is the only explanation as to how the model solved.
@@ -654,7 +632,7 @@ def prepare_input_dataframe(
             # Check if this is a dummy technology (for distribution techs)
             use_same_year = is_dummy_technology(rows)
 
-            if context.SDG != "baseline":
+            if cfg.SDG != "baseline":
                 inp = make_df(
                     "input",
                     technology=rows["tec"],
@@ -754,6 +732,43 @@ def prepare_input_dataframe(
     return result_dc
 
 
+def _complete_desal_bound(bound_up: pd.DataFrame, nodes, years) -> pd.DataFrame:
+    """Give every (node, year) a ``bound_total_capacity_up`` on saline extraction.
+
+    Years after the last one in the potential file keep the node's last value; a
+    node absent from the file gets 0 (never unlimited).
+    """
+    nodes = pd.Series(nodes).drop_duplicates().tolist()
+    if not len(nodes) or not len(years):
+        return bound_up
+    missing = sorted(set(nodes) - set(bound_up["node_loc"]))
+    if missing:
+        log.warning(
+            f"No desalination potential for {len(missing)} nodes; their saline "
+            f"extraction is bounded to 0: {missing[:8]}"
+        )
+    grid = pd.MultiIndex.from_product([nodes, sorted(years)], names=["node_loc", "year_act"])
+    val = (
+        bound_up.groupby(["node_loc", "year_act"])["value"]
+        .sum()
+        .reindex(grid.union(pd.MultiIndex.from_frame(bound_up[["node_loc", "year_act"]])))
+        .sort_index()
+        .groupby(level="node_loc")
+        .ffill()
+        .reindex(grid)
+        .fillna(0.0)
+    )
+    out = make_df(
+        "bound_total_capacity_up",
+        node_loc=val.index.get_level_values("node_loc"),
+        technology="extract_salinewater_basin",
+        year_act=val.index.get_level_values("year_act"),
+        value=val.values,
+        unit="MCM/year",
+    )
+    return out
+
+
 def add_desalination(context: "Context") -> dict[str, pd.DataFrame]:
     """Add desalination infrastructure
     Two types of desalination are considered;
@@ -774,7 +789,8 @@ def add_desalination(context: "Context") -> dict[str, pd.DataFrame]:
     """
     # define an empty dictionary
     results = {}
-    sub_time = pd.Series(context.time)
+    cfg = Config.from_context(context)
+    sub_time = pd.Series(cfg.time)
     # Reference to the water configuration
     info = context["water build info"]
 
@@ -801,8 +817,12 @@ def add_desalination(context: "Context") -> dict[str, pd.DataFrame]:
     df_desal = pd.read_csv(path)
     df_hist = pd.read_csv(path2)
     df_proj = pd.read_csv(path3)
-    df_proj = df_proj[df_proj["rcp"] == f"{context.RCP}"]
-    df_proj = df_proj[~(df_proj["year"] == 2065) & ~(df_proj["year"] == 2075)]
+    if "rcp" in df_proj.columns:
+        df_proj = df_proj[df_proj["rcp"] == f"{cfg.RCP}"]
+    if "desal_km3_year" in df_proj.columns and "cap_km3_year" not in df_proj.columns:
+        df_proj = df_proj.rename(columns={"desal_km3_year": "cap_km3_year"})
+    # (2065/2075 rows used to be dropped here; the model-year filter below does
+    # that when they are not model years, and keeps them when they are.)
     df_proj.reset_index(inplace=True, drop=True)
     df_proj = df_proj[df_proj["year"].isin(info.Y)]
 
@@ -813,20 +833,40 @@ def add_desalination(context: "Context") -> dict[str, pd.DataFrame]:
     df_node = pd.read_csv(PATH)
 
     # Filter to only valid basins (already filtered in map_basin)
-    df_node = df_node[df_node["BCU_name"].isin(context.valid_basins)]
+    df_node = df_node[df_node["BCU_name"].isin(cfg.valid_basins)]
 
     # Assigning proper nomenclature
     df_node["node"] = "B" + df_node["BCU_name"].astype(str)
-    df_node["mode"] = "M" + df_node["BCU_name"].astype(str)
-    df_node["region"] = (
-        context.map_ISO_c[context.regions]
-        if context.type_reg == "country"
-        else f"{context.regions}_" + df_node["REGION"].astype(str)
-    )
+    # Full BCU_name, so that basins within one region get distinct modes
+    df_node["mode"] = basin_mode(df_node["BCU_name"], context)
+    df_node["region"] = parent_region_node(df_node["REGION"], context)
 
     # Filter to basins that exist after filtering
-    df_hist = df_hist[df_hist["BCU_name"].isin(context.valid_basins)]
-    df_proj = df_proj[df_proj["BCU_name"].isin(context.valid_basins)]
+    df_hist = df_hist[df_hist["BCU_name"].isin(cfg.valid_basins)]
+    df_proj = df_proj[df_proj["BCU_name"].isin(cfg.valid_basins)]
+
+    required_hist_cols = {"BCU_name", "year", "tec_type", "cap_km3_year"}
+    if not required_hist_cols.issubset(df_hist.columns):
+        log.warning(
+            "Historical desalination file for %s has unexpected columns %s; "
+            "using zero historical capacity for membrane/distillation.",
+            context.regions,
+            list(df_hist.columns),
+        )
+        df_hist = (
+            pd.DataFrame({"BCU_name": df_node["BCU_name"].unique()})
+            .assign(key=1)
+            .merge(
+                pd.DataFrame(
+                    [(2010, "membrane"), (2010, "distillation"), (2015, "membrane"), (2015, "distillation")],
+                    columns=["year", "tec_type"],
+                ).assign(key=1),
+                on="key",
+                how="outer",
+            )
+            .drop(columns="key")
+        )
+        df_hist["cap_km3_year"] = 0.0
 
     # output dataframe linking to desal tech types
     out_df = (
@@ -886,6 +926,12 @@ def add_desalination(context: "Context") -> dict[str, pd.DataFrame]:
     bound_up["value"] = bound_up["value"].clip(lower=0)
     # Bound should start from 2025
     bound_up = bound_up[bound_up["year_act"] >= firstyear]
+    # Every node and model year gets a bound: extract_salinewater_basin exists at
+    # every node, so a missing (node, year) would mean unlimited saline extraction.
+    if is_basin_node_set(context):
+        bound_up = _complete_desal_bound(
+            bound_up, df_node["node"], [y for y in info.Y if y >= firstyear]
+        )
 
     results["bound_total_capacity_up"] = bound_up
     # Investment costs
@@ -898,56 +944,53 @@ def add_desalination(context: "Context") -> dict[str, pd.DataFrame]:
 
     results["inv_cost"] = inv_cost
 
-    fix_cost = pd.DataFrame([])
-    var_cost = pd.DataFrame([])
+    fix_frames = []
+    var_frames = []
     for index, rows in df_desal.iterrows():
         # Check if this is a dummy technology (desalination techs have real costs)
         use_same_year = is_dummy_technology(rows)
 
         # Fixed costs
         # Prepare dataframe for fix_cost
-        fix_cost = pd.concat(
-            [
-                fix_cost,
-                make_df(
-                    "fix_cost",
-                    technology=rows["tec"],
-                    value=rows["fix_cost_mid"] * USD_M3DAY_TO_USD_MCM,
-                    unit="USD/MCM",
-                ).pipe(
-                    broadcast,
-                    get_vintage_and_active_years(
-                        scenario_info,
-                        rows["lifetime_mid"],
-                        same_year_only=use_same_year,
-                    ),
-                    node_loc=df_node["node"],
+        fix_frames.append(
+            make_df(
+                "fix_cost",
+                technology=rows["tec"],
+                value=rows["fix_cost_mid"] * USD_M3DAY_TO_USD_MCM,
+                unit="USD/MCM",
+            ).pipe(
+                broadcast,
+                get_vintage_and_active_years(
+                    scenario_info,
+                    rows["lifetime_mid"],
+                    same_year_only=use_same_year,
                 ),
-            ]
+                node_loc=df_node["node"],
+            )
         )
 
         # Variable cost
-        var_cost = pd.concat(
-            [
-                var_cost,
-                make_df(
-                    "var_cost",
-                    technology=rows["tec"],
-                    value=rows["var_cost_mid"] * USD_M3DAY_TO_USD_MCM,
-                    unit="USD/MCM",
-                    mode="M1",
-                ).pipe(
-                    broadcast,
-                    get_vintage_and_active_years(
-                        scenario_info,
-                        rows["lifetime_mid"],
-                        same_year_only=use_same_year,
-                    ),
-                    node_loc=df_node["node"],
-                    time=pd.Series(sub_time),
+        var_frames.append(
+            make_df(
+                "var_cost",
+                technology=rows["tec"],
+                value=rows["var_cost_mid"] * USD_M3DAY_TO_USD_MCM,
+                unit="USD/MCM",
+                mode="M1",
+            ).pipe(
+                broadcast,
+                get_vintage_and_active_years(
+                    scenario_info,
+                    rows["lifetime_mid"],
+                    same_year_only=use_same_year,
                 ),
-            ]
+                node_loc=df_node["node"],
+                time=pd.Series(sub_time),
+            )
         )
+
+    fix_cost = pd.concat(fix_frames) if fix_frames else pd.DataFrame([])
+    var_cost = pd.concat(var_frames) if var_frames else pd.DataFrame([])
 
     # Dummy  Variable cost for salinewater extrqction
     # var_cost = var_cost.append(
@@ -1014,9 +1057,8 @@ def add_desalination(context: "Context") -> dict[str, pd.DataFrame]:
 
         result_dc["input"].append(inp)
 
-    results_new = {par_name: pd.concat(dfs) for par_name, dfs in result_dc.items()}
-
-    inp_df = results_new["input"]
+    results_new = _concat_grouped(result_dc)
+    inp_df = results_new.get("input", pd.DataFrame())
 
     # Adding input dataframe
     df_heat = df_desal[df_desal["heat_input_mid"] > 0]
@@ -1048,78 +1090,73 @@ def add_desalination(context: "Context") -> dict[str, pd.DataFrame]:
 
         result_dc["input"].append(inp)
 
-    results_new = {par_name: pd.concat(dfs) for par_name, dfs in result_dc.items()}
-
-    inp_df = pd.concat([inp_df, results_new["input"]])
+    results_new = _concat_grouped(result_dc)
+    if "input" in results_new:
+        inp_df = pd.concat([inp_df, results_new["input"]])
 
     # Adding input dataframe
+    inp_extra_frames = []
+    out_extra_frames = []
     for index, rows in df_desal.iterrows():
         # Check if this is a dummy technology (desalination techs have real costs)
         use_same_year = is_dummy_technology(rows)
 
-        inp_df = pd.concat(
-            [
-                inp_df,
-                (
-                    make_df(
-                        "input",
-                        technology=rows["tec"],
-                        value=1,
-                        unit="MCM",
-                        level=rows["inlvl"],
-                        commodity=rows["incmd"],
-                        mode="M1",
-                    )
-                    .pipe(
-                        broadcast,
-                        get_vintage_and_active_years(
-                            scenario_info,
-                            rows["lifetime_mid"],
-                            same_year_only=use_same_year,
-                        ),
-                        node_loc=df_node["node"],
-                        time=pd.Series(sub_time),
-                    )
-                    .pipe(same_node)
-                    .pipe(same_time)
+        inp_extra_frames.append(
+            make_df(
+                "input",
+                technology=rows["tec"],
+                value=1,
+                unit="MCM",
+                level=rows["inlvl"],
+                commodity=rows["incmd"],
+                mode="M1",
+            )
+            .pipe(
+                broadcast,
+                get_vintage_and_active_years(
+                    scenario_info,
+                    rows["lifetime_mid"],
+                    same_year_only=use_same_year,
                 ),
-            ]
+                node_loc=df_node["node"],
+                time=pd.Series(sub_time),
+            )
+            .pipe(same_node)
+            .pipe(same_time)
         )
 
-        inp_df.dropna(inplace=True)
-
-        results["input"] = inp_df
-
-        out_df = pd.concat(
-            [
-                out_df,
-                (
-                    make_df(
-                        "output",
-                        technology=rows["tec"],
-                        value=1,
-                        unit="MCM",
-                        level=rows["outlvl"],
-                        commodity=rows["outcmd"],
-                        mode="M1",
-                    )
-                    .pipe(
-                        broadcast,
-                        get_vintage_and_active_years(
-                            scenario_info,
-                            rows["lifetime_mid"],
-                            same_year_only=use_same_year,
-                        ),
-                        node_loc=df_node["node"],
-                        time=pd.Series(sub_time),
-                    )
-                    .pipe(same_node)
-                    .pipe(same_time)
+        out_extra_frames.append(
+            make_df(
+                "output",
+                technology=rows["tec"],
+                value=1,
+                unit="MCM",
+                level=rows["outlvl"],
+                commodity=rows["outcmd"],
+                mode="M1",
+            )
+            .pipe(
+                broadcast,
+                get_vintage_and_active_years(
+                    scenario_info,
+                    rows["lifetime_mid"],
+                    same_year_only=use_same_year,
                 ),
-            ]
+                node_loc=df_node["node"],
+                time=pd.Series(sub_time),
+            )
+            .pipe(same_node)
+            .pipe(same_time)
         )
 
-        results["output"] = out_df
+    if inp_extra_frames:
+        inp_df = pd.concat([inp_df] + inp_extra_frames)
+    inp_df.dropna(inplace=True)
+    results["input"] = inp_df
+
+    if out_extra_frames:
+        out_df = pd.concat([out_df] + out_extra_frames)
+    results["output"] = out_df
 
     # putting a lower bound on desalination tecs based on hist capacities
     df_bound = df_hist[df_hist["year"] == 2025]  # firstyear dataabsent

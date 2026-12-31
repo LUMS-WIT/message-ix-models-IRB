@@ -1,18 +1,24 @@
 """Prepare data for water use for cooling & energy technologies."""
 
+import logging
+
 import numpy as np
 import pandas as pd
 from message_ix import make_df
 
 from message_ix_models import Context, ScenarioInfo
+from message_ix_models.model.water.config import Config
 from message_ix_models.model.water.data.demands import read_water_availability
 from message_ix_models.model.water.utils import (
     ANNUAL_CAPACITY_FACTOR,
     KM3_TO_MCM,
     USD_KM3_TO_USD_MCM,
     GWa_KM3_TO_GWa_MCM,
+    basin_mode,
     filter_basins_by_region,
     get_vintage_and_active_years,
+    is_basin_node_set,
+    parent_region_node,
 )
 from message_ix_models.util import (
     broadcast,
@@ -20,6 +26,52 @@ from message_ix_models.util import (
     same_node,
     same_time,
 )
+
+
+log = logging.getLogger(__name__)
+
+
+def _align_to_nodes(
+    df: pd.DataFrame, df_node: pd.DataFrame, full_order, name: str
+) -> pd.DataFrame:
+    """Return the rows of a per-node input file aligned with `df_node` (same index).
+
+    Files with a ``BCU_name`` column are joined on it; a node without a row raises.
+    Legacy files without it (e.g. ``gw_energy_intensity_depth_IRB.csv``, whose keys
+    are old shapefile ids) are matched by row position in the *unfiltered*
+    delineation file, whose BCU_names in file order are `full_order`.
+    """
+    if "BCU_name" in df.columns:
+        out = df_node[["BCU_name"]].merge(
+            df, on="BCU_name",
+            how="left",
+            validate="one_to_one",
+        )
+        missing = out.loc[out.isna().all(axis=1) | out.iloc[:, 1:].isna().all(axis=1), "BCU_name"].tolist()
+        if missing:
+            raise ValueError(f"{name}: no row for nodes {missing}")
+        out.index = df_node.index
+        return out
+    full_order = list(full_order)
+    if len(df) != len(full_order):
+        raise ValueError(
+            f"{name} has {len(df)} rows and no BCU_name column; cannot align it "
+            f"positionally with {len(full_order)} delineation rows"
+        )
+    log.warning(f"{name} has no BCU_name column; aligned by row position")
+    pos = [full_order.index(b) for b in df_node["BCU_name"]]
+    out = df.iloc[pos].copy()
+    out.index = df_node.index
+    return out
+
+
+def _stack_or_empty(df: pd.DataFrame) -> pd.DataFrame:
+    """Return stacked data or an empty frame if no value columns remain."""
+    if df.empty or df.shape[1] == 0:
+        nlevels = getattr(df.index, "nlevels", 1)
+        cols = [f"level_{i}" for i in range(nlevels)] + ["level_value", 0]
+        return pd.DataFrame(columns=cols)
+    return df.stack().reset_index()
 
 
 def map_basin_region_wat(context: "Context") -> pd.DataFrame:
@@ -36,16 +88,17 @@ def map_basin_region_wat(context: "Context") -> pd.DataFrame:
     -------
         data : pandas.DataFrame
     """
+    cfg = Config.from_context(context)
     info = context["water build info"]
 
-    if "year" in context.time:
+    if "year" in cfg.time:
         PATH = package_data_path(
             "water", "delineation", f"basins_by_region_simpl_{context.regions}.csv"
         )
         df_x_full = pd.read_csv(PATH)
 
         # Get positional indices of valid basins from the unfiltered list
-        valid_mask = df_x_full["BCU_name"].isin(context.valid_basins)
+        valid_mask = df_x_full["BCU_name"].isin(cfg.valid_basins)
         valid_indices = df_x_full[valid_mask].index
         df_x = df_x_full[valid_mask].reset_index(drop=True)
 
@@ -54,7 +107,7 @@ def map_basin_region_wat(context: "Context") -> pd.DataFrame:
         path1 = package_data_path(
             "water",
             "availability",
-            f"qtot_5y_{context.RCP}_{context.REL}_{context.regions}.csv",
+            f"qtot_5y_{cfg.RCP}_{cfg.REL}_{context.regions}.csv",
         )
 
         df_sw = pd.read_csv(path1)
@@ -63,10 +116,8 @@ def map_basin_region_wat(context: "Context") -> pd.DataFrame:
         # Filter df_sw to matching positional rows, then reset both indices
         df_sw = df_sw.iloc[valid_indices].reset_index(drop=True)
         df_sw["BCU_name"] = df_x["BCU_name"]
-        df_sw["MSGREG"] = (
-            context.map_ISO_c[context.regions]
-            if context.type_reg == "country"
-            else f"{context.regions}_" + df_sw["BCU_name"].str.split("|").str[-1]
+        df_sw["MSGREG"] = parent_region_node(
+            df_sw["BCU_name"].str.split("|").str[-1], context
         )
 
         df_sw = df_sw.set_index(["MSGREG", "BCU_name"])
@@ -76,10 +127,13 @@ def map_basin_region_wat(context: "Context") -> pd.DataFrame:
         df_sw.reset_index(level=0, drop=True, inplace=True)
         df_sw.reset_index(inplace=True)
         df_sw["Region"] = "B" + df_sw["BCU_name"].astype(str)
-        df_sw["Mode"] = df_sw["Region"].replace(regex=["^B"], value="M")
+        df_sw["Mode"] = basin_mode(df_sw["BCU_name"], context)
         df_sw.drop(columns=["BCU_name"], inplace=True)
         df_sw.set_index(["MSGREG", "Region", "Mode"], inplace=True)
-        df_sw = df_sw.stack().reset_index(level=0).reset_index()
+        if df_sw.empty or df_sw.shape[1] == 0:
+            df_sw = pd.DataFrame(columns=["region", "mode", "date", "MSGREG", "share"])
+        else:
+            df_sw = df_sw.stack().reset_index(level=0).reset_index()
         df_sw.columns = pd.Index(["region", "mode", "date", "MSGREG", "share"])
         df_sw.sort_values(["region", "date", "MSGREG", "share"], inplace=True)
         df_sw["year"] = pd.DatetimeIndex(df_sw["date"]).year
@@ -93,7 +147,7 @@ def map_basin_region_wat(context: "Context") -> pd.DataFrame:
         path3 = package_data_path(
             "water",
             "availability",
-            f"qtot_5y_m_{context.RCP}_{context.REL}_{context.regions}.csv",
+            f"qtot_5y_m_{cfg.RCP}_{cfg.REL}_{context.regions}.csv",
         )
         df_sw = pd.read_csv(path3)
 
@@ -104,7 +158,7 @@ def map_basin_region_wat(context: "Context") -> pd.DataFrame:
         df_x_full = pd.read_csv(PATH)
 
         # Get positional indices of valid basins from the unfiltered list
-        valid_mask = df_x_full["BCU_name"].isin(context.valid_basins)
+        valid_mask = df_x_full["BCU_name"].isin(cfg.valid_basins)
         valid_indices = df_x_full[valid_mask].index
         df_x = df_x_full[valid_mask].reset_index(drop=True)
 
@@ -112,12 +166,9 @@ def map_basin_region_wat(context: "Context") -> pd.DataFrame:
         df_sw = df_sw.iloc[valid_indices].reset_index(drop=True)
         df_sw["BCU_name"] = df_x["BCU_name"]
 
-        df_sw["MSGREG"] = (
-            context.map_ISO_c[context.regions]
-            if context.type_reg == "country"
-            else f"{context.regions}_" + df_sw["BCU_name"].str.split("|").str[-1]
+        df_sw["MSGREG"] = parent_region_node(
+            df_sw["BCU_name"].str.split("|").str[-1], context
         )
-
         df_sw = df_sw.set_index(["MSGREG", "BCU_name"])
         df_sw.drop(columns="Unnamed: 0", inplace=True)
 
@@ -126,10 +177,13 @@ def map_basin_region_wat(context: "Context") -> pd.DataFrame:
         df_sw.reset_index(level=0, drop=True, inplace=True)
         df_sw.reset_index(inplace=True)
         df_sw["Region"] = "B" + df_sw["BCU_name"].astype(str)
-        df_sw["Mode"] = df_sw["Region"].replace(regex=["^B"], value="M")
+        df_sw["Mode"] = basin_mode(df_sw["BCU_name"], context)
         df_sw.drop(columns=["BCU_name"], inplace=True)
         df_sw.set_index(["MSGREG", "Region", "Mode"], inplace=True)
-        df_sw = df_sw.stack().reset_index(level=0).reset_index()
+        if df_sw.empty or df_sw.shape[1] == 0:
+            df_sw = pd.DataFrame(columns=["node", "mode", "date", "MSGREG", "share"])
+        else:
+            df_sw = df_sw.stack().reset_index(level=0).reset_index()
         df_sw.columns = pd.Index(["node", "mode", "date", "MSGREG", "share"])
         df_sw.sort_values(["node", "date", "MSGREG", "share"], inplace=True)
         df_sw["year"] = pd.DatetimeIndex(df_sw["date"]).year
@@ -161,6 +215,7 @@ def add_water_supply(context: "Context") -> dict[str, pd.DataFrame]:
     results = {}
 
     # Reference to the water configuration
+    cfg = Config.from_context(context)
     info = context["water build info"]
     # load the scenario from context
     scen = context.get_scenario()
@@ -168,7 +223,7 @@ def add_water_supply(context: "Context") -> dict[str, pd.DataFrame]:
     fut_year = info.Y
     year_wat = (*range(2010, info.Y[0] + 1, 5), *info.Y)
     last_vtg_yr = info.Y[0] - 5
-    sub_time = context.time
+    sub_time = cfg.time
     scen_info = ScenarioInfo(scen)
 
     print(" future year = ", fut_year)
@@ -179,18 +234,16 @@ def add_water_supply(context: "Context") -> dict[str, pd.DataFrame]:
     PATH = package_data_path("water", "delineation", FILE)
 
     df_node = pd.read_csv(PATH)
+    full_order = df_node["BCU_name"].astype(str).tolist()
 
     # Apply basin filter to reduce number of basins per region
     df_node = filter_basins_by_region(df_node, context)
 
     # Assigning proper nomenclature
     df_node["node"] = "B" + df_node["BCU_name"].astype(str)
-    df_node["mode"] = "M" + df_node["BCU_name"].astype(str)
-    df_node["region"] = (
-        context.map_ISO_c[context.regions]
-        if context.type_reg == "country"
-        else f"{context.regions}_" + df_node["REGION"].astype(str)
-    )
+    # Full BCU_name, so that basins within one region get distinct modes
+    df_node["mode"] = basin_mode(df_node["BCU_name"], context)
+    df_node["region"] = parent_region_node(df_node["REGION"], context)
 
     # Storing the energy MESSAGE region names
     node_region = df_node["region"].unique()
@@ -198,12 +251,8 @@ def add_water_supply(context: "Context") -> dict[str, pd.DataFrame]:
     # reading groundwater energy intensity data
     FILE1 = f"gw_energy_intensity_depth_{context.regions}.csv"
     PATH1 = package_data_path("water", "availability", FILE1)
-    df_gwt = pd.read_csv(PATH1)
-    df_gwt["region"] = (
-        context.map_ISO_c[context.regions]
-        if context.type_reg == "country"
-        else f"{context.regions}_" + df_gwt["REGION"].astype(str)
-    )
+    df_gwt = _align_to_nodes(pd.read_csv(PATH1), df_node, full_order, FILE1)
+    df_gwt["region"] = parent_region_node(df_gwt["REGION"], context)
 
     # reading groundwater energy intensity data
     FILE2 = f"historical_new_cap_gw_sw_km3_year_{context.regions}.csv"
@@ -211,11 +260,20 @@ def add_water_supply(context: "Context") -> dict[str, pd.DataFrame]:
     df_hist = pd.read_csv(PATH2)
 
     # Filter to only include valid basins (nexus mode only)
-    if context.nexus_set == "nexus":
-        df_hist = df_hist[df_hist["BCU_name"].isin(context.valid_basins)]
+    if cfg.nexus_set == "nexus":
+        unmatched = sorted(set(df_hist["BCU_name"]) - set(df_node["BCU_name"]))
+        if unmatched:
+            log.warning(
+                f"{FILE2}: {len(unmatched)} BCU_name keys match no model node and "
+                f"are ignored: {unmatched[:6]}"
+            )
+        df_hist = df_hist[df_hist["BCU_name"].isin(cfg.valid_basins)].copy()
+        if df_hist.empty:
+            log.warning(f"{FILE2}: no historical capacity for extract_* technologies")
         df_hist["BCU_name"] = "B" + df_hist["BCU_name"].astype(str)
+        df_hist = df_hist.reset_index(drop=True)
 
-    if context.nexus_set == "cooling":
+    if cfg.nexus_set == "cooling":
         # Add output df  for surfacewater supply for regions
         output_df = (
             make_df(
@@ -324,7 +382,7 @@ def add_water_supply(context: "Context") -> dict[str, pd.DataFrame]:
 
         results["input"] = pd.concat([inp_sw, inp_gw], ignore_index=True)
 
-    elif context.nexus_set == "nexus":
+    elif cfg.nexus_set == "nexus":
         # input data frame  for slack technology balancing equality with demands
         inp = (
             make_df(
@@ -559,7 +617,7 @@ def add_water_supply(context: "Context") -> dict[str, pd.DataFrame]:
             ]
         )
 
-        if context.type_reg == "global":
+        if cfg.type_reg == "global":
             inp.loc[
                 (inp["technology"].str.contains("extract_gw_fossil"))
                 & (inp["year_act"] == 2020)
@@ -705,6 +763,28 @@ def add_water_supply(context: "Context") -> dict[str, pd.DataFrame]:
         )
 
         results["historical_new_capacity"] = hist_new_cap
+
+        # Historical activity of extract_surfacewater in the last historical
+        # year (= its historical capacity). Without it, the growth_activity_up
+        # constraint below starts from zero activity and forbids any surface
+        # extraction for cities/industry in every model year (found 2026-12-13:
+        # IRBP infeasible at SD_Karachi, whose municipal water arrives by canal).
+        hist_act_sw = make_df(
+            "historical_activity",
+            node_loc=df_hist["BCU_name"],
+            technology="extract_surfacewater",
+            year_act=last_vtg_yr,
+            mode="M1",
+            value=KM3_TO_MCM * df_hist["hist_cap_sw_km3_year"] / len(sub_time),
+            unit="MCM/year",
+        ).pipe(broadcast, time=pd.Series(sub_time))  # same `time` as growth_activity_up
+        hist_act_sw = hist_act_sw[hist_act_sw["value"] > 0]
+        if is_basin_node_set(context):
+            results["historical_activity"] = (
+                pd.concat([results["historical_activity"], hist_act_sw])
+                if "historical_activity" in results
+                else hist_act_sw
+            )
 
         # output data frame linking water supply to energy dummy technology
         output_df = pd.concat(
@@ -995,6 +1075,7 @@ def add_e_flow(context: "Context") -> dict[str, pd.DataFrame]:
     """
     # define an empty dictionary
     results = {}
+    cfg = Config.from_context(context)
 
     info = context["water build info"]
 
@@ -1008,10 +1089,9 @@ def add_e_flow(context: "Context") -> dict[str, pd.DataFrame]:
     )
     df_x_full = pd.read_csv(PATH)
     # Index positions of valid basins in the full CSV (for positional CSV filtering)
-    valid_indices = df_x_full[df_x_full["BCU_name"].isin(context.valid_basins)].index
-    df_x = df_x_full[df_x_full["BCU_name"].isin(context.valid_basins)].reset_index(
-        drop=True
-    )
+    valid_mask = df_x_full["BCU_name"].isin(cfg.valid_basins)
+    valid_indices = df_x_full[valid_mask].index
+    df_x = df_x_full[valid_mask].reset_index(drop=True)
 
     dmd_df = make_df(
         "demand",
@@ -1026,22 +1106,23 @@ def add_e_flow(context: "Context") -> dict[str, pd.DataFrame]:
     dmd_df = dmd_df[dmd_df["year"] >= 2025].reset_index(drop=True)
     dmd_df["value"] = dmd_df["value"].apply(lambda x: x if x >= 0 else 0)
 
-    if "year" in context.time:
+    if "year" in cfg.time:
         # Reading data, the data is spatially and temporally aggregated from GHMs
         path1 = package_data_path(
             "water",
             "availability",
-            f"e-flow_{context.RCP}_{context.regions}.csv",
+            f"e-flow_{cfg.RCP}_{context.regions}.csv",
         )
         df_env = pd.read_csv(path1)
-        df_env.drop(["Unnamed: 0"], axis=1, inplace=True)
+        df_env.drop(["Unnamed: 0"], axis=1, inplace=True, errors="ignore")
         df_env = df_env.iloc[valid_indices].reset_index(drop=True)
         df_env.index = df_x["BCU_name"].index
-        df_env = df_env.stack().reset_index()
+        df_env = _stack_or_empty(df_env)
         df_env.columns = pd.Index(["Region", "years", "value"])
         df_env.sort_values(["Region", "years", "value"], inplace=True)
         df_env.fillna(0, inplace=True)
         df_env.reset_index(drop=True, inplace=True)
+        df_env = df_env[df_env["years"] != "basin_id"]
         df_env["year"] = pd.DatetimeIndex(df_env["years"]).year
         df_env["time"] = "year"
         df_env["Region"] = df_env["Region"].map(df_x["BCU_name"])
@@ -1054,13 +1135,13 @@ def add_e_flow(context: "Context") -> dict[str, pd.DataFrame]:
         path1 = package_data_path(
             "water",
             "availability",
-            f"e-flow_5y_m_{context.RCP}_{context.regions}.csv",
+            f"e-flow_5y_m_{cfg.RCP}_{context.regions}.csv",
         )
         df_env = pd.read_csv(path1)
-        df_env.drop(["Unnamed: 0"], axis=1, inplace=True)
+        df_env.drop(["Unnamed: 0"], axis=1, inplace=True, errors="ignore")
         df_env = df_env.iloc[valid_indices].reset_index(drop=True)
         df_env.index = df_x["BCU_name"].index
-        df_env = df_env.stack().reset_index()
+        df_env = _stack_or_empty(df_env)
         df_env.columns = pd.Index(["Region", "years", "value"])
         df_env.sort_values(["Region", "years", "value"], inplace=True)
         df_env.fillna(0, inplace=True)
@@ -1074,7 +1155,7 @@ def add_e_flow(context: "Context") -> dict[str, pd.DataFrame]:
         df_env = df_env[df_env["year"].isin(info.Y)]
 
     # Return a processed dataframe for env flow calculations
-    if context.SDG != "baseline":
+    if cfg.SDG != "baseline":
         # dataframe to put constraints on env flows
         eflow_df = make_df(
             "bound_activity_lo",
@@ -1090,16 +1171,27 @@ def add_e_flow(context: "Context") -> dict[str, pd.DataFrame]:
         eflow_df["value"] = eflow_df["value"].apply(lambda x: x if x >= 0 else 0)
         eflow_df = eflow_df[eflow_df["year_act"] >= 2025].reset_index(drop=True)
 
-        dmd_df.sort_values(by=["node", "year"], inplace=True)
-        dmd_df.reset_index(drop=True, inplace=True)
+        # Cap the e-flow at 70 % of the availability of the same node, year and
+        # time (keyed join; it used to be positional after two sorts).
+        cap = (
+            dmd_df.rename(columns={"node": "node_loc", "year": "year_act"})
+            .groupby(["node_loc", "year_act", "time"])["value"]
+            .sum()
+            .mul(0.7)
+            .rename("cap")
+        )
+        eflow_df = eflow_df.join(cap, on=["node_loc", "year_act", "time"])
+        if eflow_df["cap"].isna().any():
+            log.warning(
+                "e-flow rows without surface-water availability (left uncapped): "
+                f"{eflow_df.loc[eflow_df['cap'].isna(), ['node_loc', 'year_act']].drop_duplicates().head(6).values.tolist()}"
+            )
+        eflow_df["value"] = eflow_df["value"].where(
+            eflow_df["cap"].isna(), np.minimum(eflow_df["value"], eflow_df["cap"])
+        )
+        eflow_df = eflow_df.drop(columns="cap")
         eflow_df.sort_values(by=["node_loc", "year_act"], inplace=True)
         eflow_df.reset_index(drop=True, inplace=True)
-
-        eflow_df["value"] = np.where(
-            eflow_df["value"] >= 0.7 * dmd_df["value"],
-            0.7 * dmd_df["value"],
-            eflow_df["value"],
-        )
 
         results["bound_activity_lo"] = eflow_df
 

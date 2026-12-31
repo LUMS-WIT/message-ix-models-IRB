@@ -1,0 +1,209 @@
+QA: IRBP irrigation floor (historical_irrigation_withdrawals_IRBP) and canals
+Built 2026-12-12 21:15 by model/water/data/pre_processing/build_irrigation_withdrawals_IRBP.py (zonal step: build_irrigation_zonal_IRBP.py)
+Node set v1.2 (49 nodes, basin code IRBP). Decision D2 applied.
+
+1. National targets
+IRSA canal-head withdrawals, MAF (water year = Kharif + following Rabi):
+            PB     SD    BA    KP   total
+2015-16  49.40  45.12  2.60  1.24   98.36
+2016-17  52.32  44.17  3.03  1.51  101.03
+2017-18  48.27  41.12  3.19  1.55   94.13
+2018-19  42.44  37.85  2.66  1.44   84.39
+2019-20  49.09  40.96  3.11  1.27   94.43
+2020-21  50.86  40.81  3.24  1.42   96.33
+2021-22  47.78  40.04  2.94  1.75   92.51
+2022-23  42.10  27.87  1.60  1.08   72.65
+2023-24  48.03  40.41  2.51  1.49   92.44
+2024-25  47.33  38.31  2.63  1.62   89.89
+10-year mean 2015-16..2024-25: 91.62 MAF = 113,007 MCM/yr (1 MAF = 1233.48184 MCM)
+IRSA provincial shares (10-yr mean), %: PB 52.13, SD 43.30, BA 3.00, KP 1.57
+Sources: Pakistan Economic Survey, Agriculture chapter, table 'Canal Head Withdrawals (Below Rim Stations)', source IRSA: 2015-16 (T2.17, FABLE/Data/PakEconSurv/PakEconSurv2015.pdf), 2017-18 (T2.17, MESSAGE-Pakistan/Calibration Documents/economic_survey_2017_18.pdf), 2018-19 (T2.16, finance.gov.pk/survey/chapters_19/2-Agriculture.pdf, downloaded 2026-12-12), 2020-21 (T2.16, Calibration Documents/PES_2020_21.pdf), 2021-22 (T2.16, National Data and Policies/Policy Documents/Economic Survey 2021-22.pdf), 2023-24 (T2.13, Calibration Documents/Economic_Survey_2023_24.pdf), 2024-25 (T2.15, finance.gov.pk/survey/chapter_25/2_agriculture.pdf, downloaded 2026-12-12; Rabi 2024-25 KP printed '.067', read as 0.67)
+gw national = 55,000 MCM/yr. D2 central value 55 km3/yr (range 50-60). National statistic found: Economic Survey 2021-22 ('approximately 50 MAF groundwater is pumped through 1.2 million tubewells' = 61.7 km3, all uses); minus municipal/industrial gw (~5-6 km3) gives ~56 km3 for irrigation, so 55 is kept.
+
+2. Spatial key and scaling
+Cheema Pakistan totals on v1.2 nodes: cw 87.50 km3, gw (negatives clipped) 40.86 km3 (spec 04: 87.6 / 40.8 on v1.1).
+LGRIP30 irrigated Pakistan: 191,581 km2, of which in the Cheema extent 160,176 km2. Mean intensity in extent: cw 0.546 m/yr, gw 0.255 m/yr.
+IBIS nodes: sw key = Cheema cw; the sum is scaled to the IRSA 10-yr mean (factor 1.3045; canal head / farm gate).
+Non-IBIS nodes (KP incl. Hazara and Islamabad, GB, AJK, PAK_12_BA, PAK_5_BA): sw = Cheema cw + LGRIP30 irrigated outside the Cheema extent x the cw intensity, scaled by the same factor and added ON TOP of the IRSA total (IRSA covers only canals below the rim stations; KP civil canals alone have a 3.0 MAF Accord allocation outside it). FLAG.
+Balochistan closed basins (PishinLora, KharanChagai, Makran, HingolHub): no Indus canal water; irrigation treated as all-groundwater (tubewell/karez): gw key = LGRIP30 irrigated x (cw + gw intensity). FLAG: LGRIP30 likely under-counts orchards; no Balochistan tubewell census on disk.
+Outside-extent intensities are damped by min(1, CWR(IRB parent) / IBIS mean CWR 2,657 MCM/Mha); damping per node: PAK_1_JK 0.39, PAK_1_HZ 0.39, PAK_11_GB 0.32, PAK_12_BA 0.47, PAK_12_IS 0.47, PAK_12_HZ 0.47, PAK_12_KP 0.47, PAK_13_GB 0.32, PAK_5_BA 0.97, PAK_7_KP 0.31, PAK_8_GB 0.32, PAK_8_HZ 0.32, PAK_8_KP 0.32
+gw: Cheema gw (negatives clipped) + for non-IBIS nodes outside GB/AJK the LGRIP30 irrigated outside the extent x gw intensity; SD_Thar 0 (saline), SD_Karachi 0 (no irrigation); scaled to 55,000 (factor 1.2844).
+RESULT Pakistan: sw 116,734 MCM/yr (IBIS 113,007 = IRSA; non-IBIS 3,727), gw 55,000 MCM/yr, total 171,734.
+
+3. Per-node floor (MCM/yr) and sw/gw split
+              node         BCU_name prov    sw_mcm    gw_mcm  gw_share                                                method                                 monthly_sw_shape
+             AFG_2   2|AFGHAN_NORTH  AFG  2777.651   609.550     0.180                                       IRB rows copied                                         IRB rows
+             CHN_1          3|CHINA  CHN     0.000     0.000     0.000                                       IRB rows copied                                         IRB rows
+             CHN_2          4|CHINA  CHN     0.000     0.000     0.000                                       IRB rows copied                                         IRB rows
+             CHN_3          5|CHINA  CHN     0.000     0.000     0.000                                       IRB rows copied                                         IRB rows
+             IND_3     6|INDIA_WEST  IND  1712.942  1873.200     0.522                                       IRB rows copied                                         IRB rows
+             IND_1     7|INDIA_WEST  IND     0.000     0.000     0.000                                       IRB rows copied                                         IRB rows
+             IND_2     8|INDIA_WEST  IND    28.132    12.331     0.305                                       IRB rows copied                                         IRB rows
+             IND_4     9|INDIA_EAST  IND 28971.710 28825.927     0.499                                       IRB rows copied                                         IRB rows
+             IND_5    10|INDIA_WEST  IND     0.000     0.000     0.000                                       IRB rows copied                                         IRB rows
+             IND_6    11|INDIA_WEST  IND     0.000     0.000     0.000                                       IRB rows copied                                         IRB rows
+       AFG_1_gomal 101|AFGHAN_SOUTH  AFG     6.760     3.429     0.337                 IRB rows copied x LGRIP30 AFG_1 share                                         IRB rows
+      AFG_1_kurram 102|AFGHAN_SOUTH  AFG   685.708   347.833     0.337                 IRB rows copied x LGRIP30 AFG_1 share                                         IRB rows
+          PAK_9_PB     121|PAKISTAN   PB  9076.037  9743.476     0.518                                Cheema IRR_cw / IRR_gw                               IRB 12|PAKISTAN sw
+          PAK_1_HZ     131|PAKISTAN   KP     5.014     2.305     0.315 non-IBIS: Cheema + LGRIP30 outside extent x intensity                               IRB 13|PAKISTAN sw
+          PAK_1_JK     132|PAKISTAN   JK   215.466   110.270     0.339 non-IBIS: Cheema + LGRIP30 outside extent x intensity                               IRB 13|PAKISTAN sw
+          PAK_1_PB     133|PAKISTAN   PB  3182.199  1437.922     0.311                                Cheema IRR_cw / IRR_gw                               IRB 13|PAKISTAN sw
+          PAK_2_PB     141|PAKISTAN   PB  5168.447  4468.795     0.464                                Cheema IRR_cw / IRR_gw                               IRB 14|PAKISTAN sw
+          PAK_3_PB     151|PAKISTAN   PB  4031.097  1941.267     0.325                                Cheema IRR_cw / IRR_gw                               IRB 15|PAKISTAN sw
+          PAK_3_SP     152|PAKISTAN   PB  5626.488  1669.596     0.229                                Cheema IRR_cw / IRR_gw                               IRB 15|PAKISTAN sw
+         PAK_10_BW     161|PAKISTAN   PB  3884.334  1794.935     0.316                                Cheema IRR_cw / IRR_gw                               IRB 16|PAKISTAN sw
+         PAK_10_PB     162|PAKISTAN   PB  6026.846  4989.313     0.453                                Cheema IRR_cw / IRR_gw                               IRB 16|PAKISTAN sw
+         PAK_10_SP     163|PAKISTAN   PB  7855.123  7025.464     0.472                                Cheema IRR_cw / IRR_gw                               IRB 16|PAKISTAN sw
+          PAK_4_SD     171|PAKISTAN   SD  3831.271  1422.953     0.271                                Cheema IRR_cw / IRR_gw                               IRB 17|PAKISTAN sw
+          PAK_5_BA     181|PAKISTAN   BA   262.187   116.853     0.308 non-IBIS: Cheema + LGRIP30 outside extent x intensity                               IRB 18|PAKISTAN sw
+          PAK_5_SD     182|PAKISTAN   SD  4219.999  2336.639     0.356                                Cheema IRR_cw / IRR_gw                               IRB 18|PAKISTAN sw
+          PAK_5_SP     183|PAKISTAN   PB  3031.753   622.962     0.170                                Cheema IRR_cw / IRR_gw                               IRB 18|PAKISTAN sw
+          PAK_6_BA     191|PAKISTAN   BA  4733.422  2228.389     0.320                                Cheema IRR_cw / IRR_gw                               IRB 19|PAKISTAN sw
+          PAK_6_SD     192|PAKISTAN   SD 12842.645  3314.079     0.205                                Cheema IRR_cw / IRR_gw                               IRB 19|PAKISTAN sw
+         PAK_12_BA     201|PAKISTAN   BA   120.822    55.556     0.315 non-IBIS: Cheema + LGRIP30 outside extent x intensity                               IRB 20|PAKISTAN sw
+         PAK_12_HZ     202|PAKISTAN   KP    55.356    57.924     0.511 non-IBIS: Cheema + LGRIP30 outside extent x intensity                               IRB 20|PAKISTAN sw
+         PAK_12_IS     203|PAKISTAN   KP    94.339    48.785     0.341 non-IBIS: Cheema + LGRIP30 outside extent x intensity                               IRB 20|PAKISTAN sw
+         PAK_12_KP     204|PAKISTAN   KP  1329.302   580.281     0.304 non-IBIS: Cheema + LGRIP30 outside extent x intensity                               IRB 20|PAKISTAN sw
+         PAK_12_PB     205|PAKISTAN   PB  1092.486   456.795     0.295                                Cheema IRR_cw / IRR_gw                               IRB 20|PAKISTAN sw
+         PAK_12_SP     206|PAKISTAN   PB  1764.517   404.211     0.186                                Cheema IRR_cw / IRR_gw                               IRB 20|PAKISTAN sw
+          PAK_7_KP     211|PAKISTAN   KP  1305.207  1062.753     0.449 non-IBIS: Cheema + LGRIP30 outside extent x intensity                               IRB 21|PAKISTAN sw
+          PAK_8_GB     221|PAKISTAN   GB    24.387     0.000     0.000 non-IBIS: Cheema + LGRIP30 outside extent x intensity                               IRB 22|PAKISTAN sw
+          PAK_8_HZ     222|PAKISTAN   KP   155.290   127.685     0.451 non-IBIS: Cheema + LGRIP30 outside extent x intensity                               IRB 22|PAKISTAN sw
+          PAK_8_KP     223|PAKISTAN   KP   156.497   379.015     0.708 non-IBIS: Cheema + LGRIP30 outside extent x intensity                               IRB 22|PAKISTAN sw
+         PAK_13_GB     231|PAKISTAN   GB     2.449     0.000     0.000 non-IBIS: Cheema + LGRIP30 outside extent x intensity                               IRB 22|PAKISTAN sw
+         PAK_11_GB     241|PAKISTAN   GB     0.541     0.000     0.000 non-IBIS: Cheema + LGRIP30 outside extent x intensity                               IRB 22|PAKISTAN sw
+  SD_GudduSukkurLB     251|PAKISTAN   SD 13197.258  2930.677     0.182                                Cheema IRR_cw / IRR_gw             WRMD Guddu+Sukkur diversions 2015-25
+        SD_KotriLB     252|PAKISTAN   SD 12775.990   796.766     0.059                                Cheema IRR_cw / IRR_gw             WRMD Kotri+Sukkur diversions 2015-25
+           SD_Thar     253|PAKISTAN   SD  2210.806     0.000     0.000                                Cheema IRR_cw / IRR_gw                   WRMD Sukkur diversions 2015-25
+        SD_Karachi     254|PAKISTAN   SD     0.000     0.000     0.000                                  no irrigation (city)                               IRB 17|PAKISTAN sw
+PB_SutlejPanjnadLB     255|PAKISTAN   PB  8455.956  3455.469     0.290                                Cheema IRR_cw / IRR_gw WRMD Suleimanki+Islam+Panjnad diversions 2015-25
+     BA_PishinLora     256|PAKISTAN   BA     0.000   353.589     1.000       all-gw closed basin: LGRIP30 x Cheema intensity                               IRB 19|PAKISTAN sw
+   BA_KharanChagai     257|PAKISTAN   BA     0.000    64.355     1.000       all-gw closed basin: LGRIP30 x Cheema intensity                               IRB 19|PAKISTAN sw
+         BA_Makran     258|PAKISTAN   BA     0.000    74.586     1.000       all-gw closed basin: LGRIP30 x Cheema intensity                               IRB 19|PAKISTAN sw
+      BA_HingolHub     259|PAKISTAN   BA     0.000   926.333     1.000       all-gw closed basin: LGRIP30 x Cheema intensity                               IRB 19|PAKISTAN sw
+
+Check monthly file: day-weighted annual = split file, max abs diff 1.82e-12 MCM. 49 nodes x 12 x 2 = 1176 rows, NaN 0.
+Check foreign 9|INDIA_EAST: IRB 57,797.6 = IRBP 57,797.6 MCM/yr (copied, not in the PAKISTAN target).
+Check foreign 6|INDIA_WEST: IRB 3,586.1 = IRBP 3,586.1 MCM/yr (copied, not in the PAKISTAN target).
+Check foreign 2|AFGHAN_NORTH: IRB 3,387.2 = IRBP 3,387.2 MCM/yr (copied, not in the PAKISTAN target).
+Check AFG_1 split (LGRIP30 irrigated kurram 0.9902 / gomal 0.0098): 101+102 = 1,043.73 vs IRB 1|AFGHAN_SOUTH 1,043.73.
+India rows (copied): sw 30,713 + gw 30,711 MCM/yr. The reader's target is keyed by country (PAKISTAN), so India is not scaled into the Pakistan target.
+
+4. Provincial sw split vs IRSA (10-yr mean), target within 3 points
+  PB: IRSA  52.13 | IBIS floor  52.38 (diff +0.25) | all sw incl. non-IBIS  50.71 (diff -1.42)
+  SD: IRSA  43.30 | IBIS floor  43.43 (diff +0.13) | all sw incl. non-IBIS  42.04 (diff -1.25)
+  BA: IRSA   3.00 | IBIS floor   4.19 (diff +1.19) | all sw incl. non-IBIS   4.38 (diff +1.38)
+  KP: IRSA   1.57 | IBIS floor   0.00 (diff -1.57) | all sw incl. non-IBIS   2.66 (diff +1.09)
+  GB: all sw 0.02 % (not in IRSA)
+  JK: all sw 0.18 % (not in IRSA)
+  PASS (IBIS part): max |diff| 1.57 points
+  The all-sw column is not comparable with IRSA (KP civil canals, GB/AJK are outside IRSA).
+
+5. Per-node floor <= crop water requirement x irrigated area / efficiency x 1.5
+No crop-agent IRBP numbers on disk yet; used IRB crop_irrigation_water (2010) weighted by IRB crop_irr_land_2015 per IRB parent (MCM per Mha harvested), x LGRIP30 irrigated area x cropping intensity 1.5 / efficiency 0.4675 (config field_efficiency_conv) x 1.5.
+  FLAG PAK_10_BW: floor 5,679 > bound 5,076 MCM/yr (ratio 1.12)
+  FLAG PAK_10_PB: floor 11,016 > bound 8,454 MCM/yr (ratio 1.30)
+  FLAG PAK_10_SP: floor 14,881 > bound 9,058 MCM/yr (ratio 1.64)
+  FLAG PAK_2_PB: floor 9,637 > bound 8,711 MCM/yr (ratio 1.11)
+  FLAG PAK_3_PB: floor 5,972 > bound 5,228 MCM/yr (ratio 1.14)
+  FLAG PAK_3_SP: floor 7,296 > bound 5,579 MCM/yr (ratio 1.31)
+  FLAG PAK_6_SD: floor 16,157 > bound 13,998 MCM/yr (ratio 1.15)
+  FLAG PAK_7_KP: floor 2,368 > bound 2,095 MCM/yr (ratio 1.13)
+  FLAG PAK_8_KP: floor 536 > bound 355 MCM/yr (ratio 1.51)
+  FLAG PAK_9_PB: floor 18,820 > bound 14,218 MCM/yr (ratio 1.32)
+  FLAG PB_SutlejPanjnadLB: floor 11,911 > bound 8,127 MCM/yr (ratio 1.47)
+  FLAG SD_Thar: floor 2,211 > bound 2,202 MCM/yr (ratio 1.00)
+  Pakistan: floor 171,734 vs CWR x area x CI / eff (no 1.5) 156,146 MCM/yr.
+
+6. Canal capacities (network/raw/canal_capacities_IRBP.csv)
+       from_node            to_node  cusecs  capacity_mcm_yr verified
+        PAK_5_SD   SD_GudduSukkurLB 37020.0          33058.9      yes
+        PAK_4_SD         SD_KotriLB 32250.0          28799.3      yes
+        PAK_5_SD           PAK_6_BA  8627.5           7704.4      yes
+SD_GudduSukkurLB            SD_Thar  4959.3           4428.6       no
+SD_GudduSukkurLB         SD_KotriLB  4775.1           4264.1       no
+       PAK_10_SP PB_SutlejPanjnadLB 11548.0          10312.4       no
+       PAK_10_PB PB_SutlejPanjnadLB 15000.0          13395.0       no
+       PAK_12_SP           PAK_6_BA  6000.0           5358.0       no
+        PAK_5_SD           PAK_6_BA  2200.0           1964.6       no
+       PAK_12_PB          PAK_12_KP  4879.0           4356.9       no
+        PAK_4_SD         SD_Karachi  1200.0           1071.6       no
+    BA_HingolHub         SD_Karachi   185.8            165.9       no
+verified=yes: values read directly from Sindh Irrigation Dept pages. verified=no: provisional (literature or derived), so the canal-fed nodes are not cut off; replace when verified.
+The existing 10 inter-river link canals in basin_links_IRBP.csv are unchanged (not in this file).
+
+Check: sw floor of canal-fed nodes <= incoming canal capacity (annual MCM/yr).
+canal_conv efficiency 0.75 (network/config.yaml): a node can receive at most 0.75 x capacity.
+  SD_GudduSukkurLB: sw floor 13,197 | incoming cap 33,059 | 0.75 x cap 24,794 -> PASS
+  SD_KotriLB: sw floor 12,776 | incoming cap 33,063 | 0.75 x cap 24,798 -> PASS
+  SD_Thar: sw floor 2,211 | incoming cap 4,429 | 0.75 x cap 3,321 -> PASS
+  PB_SutlejPanjnadLB: sw floor 8,456 | incoming cap 23,707 | 0.75 x cap 17,781 -> PASS
+  SD_Karachi: sw floor 0 | incoming cap 1,238 | 0.75 x cap 928 -> PASS
+  PAK_6_BA: sw floor 4,733 | incoming cap 15,027 | 0.75 x cap 11,270 -> PASS
+  SD_GudduSukkurLB own + tail needs: 13,197 + 4,339 = 17,537 vs 0.75 x head cap 24,794 (the tails pass canal_conv twice: x0.75 x0.75)
+  PAK_6_BA has local river supply as well; its sw floor need not all come through canals.
+
+8. gw floor vs renewable recharge (qr_5y_no_climate_med_IRBP, 2020 column, km3/yr -> MCM/yr; seepage = 0.25 x sw floor, as irrigation_sw_diversion returns it to the aquifer)
+  Pakistan: gw floor 55,000; qr 12,585; seepage 29,183; fossil need (sum over nodes) 21,112 MCM/yr
+  Nodes whose gw floor exceeds qr + seepage (MCM/yr):
+                    sw_mcm  gw_mcm      qr   renew  fossil_need  fossil_share
+node                                                                         
+PAK_9_PB            9076.0  9743.5  1799.8  4068.8       5674.7           0.6
+PAK_10_SP           7855.1  7025.5   613.1  2576.9       4448.5           0.6
+PAK_10_PB           6026.8  4989.3   555.5  2062.2       2927.1           0.6
+PAK_2_PB            5168.4  4468.8  1317.4  2609.6       1859.2           0.4
+PAK_5_SD            4220.0  2336.6   336.2  1391.2        945.4           0.4
+BA_HingolHub           0.0   926.3     0.0     0.0        926.3           1.0
+PAK_6_BA            4733.4  2228.4   249.2  1432.6        795.8           0.4
+PB_SutlejPanjnadLB  8456.0  3455.5   640.5  2754.5        701.0           0.2
+PAK_3_PB            4031.1  1941.3   356.2  1364.0        577.3           0.3
+PAK_7_KP            1305.2  1062.8   293.6   619.9        442.8           0.4
+PAK_10_BW           3884.3  1794.9   445.2  1416.3        378.6           0.2
+BA_PishinLora          0.0   353.6     0.0     0.0        353.6           1.0
+PAK_4_SD            3831.3  1423.0   178.0  1135.8        287.1           0.2
+PAK_8_KP             156.5   379.0    54.8    93.9        285.1           0.8
+PAK_1_PB            3182.2  1437.9   386.1  1181.6        256.3           0.2
+BA_Makran              0.0    74.6     0.0     0.0         74.6           1.0
+BA_KharanChagai        0.0    64.4     2.8     2.8         61.6           1.0
+PAK_5_BA             262.2   116.9     1.0    66.5         50.3           0.4
+PAK_12_KP           1329.3   580.3   206.4   538.7         41.5           0.1
+PAK_12_BA            120.8    55.6     0.0    30.2         25.4           0.5
+  BA_PishinLora: qr 0.0, fossil need 353.6 MCM/yr for irrigation (allowance: see 9)
+  BA_KharanChagai: qr 2.8, fossil need 61.6 MCM/yr for irrigation (allowance: see 9)
+  SD_Karachi: qr 0.0, fossil need 0.0 MCM/yr for irrigation (allowance: see 9)
+  FLAG: all four Balochistan closed basins have qr = 0 in the hydrology file, so their whole gw floor is fossil; BA_HingolHub and BA_Makran are not in the D2 fossil list (decision needed).
+  FLAG: IBIS Punjab nodes (PAK_9_PB, PAK_10_SP/PB, PAK_2_PB) need ~15 km3/yr beyond qr + seepage: the 55 km3 gw floor relies on the M2 (fossil) mode there unless the groundwater agent adds recharge (e.g. rain/field return flow). Report to the groundwater agent.
+
+9. Fossil-gw depletion allowance (availability/fossil_gw_limit_IRBP.csv), MCM/yr, constant 2025-2070
+      node_name  irr_gw_floor  fossil_frac_irr     irr  muni  wada_gwab  wada_depl                                                                          note
+  BA_PishinLora       353.589            1.000 353.589  75.0    129.036     48.924        Quetta municipal gw ~75 MCM/yr (~45 MGD, WASA, to verify) x fossil 0.6
+BA_KharanChagai        64.355            0.957  61.573   0.0     59.962     25.636                                                                       no city
+     SD_Karachi         0.000            0.528   0.000 150.0    189.938    100.360 Karachi municipal gw ~0.1-0.2 km3 (spec 02, to verify) x Wada fossil fraction
+Format = context.fossil_gw_limit (node 'B<BCU_name>', year, value MCM/yr) for fossil_groundwater.add_fossil_groundwater (bound_emission on fossil_groundwater = extract_gw_fossil M1 + irrigation gw diversion M2). Extra columns are documentation. No reader loads this file yet.
+Rule: irrigation part = max(gw floor x fossil fraction, gw floor - qr - 0.25 x sw floor) (section 8), so the gw floor is feasible; fossil fraction 0.6 for PishinLora (literature: abstraction ~2.5x recharge, Wada gives 0.38), Wada depletion/abstraction 2001-2010 elsewhere. Municipal part: placeholder volume x fossil fraction (1.0 where qr = 0), for the groundwater agent to replace.
+
+10. Model-code / config changes needed (orchestrator)
+a) crops/config.yaml irrigation_floor_target: PAKISTAN {irrigation_sw_diversion: 122000,
+   irrigation_gw_diversion: 67000} is shared by IRB and IRBP and would rescale this file. For IRBP the
+   file is already in absolute D2 units: set the IRBP target to sw 116734, gw 55000 (factor 1), or key the
+   target by basin code (common.py:289-297 reads one dict for all codes). If the user wants sw = IRSA
+   exactly (113,007), use sw 113007: the reader then scales the non-IBIS sw (KP/GB/AJK) into it.
+b) Per-node gw share (D2): today the model has ONE floor per node, hist_irr_withdrawal_<node> = sw+gw
+   (irrigation_source.py:300-307 relation_activity on all FLOOR_TECHS; irrigation_tech.py:665-699
+   relation_lower = sw+gw). To enforce the split add a second relation per node, e.g.
+   hist_irr_gw_withdrawal_<node> with relation_activity 1 on irrigation_gw_diversion and
+   smart_irrigation_gw_diversion (modes M1, M2) and relation_lower = the gw annual value from
+   read_historical_irrigation_withdrawals (tec == irrigation_gw_diversion), plus the same for sw
+   (or sw only = floor - gw). Data: this file (tec column) or crops/irrigation_sw_gw_split_IRBP.csv.
+c) Fossil allowance: no reader loads availability/fossil_gw_limit_IRBP.csv. Load it into
+   context.fossil_gw_limit (columns node, year, value) before build (e.g. nest-pak cli option /
+   workflow); fossil_groundwater.add_fossil_groundwater then writes bound_emission for the 3 nodes.
+   Nodes not in the file stay unbounded.
+d) Canal capacities: merge network/raw/canal_capacities_IRBP.csv capacity_mcm_yr into the
+   basin_links_IRBP.csv canal rows (from_basin/to_basin/name). Two PAK_5_SD->PAK_6_BA rows exist
+   (Pat+Desert 7,704 verified; Kirthar 1,965 provisional): match by name.
+e) Spec 04 B4: canal_conv efficiency 0.75 followed by irrigation_sw_diversion 0.75 counts conveyance
+   twice for canal-fed nodes; the floors here are at canal-head level, so with B4 unfixed the implied
+   barrage withdrawal for SD_GudduSukkurLB/KotriLB/Thar/PB_SutlejPanjnadLB is floor/0.75 (tails x0.75^2).
+   Spec 04 B2: canal electricity 0.0033 GWa/MCM is ~100x too high.
+

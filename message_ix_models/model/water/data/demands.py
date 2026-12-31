@@ -1,5 +1,6 @@
 """Prepare data for adding demands"""
 
+import logging
 import os
 from collections.abc import Sequence
 from typing import TYPE_CHECKING, Literal
@@ -9,11 +10,69 @@ import pandas as pd
 import xarray as xr
 from message_ix import make_df
 
+from message_ix_models.model.water.config import Config
 from message_ix_models.model.water.utils import KM3_TO_MCM
 from message_ix_models.util import broadcast, package_data_path
 
 if TYPE_CHECKING:
     from message_ix_models import Context
+
+log = logging.getLogger(__name__)
+
+_DEMAND_PREFIX = "ssp2_regional_"
+
+
+def _select_demand_files(path) -> dict:
+    """Map variable name -> file for the ``ssp2_regional_*`` demand files in `path`.
+
+    A ``.csv`` always takes precedence over an ``.xlsx`` with the same stem. (In IRB an
+    ``ssp2_regional_rural_withdrawal_baseline.xlsx`` with other node keys used to
+    overwrite the csv, so that rural withdrawal was read as zero everywhere.)
+    """
+    from pathlib import Path
+
+    path = Path(path)
+    files: dict = {}
+    for f in sorted(path.glob(f"{_DEMAND_PREFIX}*.csv")):
+        files[f.stem[len(_DEMAND_PREFIX) :]] = f
+    for f in sorted(path.glob(f"{_DEMAND_PREFIX}*.xlsx")):
+        key = f.stem[len(_DEMAND_PREFIX) :]
+        if key in files:
+            log.warning(f"Ignoring {f.name}: {files[key].name} takes precedence")
+            continue
+        files[key] = f
+    return files
+
+
+def _warn_missing_demand_nodes(df: pd.DataFrame, valid_basins, path) -> None:
+    """Warn loudly when a demand variable has no column for some model nodes.
+
+    Missing nodes are filled with 0 downstream, i.e. they get no demand.
+    """
+    valid = set(valid_basins)
+    for var, grp in df.groupby("variable"):
+        missing = sorted(valid - set(grp["node"].unique()))
+        if missing:
+            log.warning(
+                f"Demand variable {var!r} in {path} has no data for "
+                f"{len(missing)}/{len(valid)} nodes (set to 0): {missing[:8]}"
+                + (" ..." if len(missing) > 8 else "")
+            )
+
+
+def _stack_or_empty(df: pd.DataFrame) -> pd.DataFrame:
+    """Return stacked data or an empty frame if no value columns remain."""
+    if df.empty or df.shape[1] == 0:
+        nlevels = getattr(df.index, "nlevels", 1)
+        cols = [f"level_{i}" for i in range(nlevels)] + ["level_value", 0]
+        return pd.DataFrame(columns=cols)
+    return df.stack().reset_index()
+
+
+def _keep_datetime_columns(df: pd.DataFrame) -> pd.DataFrame:
+    """Keep only columns that can be parsed as datetimes."""
+    keep = pd.to_datetime(pd.Index(df.columns), errors="coerce").notna()
+    return df.loc[:, keep].copy()
 
 
 def get_basin_sizes(basin: pd.DataFrame, node: str) -> Sequence[pd.Series | Literal[0]]:
@@ -28,7 +87,7 @@ def get_basin_sizes(basin: pd.DataFrame, node: str) -> Sequence[pd.Series | Lite
     return_tuple: tuple[pd.Series | Literal[0], pd.Series | Literal[0]] = (
         sizes_dev,
         sizes_ind,
-    )  # type: ignore # Somehow, mypy is unable to recognize the proper type without forcing it
+    )
     return return_tuple
 
 
@@ -178,23 +237,27 @@ def add_sectoral_demands(context: "Context") -> dict[str, pd.DataFrame]:
     results = {}
 
     # Reference to the water configuration
+    cfg = Config.from_context(context)
     info = context["water build info"]
     year_vtgs = tuple(range(2010, info.Y[0], 5))
 
     # defines path to read in demand data
     region = f"{context.regions}"
-    sub_time = context.time
+    sub_time = cfg.time
     path = package_data_path("water", "demands", "harmonized", region, ".")
-    # make sure all of the csvs have format, otherwise it might not work
-    list_of_csvs = list(path.glob("ssp2_regional_*.csv"))
-    # define names for variables
-    fns = [os.path.splitext(os.path.basename(x))[0] for x in list_of_csvs]
-    fns = " ".join(fns).replace("ssp2_regional_", "").split()
+    input_files = _select_demand_files(path)
+    if not input_files:
+        raise FileNotFoundError(
+            f"No harmonized sectoral demand files found in {path} "
+            f"for region {region}; expected ssp2_regional_*.csv or .xlsx"
+        )
     # dictionary for reading csv files
     d: dict[str, pd.DataFrame] = {}
-
-    for i in range(len(fns)):
-        d[fns[i]] = pd.read_csv(list_of_csvs[i])
+    for key, file in input_files.items():
+        if file.suffix.lower() == ".xlsx":
+            d[key] = pd.read_excel(file)
+        else:
+            d[key] = pd.read_csv(file)
 
     # d is a dictionary that have ist of dataframes read in this folder
     dfs = {}
@@ -213,21 +276,28 @@ def add_sectoral_demands(context: "Context") -> dict[str, pd.DataFrame]:
     df_f = df_x_c.to_dataframe("").unstack()
 
     # Format the dataframe to be compatible with message format
-    df_dmds = df_f.stack(future_stack=True).reset_index(level=0).reset_index()
+    if df_f.empty or df_f.shape[1] == 0:
+        df_dmds = pd.DataFrame(columns=["year", "node", "variable", "value"])
+    else:
+        df_dmds = df_f.stack(future_stack=True).reset_index(level=0).reset_index()
     df_dmds.columns = ["year", "node", "variable", "value"]
+    # R12 input files do not all use the same basin-region column set. xarray
+    # aligns on the union, so rows for combinations absent from a source file
+    # are structural gaps rather than zero-valued demand or rate observations.
+    df_dmds = df_dmds.dropna(subset=["value"])
     df_dmds.sort_values(["year", "node", "variable", "value"], inplace=True)
 
     df_dmds["time"] = "year"
 
     # Filter to only include basins that exist after basin filtering
-    df_dmds = df_dmds[df_dmds["node"].isin(context.valid_basins)]
-
+    df_dmds = df_dmds[df_dmds["node"].isin(cfg.valid_basins)]
+    _warn_missing_demand_nodes(df_dmds, cfg.valid_basins, path)
     # Write final interpolated values as csv
     # df2_f.to_csv('final_interpolated_values.csv')
 
     # if we are using sub-annual timesteps we replace the rural and municipal
     # withdrawals and return flows with monthly data and also add industrial
-    if "year" not in context.time:
+    if "year" not in cfg.time:
         PATH = package_data_path(
             "water", "demands", "harmonized", region, "ssp2_m_water_demands.csv"
         )
@@ -245,7 +315,7 @@ def add_sectoral_demands(context: "Context") -> dict[str, pd.DataFrame]:
         df_m.columns = pd.Index(["year", "node", "variable", "value", "time"])
 
         # Filter monthly data to only include valid basins
-        df_m = df_m[df_m["node"].isin(context.valid_basins)]
+        df_m = df_m[df_m["node"].isin(cfg.valid_basins)]
 
         # remove yearly parts from df_dms
         df_dmds = df_dmds[
@@ -307,9 +377,9 @@ def add_sectoral_demands(context: "Context") -> dict[str, pd.DataFrame]:
         ]
     )
 
-    if context.SDG != "baseline":
+    if cfg.SDG != "baseline":
         # only if SDG exactly equal to SDG, otherwise other policies are possible
-        pol_scen = context.SDG
+        pol_scen = cfg.SDG
         if pol_scen == "SDG":
             # reading basin mapping to countries
             FILE2 = f"basins_country_{context.regions}.csv"
@@ -382,16 +452,12 @@ def add_sectoral_demands(context: "Context") -> dict[str, pd.DataFrame]:
         all_rates = pd.concat([all_rates_base, all_rates_sdg])
         save_path = package_data_path("water", "demands", "harmonized", context.regions)
         # save all the rates for reporting purposes
-        all_rates.to_csv(save_path / "all_rates_SSP2.csv", index=False)
+        all_rates.to_csv(save_path / f"all_rates_{context.ssp}.csv", index=False)
 
-    # urban water demand and return.
+    # urban water demand and return. Full withdrawal routes through urban_mw;
+    # connected/unconnected attribution is reconstructed at reporting time
+    # via ACT_t_d * connection_rate.
     urban_mw = urban_withdrawal_df.reset_index(drop=True)
-    urban_mw = urban_mw.merge(
-        urban_connection_rate_df.drop(columns=["variable", "time"]).rename(
-            columns={"value": "rate"}
-        )
-    )
-    urban_mw["value"] = (urban_mw["value"]) * urban_mw["rate"]
 
     dmd_df = make_df(
         "demand",
@@ -403,37 +469,8 @@ def add_sectoral_demands(context: "Context") -> dict[str, pd.DataFrame]:
         value=urban_mw["value"],
         unit="MCM/year",
     )
-    urban_dis = urban_withdrawal_df.reset_index(drop=True)
-    urban_dis = urban_dis.merge(
-        urban_connection_rate_df.drop(columns=["variable", "time"]).rename(
-            columns={"value": "rate"}
-        )
-    )
-    urban_dis["value"] = (urban_dis["value"]) * (1 - urban_dis["rate"])
-
-    dmd_df = pd.concat(
-        [
-            dmd_df,
-            make_df(
-                "demand",
-                node="B" + urban_dis["node"],
-                commodity="urban_disconnected",
-                level="final",
-                year=urban_dis["year"],
-                time=urban_dis["time"],
-                value=urban_dis["value"],
-                unit="MCM/year",
-            ),
-        ]
-    )
     # rural water demand and return
     rural_mw = rual_withdrawal_df.reset_index(drop=True)
-    rural_mw = rural_mw.merge(
-        rural_connection_rate_df.drop(columns=["variable", "time"]).rename(
-            columns={"value": "rate"}
-        )
-    )
-    rural_mw["value"] = (rural_mw["value"]) * rural_mw["rate"]
 
     dmd_df = pd.concat(
         [
@@ -446,30 +483,6 @@ def add_sectoral_demands(context: "Context") -> dict[str, pd.DataFrame]:
                 year=rural_mw["year"],
                 time=rural_mw["time"],
                 value=rural_mw["value"],
-                unit="MCM/year",
-            ),
-        ]
-    )
-
-    rural_dis = rual_withdrawal_df.reset_index(drop=True)
-    rural_dis = rural_dis.merge(
-        rural_connection_rate_df.drop(columns=["variable", "time"]).rename(
-            columns={"value": "rate"}
-        )
-    )
-    rural_dis["value"] = (rural_dis["value"]) * (1 - rural_dis["rate"])
-
-    dmd_df = pd.concat(
-        [
-            dmd_df,
-            make_df(
-                "demand",
-                node="B" + rural_dis["node"],
-                commodity="rural_disconnected",
-                level="final",
-                year=rural_dis["year"],
-                time=rural_dis["time"],
-                value=rural_dis["value"],
                 unit="MCM/year",
             ),
         ]
@@ -627,8 +640,6 @@ def add_sectoral_demands(context: "Context") -> dict[str, pd.DataFrame]:
         (h_act["commodity"] == "urban_mw"),
         (h_act["commodity"] == "industry_mw"),
         (h_act["commodity"] == "rural_mw"),
-        (h_act["commodity"] == "urban_disconnected"),
-        (h_act["commodity"] == "rural_disconnected"),
         (h_act["commodity"] == "urban_collected_wst"),
         (h_act["commodity"] == "rural_collected_wst"),
         (h_act["commodity"] == "urban_uncollected_wst"),
@@ -641,8 +652,6 @@ def add_sectoral_demands(context: "Context") -> dict[str, pd.DataFrame]:
         "urban_t_d",
         "industry_unconnected",
         "rural_t_d",
-        "urban_unconnected",
-        "rural_unconnected",
         "urban_sewerage",
         "rural_sewerage",
         "urban_untreated",
@@ -769,6 +778,7 @@ def read_water_availability(context: "Context") -> Sequence[pd.DataFrame]:
     """
 
     # Reference to the water configuration
+    cfg = Config.from_context(context)
     info = context["water build info"]
     # reading sample for assiging basins
     PATH = package_data_path(
@@ -777,30 +787,31 @@ def read_water_availability(context: "Context") -> Sequence[pd.DataFrame]:
     df_x = pd.read_csv(PATH)
 
     # Filter to only include valid basins
-    df_x = df_x[df_x["BCU_name"].isin(context.valid_basins)]
+    df_x = df_x[df_x["BCU_name"].isin(cfg.valid_basins)]
 
-    if "year" in context.time:
+    if "year" in cfg.time:
         # Adding freshwater supply constraints
         # Reading data, the data is spatially and temprally aggregated from GHMs
         path1 = package_data_path(
             "water",
             "availability",
-            f"qtot_5y_{context.RCP}_{context.REL}_{context.regions}.csv",
+            f"qtot_5y_{cfg.RCP}_{cfg.REL}_{context.regions}.csv",
         )
         # Read rcp 2.6 data
         df_sw = pd.read_csv(path1)
-        df_sw.drop(["Unnamed: 0"], axis=1, inplace=True)
+        df_sw.drop(["Unnamed: 0"], axis=1, inplace=True, errors="ignore")
+        df_sw = _keep_datetime_columns(df_sw)
 
         # Filter rows to valid basins using index positions from full list
         full_basin_df = pd.read_csv(PATH)
         valid_indices = full_basin_df[
-            full_basin_df["BCU_name"].isin(context.valid_basins)
+            full_basin_df["BCU_name"].isin(cfg.valid_basins)
         ].index
         df_sw = df_sw.iloc[valid_indices]  # Keep only rows for valid basins
         df_sw.reset_index(drop=True, inplace=True)
 
         df_sw.index = df_x["BCU_name"].index
-        df_sw = df_sw.stack().reset_index()
+        df_sw = _stack_or_empty(df_sw)
         df_sw.columns = pd.Index(["Region", "years", "value"])
         df_sw.fillna(0, inplace=True)
         df_sw.reset_index(drop=True, inplace=True)
@@ -817,19 +828,20 @@ def read_water_availability(context: "Context") -> Sequence[pd.DataFrame]:
         path1 = package_data_path(
             "water",
             "availability",
-            f"qr_5y_{context.RCP}_{context.REL}_{context.regions}.csv",
+            f"qr_5y_{cfg.RCP}_{cfg.REL}_{context.regions}.csv",
         )
 
         # Read groundwater data
         df_gw = pd.read_csv(path1)
-        df_gw.drop(["Unnamed: 0"], axis=1, inplace=True)
+        df_gw.drop(["Unnamed: 0"], axis=1, inplace=True, errors="ignore")
+        df_gw = _keep_datetime_columns(df_gw)
 
         # Filter to only include valid basins (same as df_sw)
         df_gw = df_gw.iloc[valid_indices]  # Use same valid_indices from above
         df_gw.reset_index(drop=True, inplace=True)
 
         df_gw.index = df_x["BCU_name"].index
-        df_gw = df_gw.stack().reset_index()
+        df_gw = _stack_or_empty(df_gw)
         df_gw.columns = pd.Index(["Region", "years", "value"])
         df_gw.fillna(0, inplace=True)
         df_gw.reset_index(drop=True, inplace=True)
@@ -847,21 +859,22 @@ def read_water_availability(context: "Context") -> Sequence[pd.DataFrame]:
         path1 = package_data_path(
             "water",
             "availability",
-            f"qtot_5y_m_{context.RCP}_{context.REL}_{context.regions}.csv",
+            f"qtot_5y_m_{cfg.RCP}_{cfg.REL}_{context.regions}.csv",
         )
         df_sw = pd.read_csv(path1)
-        df_sw.drop(["Unnamed: 0"], axis=1, inplace=True)
+        df_sw.drop(["Unnamed: 0"], axis=1, inplace=True, errors="ignore")
+        df_sw = _keep_datetime_columns(df_sw)
 
         # Filter rows to valid basins
         full_basin_df = pd.read_csv(PATH)
         valid_indices = full_basin_df[
-            full_basin_df["BCU_name"].isin(context.valid_basins)
+            full_basin_df["BCU_name"].isin(cfg.valid_basins)
         ].index
         df_sw = df_sw.iloc[valid_indices]
         df_sw.reset_index(drop=True, inplace=True)
 
         df_sw.index = df_x["BCU_name"].index
-        df_sw = df_sw.stack().reset_index()
+        df_sw = _stack_or_empty(df_sw)
         df_sw.columns = pd.Index(["Region", "years", "value"])
         df_sw.sort_values(["Region", "years", "value"], inplace=True)
         df_sw.fillna(0, inplace=True)
@@ -878,17 +891,18 @@ def read_water_availability(context: "Context") -> Sequence[pd.DataFrame]:
         path1 = package_data_path(
             "water",
             "availability",
-            f"qr_5y_m_{context.RCP}_{context.REL}_{context.regions}.csv",
+            f"qr_5y_m_{cfg.RCP}_{cfg.REL}_{context.regions}.csv",
         )
         df_gw = pd.read_csv(path1)
-        df_gw.drop(["Unnamed: 0"], axis=1, inplace=True)
+        df_gw.drop(["Unnamed: 0"], axis=1, inplace=True, errors="ignore")
+        df_gw = _keep_datetime_columns(df_gw)
 
         # Filter to only include valid basins (same as df_sw)
         df_gw = df_gw.iloc[valid_indices]  # Use same valid_indices from above
         df_gw.reset_index(drop=True, inplace=True)
 
         df_gw.index = df_x["BCU_name"].index
-        df_gw = df_gw.stack().reset_index()
+        df_gw = _stack_or_empty(df_gw)
         df_gw.columns = pd.Index(["Region", "years", "value"])
         df_gw.sort_values(["Region", "years", "value"], inplace=True)
         df_gw.fillna(0, inplace=True)

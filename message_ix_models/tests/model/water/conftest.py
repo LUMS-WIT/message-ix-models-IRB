@@ -6,6 +6,7 @@ from message_ix import Scenario
 
 from message_ix_models import ScenarioInfo
 from message_ix_models.model.structure import get_codes
+from message_ix_models.model.water.config import Config
 from message_ix_models.util import package_data_path
 
 REGION_CONFIG = {
@@ -26,6 +27,21 @@ def water_params(region, *, reduced_basin=False, **extra):
         base.update(reduced_basin=True, basin_selection="first_k", num_basins=2)
     base.update(extra)
     return base
+
+
+class FakeContext(dict):
+    """Minimal stand-in for :class:`.Context`, without a platform or scenario.
+
+    Keyword arguments that are fields of :class:`.water.Config` are set there; others are
+    attributes of the context.
+    """
+
+    def __init__(self, **kwargs):
+        super().__init__()
+        cfg = Config.from_context(self)  # type: ignore [arg-type]
+        for name, value in kwargs.items():
+            is_field = name in Config.__dataclass_fields__
+            setattr(cfg if is_field else self, name, value)
 
 
 def setup_valid_basins(context, regions="R12"):
@@ -52,7 +68,7 @@ def setup_valid_basins(context, regions="R12"):
     df_filtered = filter_basins_by_region(df_basins, context)
 
     # Set valid_basins as set of basin names
-    context.valid_basins = set(df_filtered["BCU_name"].astype(str))
+    Config.from_context(context).valid_basins = set(df_filtered["BCU_name"].astype(str))
 
     return context
 
@@ -70,29 +86,31 @@ def water_context(test_context, request):
 
     # Apply defaults
     test_context.regions = params.get("regions", "R11")
-    test_context.type_reg = params.get("type_reg", "global")
-    test_context.time = params.get("time", "year")
-    test_context.nexus_set = params.get("nexus_set", "nexus")
+    cfg = Config.from_context(test_context)
+    cfg.type_reg = params.get("type_reg", "global")
+    cfg.time = params.get("time", "year")
+    cfg.nexus_set = params.get("nexus_set", "nexus")
 
     # Optional attributes
     for attr in [
         "RCP",
         "REL",
         "SDG",
-        "ssp",
         "reduced_basin",
         "basin_selection",
         "num_basins",
         "filter_list",
     ]:
         if attr in params:
-            setattr(test_context, attr, params[attr])
+            setattr(cfg, attr, params[attr])
+    if "ssp" in params:
+        test_context.ssp = params["ssp"]
 
     # Node mapping for country models
-    if test_context.type_reg == "country":
+    if cfg.type_reg == "country":
         nodes = get_codes(f"node/{test_context.regions}")
         nodes = list(map(str, nodes[nodes.index("World")].child))
-        test_context.map_ISO_c = {test_context.regions: nodes[0]}
+        cfg.map_ISO_c = {test_context.regions: nodes[0]}
 
     # Set up valid_basins for basin filtering
     setup_valid_basins(test_context, regions=test_context.regions)
@@ -169,6 +187,20 @@ def assert_message_params():
                 times = df["time"].unique()
                 bad = [t for t in times if isinstance(t, str) and len(t) == 1]
                 assert not bad, f"{key}: invalid time values {bad}"
+
+            # node_* columns not corrupted the same way: a bare Python str
+            # passed to broadcast(**kwargs) (instead of make_df(), or
+            # wrapped in a list) is itself iterable, so broadcast() silently
+            # explodes e.g. "BX|TEST" into one row per character ("B", "X",
+            # "|", ...) instead of raising. Caught for real in network.py's
+            # technical_lifetime/inv_cost/etc. via a solve-level check --
+            # this generic guard is cheap enough to run for every water
+            # data function, not just that one.
+            node_cols = [c for c in df.columns if c == "node" or c.startswith("node_")]
+            for col in node_cols:
+                values = df[col].dropna().unique()
+                bad = [v for v in values if isinstance(v, str) and len(v) == 1]
+                assert not bad, f"{key}: exploded {col} values {bad}"
 
             # year_vtg <= year_act
             if "year_vtg" in df.columns and "year_act" in df.columns:

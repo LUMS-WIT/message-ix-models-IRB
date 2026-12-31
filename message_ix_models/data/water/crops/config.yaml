@@ -1,0 +1,245 @@
+# Archetype/constant configuration for the crop/rainfed/irrigation technology
+# port from the legacy R+GAMS "indus_ix" model
+# (NEST/MESSAGEix/basin_msggdx_technologies.r, ~line 12540-13020).
+#
+# Per-basin, per-crop, per-technology data lives in the CSVs alongside this
+# file (built by pre_processing/build_crop_data_IRB.py); this file holds only
+# the constants and static archetypes the R model hardcodes directly in
+# basin_msggdx_load_inputs.r / basin_msggdx_technologies.r.
+
+# The 9 crops modeled -- confirmed identical across crop_input_data.csv and
+# crop_irrigation_water_calibrated.csv. Static here (not derived from the
+# CSV at import time) so a schema drift in the raw data fails loudly via the
+# assertion in build_crop_data_IRB.py rather than silently changing which
+# technologies exist between runs.
+crops:
+  - cotton
+  - fodder
+  - fruit
+  - maize
+  - pulses
+  - rice
+  - sugarcane
+  - vegetables
+  - wheat
+
+# The 7 irrigation methods (irr_tech_data.csv's `irr_tech` column). Only
+# `irr_flood` gets a historical-capacity bound from crop_irr_land_2015 in
+# the R model (`grepl('irr_flood_', irr_tech_name)`); everyone else gets
+# none. See irrigation_tech.py's module docstring ("Multi-vintage +
+# relation infeasibility") for why this matters here beyond fidelity: only
+# the historically-seeded method can ever have nonzero capacity at all in
+# this port (new capacity cannot be built from a zero base -- a real
+# message_ix behavior, not a bug in this module), so in practice only
+# irr_flood_<crop> technologies ever show real activity.
+irrigation_methods:
+  irr_drip:
+    historical_capacity: false
+  irr_flood:
+    historical_capacity: true
+  irr_sprinkler:
+    historical_capacity: false
+  irr_canal_lining_flood:
+    historical_capacity: false
+  irr_smart:
+    historical_capacity: false
+  irr_drip_smart:
+    historical_capacity: false
+  irr_sprinkler_smart:
+    historical_capacity: false
+
+# Field-level water-loss constants (R model: field_efficiency = 0.85,
+# water_course_efficiency = 0.55 -- "assuming all irrigation is basically
+# flood irrigation based on discussions with stakeholders", aligned with
+# Wu et al. 2013 World Bank figure 5.4). Applied as:
+#   withdrawal = crop_water_requirement / (water_efficiency * field_efficiency_conv)
+field_efficiency: 0.85
+water_course_efficiency: 0.55
+# = field_efficiency * water_course_efficiency, precomputed for convenience.
+# Used only with the irrigation source layer off: with it on, the diversion
+# technologies carry the conveyance loss and the method's water_efficiency
+# is the field loss (see crops/irrigation_source.py).
+field_efficiency_conv: 0.4675
+
+# Scale the historical irrigation-withdrawal floor (hist_irr_withdrawal_<basin>)
+# by the population/GDP demand-growth index (irrigation_demand_growth_IRB.csv).
+# false: the floor stays at the observed historical sw+gw withdrawals in every
+# year. true: it grows with the index (Pakistan x1.47 by 2030, x2.49 by 2050).
+irrigation_floor_growth: false
+
+# Observed irrigation withdrawals the historical floor is scaled to, per
+# country (MCM/yr). historical_irrigation_withdrawals_IRB.csv is modelled in
+# the R model (crop water requirement x 2010 irrigated area / efficiencies,
+# crop_yields.r ~line 805) and comes out at ~70% of observed for Pakistan
+# (98.3 sw + 37.6 gw = 136 km3), because the irrigated area is ~11 Mha
+# against ~18 Mha. Each basin's sw / gw value is scaled by the country's
+# target / file total, keeping the split between basins and months.
+# Pakistan: Cheema et al. (2014), the source the R model cites: 181-189 km3
+# of irrigation supplies in the Indus Basin, 122 km3 canal + 67 km3
+# groundwater (farm gate). Countries not listed keep the file values.
+# null: no scaling. Overridable per run: --set nexus.context.irrigation_floor_target=...
+# Keyed by basin code (a mapping keyed directly by country is also accepted and
+# applies to every code). IRBP (decision D2, 2026-12-12): Pakistan only;
+# sw = IRSA canal-head withdrawals, 10-year mean; gw = 55 km3 national.
+irrigation_floor_target:
+  IRB:
+    PAKISTAN: {irrigation_sw_diversion: 122000, irrigation_gw_diversion: 67000}
+  IRBP:
+    PAKISTAN: {irrigation_sw_diversion: 116734, irrigation_gw_diversion: 55000}
+
+# Split of the canal (sw) floor between provinces; the total stays as above.
+# Published canal head withdrawals, PBS Table 7 (WAPDA Water Management
+# Directorate), mean 2015-16..2021-22 without 2020-21 (Sindh misprinted):
+# PB 59.7, SD 54.3, KP 9.3, BA 3.6 km3/yr. This table counts KP's civil and
+# upper canals, as the KP nodes do; the IRSA table (KP ~1.4 MAF) does not.
+# Without it the satellite map (Cheema et al.) sets the split: KP 54 % too low,
+# BA 46 % too high. {} : old behaviour (2026-12-30).
+canal_floor_province_shares:
+  IRBP: {PB: 0.4701, SD: 0.4280, KP: 0.0735, BA: 0.0283}
+
+# SSP the food demand (crop_food_demand_<code>.csv) is built for. The source
+# table (indus_demands_new.csv) only has SSP2 crop demand, so a run with another
+# nexus.ssp stops at the SSP check (project/multisector_pak/workflow.py).
+food_demand_ssp: SSP2
+
+# Annual crop yield = GAEZ yield (crop_input_data *_yield) x the sum of the
+# crop coefficients over the growing months (crop_tech_data crop_coef > 0).
+# This is what the R model's monthly output adds up to: yield x ccf in each
+# growing month, summed to the annual <crop>_yield demand
+# (basin_msggdx_technologies.r, ~line 12575 and 12815). The food demand
+# (indus_demands_new.csv) is calibrated to it. false: GAEZ yield unscaled.
+annual_yield_from_crop_coef: true
+
+# Base-year yield correction, multiplies irrigated and rainfed yields of every
+# node; constant over time. Published / model national mean yield, Agricultural
+# Statistics of Pakistan 2023-24 (2019-20..2021-22) against run
+# LTS_nexus_IRBP_fix47_IRBP v2, 2025: wheat 2928/3745, maize 5888/3814,
+# sugarcane 68119/54341 kg/ha. {} : old behaviour (2026-12-30).
+crop_yield_calibration:
+  IRBP: {wheat: 0.782, maize: 1.544, sugarcane: 1.254}
+
+# Cropland limit (R model: crop_land is a full balance at level 'area' equal
+# to land_availability_map.csv x 1.2, with fallow_crop taking the rest;
+# basin_msggdx_load_inputs.r ~line 108 and 335). Here: in every calendar
+# month, the area of all crops growing that month <= land_limit_factor x
+# land_availability_IRB.csv (crop_land_<basin>_m<month> relations).
+# null: no cropland limit. A number applies to every basin code; a mapping is
+# keyed by basin code. IRBP: 1.0, because land_availability_IRBP.csv already is
+# the physical cultivated land, max(GAEZ cultivated, peak-month crop area), and
+# 1.2 let 20 % more land be cropped in a month than exists (2026-12-27).
+# IRB keeps the R model's 1.2. Override for one run: context.land_limit_factor.
+land_limit_factor: {IRB: 1.2, IRBP: 1.0}
+
+# Multiplier on the crop irrigation water per hectare (crop_irrigation_water_*),
+# a base-year calibration for deficit irrigation. The Indus system is supply-
+# based: farms get less than the full crop water requirement, and the yields in
+# crop_input_data are the observed ones obtained with that supply. IRBP: 0.72,
+# calibrated to observed 2025 withdrawals (IRSA canal 116.7 + groundwater 55 =
+# 171.7 km3/yr): 0.82 (= 171.7 / 209.0 at full requirement, run
+# LTS_nexus_IRBP_fix_IRBP v1) still gave 193.7 km3/yr in v2, so 0.82 x
+# 171.7 / 193.7 ~ 0.72; v3 gives 179.4 km3/yr (+4.5 %), 2026-12-27/28.
+# IRB: 1 (unchanged).
+# Override for one run: context.irrigation_water_factor.
+irrigation_water_factor: {IRB: 1.0, IRBP: 0.72}
+
+# On-farm machinery energy intensity (R model: Rao et al. 2018 average).
+# NOT currently wired into any technology -- dropped from scope (see
+# crops/land.py module docstring) since nothing in this model produces or
+# consumes a matching commodity; kept here only as the source constant in
+# case that decision is revisited.
+machinery_ei_kwh_per_kg: 0.13
+
+# Whether crop_<crop> technologies get a real emission_factor, from Phase
+# 4's province->basin area-weighted fertilizer emissions
+# (build_fertilizer_weights_IRB.py -> emission_factor_IRB.csv), or omit the
+# parameter entirely (honest -- zero emissions tracked -- rather than a
+# fabricated placeholder value).
+emission_factor_enabled: true
+
+# The emission category used for crop_<crop>'s emission_factor. Not one of
+# the base model's individual-species emission codes (CO2/CH4/N2O/...,
+# see data/emission.yaml) -- the source data
+# (fertilizer_emissions.csv) already reports a single combined
+# CO2-equivalent figure (JEC E3-database GWPs), so this is registered as
+# its own new emission/type_emission/cat_emission trio in build.py, the
+# same pattern the water module already uses for its own
+# "fresh_return"/"water_consumption" emission category (see set.yaml).
+emission_category: CO2eq
+type_emission: crop_fertilizer_ghg
+
+# 100-year GWPs for converting pollutants to CO2eq (IPCC AR5), R model:
+# basin_msggdx_load_inputs.r ~line 56-65. Only CH4/CO2 are relevant to the
+# crop emission_factor (fertilizer N2O/CH4 + residue CH4); kept complete for
+# fidelity with the source.
+gwp:
+  BCA: 460
+  CH4: 28
+  CO: 0
+  N2O: 265
+  NH3: 0
+  NOx: 0
+  OCA: -69
+  SO2: 0
+  VOC: 0
+  CO2: 1
+
+# Default IPCC CH4 emission factor for rice specifically (R model:
+# crop_ch4 = 1300, metric tons per Mha per day) -- rice paddies are a
+# distinct CH4 source not covered by the fertilizer-emissions table.
+rice_ch4_emission_factor: 1300
+
+# Crop residue yield / bioenergy conversion data (R model:
+# basin_msggdx_load_inputs.r ~line 427, Lal 2004; basin_msggdx_technologies.r
+# ~line 12554 adds fruit/vegetables as zero-residue crops). kt residue per
+# Mha; ethanol_ratio and var_eth_cost are null for crops with no liquid
+# biofuel pathway.
+residue_data:
+  cotton:     {res_yield: 6700,  liquid: false, ethanol_ratio: null,  var_eth_cost: null}
+  fodder:     {res_yield: 8400,  liquid: true,  ethanol_ratio: 0.67,  var_eth_cost: 0.316}
+  pulses:     {res_yield: 6480,  liquid: false, ethanol_ratio: null,  var_eth_cost: null}
+  rice:       {res_yield: 6700,  liquid: true,  ethanol_ratio: 0.70,  var_eth_cost: 0.410}
+  sugarcane:  {res_yield: 5600,  liquid: true,  ethanol_ratio: 0.153, var_eth_cost: 0.291}
+  wheat:      {res_yield: 5000,  liquid: true,  ethanol_ratio: 0.67,  var_eth_cost: 0.621}
+  maize:      {res_yield: 10100, liquid: true,  ethanol_ratio: 0.67,  var_eth_cost: 0.43}
+  fruit:      {res_yield: 0,     liquid: false, ethanol_ratio: null,  var_eth_cost: null}
+  vegetables: {res_yield: 0,     liquid: false, ethanol_ratio: null,  var_eth_cost: null}
+
+# Technical lifetime for crop_<crop> and rainfed_<crop> technologies.
+#
+# The R model uses lft = 1 (annual/rotational -- a fresh land-allocation
+# decision every single year, matching real crop-planting choice). That
+# value is NOT used here, and this is a real, confirmed, deliberate
+# departure from the R model, not a stylistic simplification:
+#
+# A lft=1 (same-year-only) technology can *only* get capacity from
+# historical_new_capacity registered at year_vtg == that same year -- but
+# historical_new_capacity is only meaningful for a genuine pre-model year
+# (year_vtg < firstmodelyear). With lft=1, no such year is ever reachable,
+# so historical_new_capacity silently produces zero usable capacity, and
+# crop_<crop> (and therefore everything downstream -- rainfed_<crop>,
+# irr_<method>_<crop>, all of which consume crop_<crop>'s land output)
+# is permanently inert. Confirmed for real: every crop_<crop> technology
+# showed exactly 0 activity in every real-scenario check, in all 216
+# (node, year) combinations, despite historical_new_capacity being
+# correctly generated from real 2015 land data -- the capacity was there
+# in the *parameter*, but never reachable by any valid (vintage, active
+# year) pair in the *model*. (New capacity also cannot be built from a
+# zero base in this environment regardless of bound/dynamic-constraint
+# settings -- confirmed separately during the irr_<method>_<crop> fix in
+# irrigation_tech.py -- so there is no other route to nonzero capacity.)
+#
+# Fix: a real, long lifetime (matching the successful irr_flood fix in
+# irrigation_tech.py) so the single real historical seed year persists
+# across the entire model horizon. Real tradeoff: land committed to a
+# crop no longer represents a fresh annual choice, but a persistent
+# allocation carried forward from the 2015 baseline -- a fidelity loss
+# versus the R model's annual re-optimization, accepted because the
+# alternative is zero activity at all, always.
+crop_technical_lifetime: 50
+
+# rainfed_<crop> only. It has no inv_cost/fix_cost, so MESSAGE gives it no
+# capacity variable (CAP_NEW = 0 in every solve; activity is not capacity-
+# limited) and the vintage only multiplies the ACT rows. 10 y keeps at most two
+# vintages per model year (10 = the longest period, 2060-2070) and leaves the
+# solution unchanged. Remove the key to fall back to crop_technical_lifetime.
+rainfed_technical_lifetime: 10

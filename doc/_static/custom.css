@@ -90,3 +90,9 @@ IIASA secondary colours + two-stage gradient to white
 .underline {
   text-decoration: underline;
 }
+
+/* Wrap long text in table cells instead of cutting it off */
+.wy-table-responsive table td,
+.wy-table-responsive table th {
+  white-space: normal !important;
+}

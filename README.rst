@@ -2,6 +2,11 @@ Tools for MESSAGEix-GLOBIOM models
 **********************************
 |pypi| |rtd| |gha| |codecov|
 
+**Models of Pakistan and the Indus basin.**
+This repository of the Centre for Water Informatics and Technology (WIT) at LUMS is a fork of `iiasa/message-ix-models <https://github.com/iiasa/message-ix-models>`_.
+It adds MESSAGEix-Pakistan, a national energy model, and NEST-Indus, which adds water and land.
+Start with the `user guide <https://lums-wit.github.io/message-ix-models-IRB/pakistan/index.html>`_.
+
 ``message_ix_models`` provides tools for research using the MESSAGEix-GLOBIOM family of models.
 These models are built in the `MESSAGEix framework <https://docs.messageix.org>`_ and on the `ix modeling platform (ixmp) <https://docs.messageix.org/ixmp/>`_.
 

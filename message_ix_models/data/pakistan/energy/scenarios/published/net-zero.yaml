@@ -1,0 +1,12 @@
+# Published with message_ix 3.9.0. Newer versions find no solution: see --model-dir
+id: net-zero
+title: Net Zero (NZ)
+sector_emissions: true  # needed for the limits on CO2 by sector
+parameters:
+  # Total greenhouse gases, total CO2, and CO2 by sector
+  bound_emission: net-zero_bound_emission.csv
+  # Largest share of electricity in transport; 0.7 in the base
+  share_commodity_up:
+    where: {shares: UE_transport_electric, year_act: [2030, 2035, 2040, 2045, 2050, 2055, 2060, 2070]}
+    value: 0.9
+consistency: null

@@ -10,7 +10,14 @@ from message_ix_models.model import build
 from message_ix_models.model.structure import get_codes
 from message_ix_models.util import broadcast, package_data_path
 
-from .utils import filter_basins_by_region, read_config
+from .config import Config
+from .utils import (
+    basin_mode,
+    filter_basins_by_region,
+    is_basin_node_set,
+    parent_region_node,
+    read_config,
+)
 
 log = logging.getLogger(__name__)
 
@@ -184,13 +191,9 @@ def cat_tec_cooling_calib(
             - 'tec': Name of the cooling technology.
         - regions_df: A list of unique region nodes from the scenario.
     """
-    FILE1 = (
-        "cooltech_cost_and_shares_"
-        + (f"ssp_msg_{context.regions}" if context.type_reg == "global" else "country")
-        + ".csv"
-    )
-    path1 = package_data_path("water", "ppl_cooling_tech", FILE1)
-    cool_df = pd.read_csv(path1)
+    from .utils import read_cooling_cost_shares
+
+    cool_df = read_cooling_cost_shares(context)
 
     # Extract region nodes
     # read columns that start with "mix_" from cool_df
@@ -288,7 +291,9 @@ def get_spec(context: Context) -> Mapping[str, ScenarioInfo]:
         # Elements to add
         add.set[set_name].extend(config.get("add", []))
 
-    if context.nexus_set == "nexus":
+    cfg = Config.from_context(context)
+
+    if cfg.nexus_set == "nexus":
         # Merge technology.yaml with set.yaml
         context["water set"]["nexus"]["technology"]["add"] = context[
             "water technology"
@@ -309,9 +314,188 @@ def get_spec(context: Context) -> Mapping[str, ScenarioInfo]:
         nodes = list(map(str, n_codes[n_codes.index(Code(id="World"))].child))
         require.set["node"].extend(nodes)
 
+        # Inter-basin network technologies (water transfer + electricity
+        # transmission) are generated dynamically from
+        # basin_links_<regions>.csv rather than statically enumerated in
+        # technology.yaml like other nexus technologies, so their names are
+        # registered here instead of via context["water technology"]["nexus"].
+        from .data.network import network_technology_names
+
+        network_techs = network_technology_names(context)
+        if network_techs:
+            add.set["technology"].extend(network_techs)
+            add.set["type_tec"].append("water_network")
+            add.set["cat_tec"].extend([["water_network", t] for t in network_techs])
+
+        # Crop/rainfed/irrigation technologies (real-data port of the
+        # legacy R model's crop submodel) are likewise data-driven (one
+        # technology per crop found in the real crop data, not statically
+        # enumerable in technology.yaml), and introduce genuinely new
+        # commodities/levels the rest of the water module doesn't already
+        # have -- registered dynamically here for the same reason as the
+        # network technologies above.
+        from .data.crops.common import CONFIG as _crops_config
+        from .data.crops.land import crop_commodity_names, crop_technology_names
+        from .data.crops.rainfed import rainfed_commodity_names, rainfed_technology_names
+
+        crop_techs = crop_technology_names(context)
+        if crop_techs:
+            add.set["technology"].extend(crop_techs)
+            add.set["type_tec"].append("water_crops")
+            add.set["cat_tec"].extend([["water_crops", t] for t in crop_techs])
+            add.set["commodity"].extend(crop_commodity_names())
+            add.set["level"].append("crop")
+            # Phase 4: crop_<crop>'s real fertilizer emission_factor uses a
+            # new combined-GWP emission category, not one of the base
+            # model's individual-species codes -- same pattern the water
+            # module already uses for its own "fresh_return" category
+            # above. See land.py's module docstring.
+            if _crops_config.get("emission_factor_enabled", False):
+                add.set["emission"].append(_crops_config["emission_category"])
+                add.set["type_emission"].append(_crops_config["type_emission"])
+                add.set["cat_emission"].append(
+                    [_crops_config["type_emission"], _crops_config["emission_category"]]
+                )
+                # land.py writes the factor in MtCO2eq/Mha (was tCO2eq).
+                add.set["unit"].append("MtCO2eq")
+
+        rainfed_techs = rainfed_technology_names(context)
+        if rainfed_techs:
+            add.set["technology"].extend(rainfed_techs)
+            add.set["type_tec"].append("water_crops")
+            add.set["cat_tec"].extend([["water_crops", t] for t in rainfed_techs])
+            add.set["commodity"].extend(rainfed_commodity_names())
+            add.set["level"].extend(["area", "crop_yield"])
+
+        from .data.crops.irrigation_tech import (
+            irrigation_commodity_names,
+            irrigation_relation_names,
+            irrigation_technology_names,
+        )
+
+        irrigation_techs = irrigation_technology_names(context)
+        if irrigation_techs:
+            add.set["technology"].extend(irrigation_techs)
+            add.set["type_tec"].append("water_crops")
+            add.set["cat_tec"].extend([["water_crops", t] for t in irrigation_techs])
+            add.set["commodity"].extend(irrigation_commodity_names())
+            add.set["level"].extend(["area", "crop_yield"])
+            # The historical-withdrawal demand-pull relation (see
+            # irrigation_tech.py module docstring) -- one per basin.
+            add.set["relation"].extend(irrigation_relation_names(context))
+            # Per-node groundwater floor (decision D2; on for IRBP by default).
+            from .data.crops.irrigation_source import (
+                gw_floor_relation_names,
+                sw_floor_relation_names,
+            )
+
+            add.set["relation"].extend(gw_floor_relation_names(context))
+            # Per-node canal floor (on for IRBP by default, 2026-12-27).
+            add.set["relation"].extend(sw_floor_relation_names(context))
+            # Cropland limit per basin and month (R model's crop_land
+            # balance) -- see crops/land_limit.py.
+            from .data.crops.land_limit import land_limit_relation_names
+
+            add.set["relation"].extend(land_limit_relation_names(context))
+
+        # food_import_<crop>: the backstop that keeps add_crop_demand()'s
+        # hard demand from being able to break the solve outright -- see
+        # food_demand.py's module docstring ("a backstop, not an optional
+        # extra"). Registered whenever the crop technologies above are
+        # (same basins-with-crop-data gate), not conditioned on them
+        # specifically since food_demand.py has its own independent guard.
+        from .data.crops.food_demand import food_import_technology_names
+
+        food_import_techs = food_import_technology_names(context)
+        if food_import_techs:
+            add.set["technology"].extend(food_import_techs)
+            add.set["type_tec"].append("water_crops")
+            add.set["cat_tec"].extend([["water_crops", t] for t in food_import_techs])
+            # food_demand.py's var_cost uses "USD/kt" -- unlike the other
+            # cost units this module relies on (USD/Mha, USD/MCM, ...),
+            # nothing else in the base model or the rest of the water build
+            # ever registers this one on the Platform, so a real build fails
+            # with "The unit 'USD/kt' does not exist in the database!" the
+            # first time add_par_data() tries to commit var_cost. Registering
+            # it here (apply_spec() adds every spec["add"].set["unit"] entry
+            # to the Platform before calling the data callback, see
+            # model/build.py's apply_spec()) is the same mechanism already
+            # used for every other new set element this module introduces --
+            # not a one-off mp.add_unit() workaround.
+            add.set["unit"].append("USD/kt")
+
+        # bottom_up_crop_water_<basin>: OPT-IN (context.bottom_up_water_demand_enabled,
+        # default False -- a no-op for every existing build) third water-
+        # demand relation, alongside (not replacing) the historical-
+        # withdrawal floor above -- see
+        # crops/bottom_up_water_demand.py's module docstring.
+        from .data.crops.bottom_up_water_demand import bottom_up_relation_names
+
+        bottom_up_relations = bottom_up_relation_names(context)
+        if bottom_up_relations:
+            add.set["relation"].extend(bottom_up_relations)
+
+        # Irrigation sw/gw diversion layer: ON by default (context.irrigation_source_layer)
+        # -- see crops/irrigation_source.py's module docstring.
+        from .data.crops.irrigation_source import (
+            FOSSIL_MODE,
+            IRRIGATION_WATER,
+            irrigation_source_commodity_names,
+            irrigation_source_level_names,
+            irrigation_source_technology_names,
+        )
+
+        source_techs = irrigation_source_technology_names(context)
+        if source_techs:
+            add.set["technology"].extend(source_techs)
+            add.set["type_tec"].append("water_crops")
+            add.set["cat_tec"].extend([["water_crops", t] for t in source_techs])
+            add.set["commodity"].extend(irrigation_source_commodity_names())
+            add.set["level"].extend(irrigation_source_level_names())
+            add.set["mode"].append(FOSSIL_MODE)
+            add.set["unit"].append("USD/MCM")
+            # Diverted water must be used by crop irrigation (supply == use),
+            # so the withdrawal floor cannot be met by diverting and dumping.
+            add.set["balance_equality"].append(list(IRRIGATION_WATER))
+
+        # Fossil groundwater accounting (ON by default, context.fossil_gw_accounting) / limit
+        # (context.fossil_gw_limit) -- see fossil_groundwater.py.
+        from .data import fossil_groundwater as _fgw
+
+        fossil_techs = _fgw.fossil_gw_technology_names(context)
+        if fossil_techs:
+            add.set["emission"].append(_fgw.EMISSION)
+            add.set["type_emission"].append(_fgw.TYPE_EMISSION)
+            add.set["cat_emission"].append([_fgw.TYPE_EMISSION, _fgw.EMISSION])
+            add.set["type_tec"].append(_fgw.TYPE_TEC)
+            add.set["cat_tec"].extend([[_fgw.TYPE_TEC, t] for t in fossil_techs])
+            for type_year in _fgw.fossil_gw_type_years(context):
+                add.set["type_year"].append(type_year)
+                add.set["cat_year"].append([type_year, int(type_year)])
+
+        # Costed electricity supply at the non-Pakistani region nodes (ON by
+        # default, context.external_electricity) -- see external_electricity.py.
+        from .data.external_electricity import external_electricity_technology_names
+
+        ext_elec_techs = external_electricity_technology_names(context)
+        if ext_elec_techs:
+            add.set["technology"].extend(ext_elec_techs)
+            add.set["unit"].append("USD/GWa")
+
+        # Reservoir/dam storage technologies (real-data port of the legacy
+        # R model's storage_capacity.r, using MESSAGEix's native storage
+        # formulation) -- data-driven per basin like the network/crop
+        # technologies above, so registered dynamically here rather than
+        # statically enumerated in technology.yaml.
+        from .data.storage import get_spec_storage
+
+        storage_spec = get_spec_storage(context)
+        for set_name, elements in storage_spec["add"].set.items():
+            add.set[set_name].extend(elements)
+
         # Share commodity for groundwater
         results = {}
-        df_node = context.all_nodes
+        df_node = cfg.all_nodes
         n = len(df_node.values)
 
         d = {
@@ -540,8 +724,6 @@ def map_basin(context: Context) -> Mapping[str, ScenarioInfo]:
     water sector regions for the nexus module.
     The nomenclature for basin names is <basin_id>|<MESSAGEregion> such as R1|AFR
     """
-    context = read_config()
-
     add = ScenarioInfo()
 
     require = ScenarioInfo()
@@ -550,6 +732,7 @@ def map_basin(context: Context) -> Mapping[str, ScenarioInfo]:
 
     # define an empty dictionary
     results = {}
+    cfg = Config.from_context(context)
     # read csv file for basin names and region mapping
     # reading basin_delineation
     FILE = f"basins_by_region_simpl_{context.regions}.csv"
@@ -560,62 +743,144 @@ def map_basin(context: Context) -> Mapping[str, ScenarioInfo]:
     # Apply basin filter to reduce number of basins per region
     df = filter_basins_by_region(df, context)
 
-    # Assigning proper nomenclature
+    # Keep the full BCU_name (basin id + region) so that basins within the
+    # same region get distinct mode identifiers. Splitting on "|" and taking
+    # only the region suffix collapses e.g. "12|PAKISTAN" and "13|PAKISTAN"
+    # onto the identical mode "MPAKISTAN", which silently merges every
+    # basin in a multi-basin region into one technology/mode and breaks
+    # share_mode_up (SHARE_CONSTRAINT_MODE_UP reduces to ACT <= share*ACT,
+    # infeasible for any share < 1 once there is only one mode).
     df["node"] = "B" + df["BCU_name"].astype(str)
-    df["mode"] = "M" + df["BCU_name"].astype(str)
-    df["region"] = (
-        context.map_ISO_c[context.regions]
-        if context.type_reg == "country"
-        else f"{context.regions}_" + df["REGION"].astype(str)
-    )
+    df["mode"] = basin_mode(df["BCU_name"], context)
 
     results["node"] = df["node"]
     results["mode"] = df["mode"]
+
+    # Translate CSV REGION names to MESSAGEix node IDs where they differ.
+    # IRB.yaml uses R12_PAK (not PAKISTAN) as the Pakistan region node,
+    # so the CSV value "PAKISTAN" must be mapped before building map_node.
+    df["node_parent_region"] = parent_region_node(df["REGION"], context)
+
     # map nodes as per dimensions
-    df1 = pd.DataFrame({"node_parent": df["region"], "node": df["node"]})
+    df1 = pd.DataFrame({"node_parent": df["node_parent_region"], "node": df["node"]})
     df2 = pd.DataFrame({"node_parent": df["node"], "node": df["node"]})
-    frame = [df1, df2]
-    df_node = pd.concat(frame)
+
+    df_node = pd.concat([df1, df2], ignore_index=True)
     nodes = df_node.values.tolist()
 
     results["map_node"] = nodes
+    for set_name, config in results.items():
+        add.set[set_name].extend(config)
 
-    context.all_nodes = df["node"]
+    # Add region nodes — must match the node/IRB codelist children of World
+    # so that get_spec()'s require check passes
+    parent_nodes = df["node_parent_region"].unique().tolist()
+    add.set["node"].extend(parent_nodes)
+
+    cfg.all_nodes = df["node"]
     # Store the filtered basin names for use in other functions
-    context.valid_basins = set(df["BCU_name"].astype(str))
+    cfg.valid_basins = set(df["BCU_name"].astype(str))
 
     for set_name, config in results.items():
         # Sets to add
         add.set[set_name].extend(config)
 
+
     return dict(require=require, remove=remove, add=add)
 
 
 def main(context: Context, scenario, **options):
-    """Set up MESSAGEix-Nexus on `scenario`.
-
-    See also
-    --------
-    add_data
-    apply_spec
-    get_spec
-    """
+    """Set up MESSAGEix-Nexus on `scenario`."""
     from .data import add_data
 
     log.info("Set up MESSAGEix-Nexus")
 
-    if context.nexus_set == "nexus":
-        # Add water balance
-        spec = map_basin(context)
+    # =========================
+    # 1. Basin structure (OK)
+    # =========================
+    if Config.from_context(context).nexus_set == "nexus":
+        try:
+            spec = map_basin(context)
+            build.apply_spec(scenario, spec, **options)
+        except Exception as e:
+            raise RuntimeError(
+                f"Water build failed during map_basin/apply_spec in "
+                f"message_ix_models.model.water.build: {type(e).__name__}: {e}"
+            ) from e
 
-        # Apply the structural changes AND add the data
-        build.apply_spec(scenario, spec, **options)
+    # =========================
+    # 2. Core water structure
+    # =========================
+    try:
+        spec1 = get_spec(context)
+    except Exception as e:
+        raise RuntimeError(
+            f"Water build failed during get_spec in "
+            f"message_ix_models.model.water.build: {type(e).__name__}: {e}"
+        ) from e
+    if is_basin_node_set(context):
+        # Existing regions use the specification as is: the name mapping below turns
+        # e.g. "bio_hpl__air" in the "remove" set into its parent "bio_hpl".
+        scenario.check_out()
+        # 🔥 STEP 1: Collect ALL technologies from spec1 (raw)
+        all_techs = set()
 
-    # Core water structure
-    spec1 = get_spec(context)
+        for section in ["add", "require", "remove"]:
+            if "technology" in spec1[section].set:
+                all_techs.update(spec1[section].set["technology"])
 
-    # Apply the structural changes AND add the data
-    build.apply_spec(scenario, spec1, partial(add_data, context=context), **options)
+            for df in spec1[section].par.values():
+                if hasattr(df, "columns") and "technology" in df.columns:
+                    all_techs.update(df["technology"].astype(str).unique())
+
+        # 🔥 STEP 2: Register them in scenario BEFORE apply_spec
+        existing = set(scenario.set("technology"))
+
+        for tech in all_techs:
+            if tech not in existing:
+                scenario.add_set("technology", tech)
+
+        # 🔥 STEP 3: CLEAN + MAP technologies
+        def clean_spec_technologies(spec):
+
+            def map_tech(t):
+                return str(t).split("__")[0]
+
+            # --- CLEAN SETS ---
+            for section in ["add", "require", "remove"]:
+                if "technology" in spec[section].set:
+                    spec[section].set["technology"] = [
+                        map_tech(t) for t in spec[section].set["technology"]
+                    ]
+
+            # --- CLEAN PARAMETERS ---
+            for section in ["add", "require", "remove"]:
+                for par_name, df in spec[section].par.items():
+                    if hasattr(df, "columns") and "technology" in df.columns:
+                        df = df.copy()
+                        df["technology"] = df["technology"].apply(map_tech)
+                        spec[section].par[par_name] = df
+
+            return spec
+
+        # 🔥 APPLY CLEANING
+        spec1 = clean_spec_technologies(spec1)
+
+    # =========================
+    # 3. Apply structure + data
+    # =========================
+    try:
+        build.apply_spec(
+            scenario,
+            spec1,
+            partial(add_data, context=context),
+            **options
+        )
+    except Exception as e:
+        raise RuntimeError(
+            f"Water build failed during core apply_spec in "
+            f"message_ix_models.model.water.build: {type(e).__name__}: {e}"
+        ) from e
 
     # Uncomment to dump for debugging
     # scenario.to_excel('debug.xlsx')

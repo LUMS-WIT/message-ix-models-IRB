@@ -3,17 +3,19 @@
 import logging
 import re
 from collections.abc import Callable, Mapping
-from typing import TYPE_CHECKING, Literal, overload
+from typing import TYPE_CHECKING, Any, Literal, cast, overload
 
 from genno import Computer
 from ixmp.util import parse_url
-from message_ix import Scenario
-
-from message_ix_models.util.context import Context
 
 if TYPE_CHECKING:
     from click import Command
+    from ixmp import Platform
     from ixmp.types import PlatformInfo, TimeSeriesIdentifiers
+    from message_ix import Scenario
+
+    from message_ix_models import Context
+    from message_ix_models.util.config import Config
 
 log = logging.getLogger(__name__)
 
@@ -29,77 +31,103 @@ class WorkflowStep:
 
     Parameters
     ----------
-    name : str
-        ``"model name/scenario name"`` for the :class:`.Scenario` produced by the step.
-    action : CallbackType, optional
-        Function to be executed to modify the base into the target Scenario.
-    clone : bool, optional
-        :obj:`True` to clone the base scenario the target.
+    action :
+        See :attr:`action`.
     target : str, optional
         URL for the scenario produced by the workflow step. Parsed to
         :attr:`scenario_info` and :attr:`platform_info`.
-    kwargs
-        Keyword arguments for `action`.
+    clone :
+        See :attr:`clone`.
+    set_as_default :
+        See :attr:`set_as_default`.
+    kwargs :
+        Other keyword arguments to the :attr:`action`. These are stored as a
+        :class:`dict` at :attr:`kwargs`. Because of the signature of WorkflowStep, these
+        may not include 'action', 'target', 'clone', or 'set_as_default'.
     """
 
-    #: Function to be executed on the subject scenario. If :obj:`None`, the target
-    #: scenario is loaded via :meth:`Context.get_scenario`.
+    #: Function or other callable to be executed on a scenario. This must take at least
+    #: 2 arguments: (1) an :class:`.Context` and (2) the |Scenario|, plus any
+    #: :attr:`kwargs`.
+    #:
+    #: If `action` is :obj:`None`, the target scenario is loaded using
+    #: :meth:`Context.get_scenario` and returned without changing.
     action: CallbackType | None = None
 
-    #: :obj:`True` or a :class:`dict` with keyword arguments to clone before
-    #: :attr:`action` is executed. Default: :obj:`False`, do not clone.
+    #: :class:`dict` with keyword arguments to call :meth:`.Scenario.clone` *before*
+    #: :attr:`action`. :obj:`True` is replaced with :py:`dict(keep_solution=False)`.
+    #: Default: :obj:`False`, do not clone.
     clone: bool | dict = False
+
+    #: :obj:`True` to call :meth:`.Scenario.set_as_default` on the scenario resulting
+    #: from or returned by :attr:`action`.
+    set_as_default: bool = False
 
     #: Keyword arguments passed to :attr:`action`.
     kwargs: dict
 
     #: Target platform name and additional options.
-    platform_info: "PlatformInfo | dict"
+    platform_info: "PlatformInfo"
 
     #: Target model name, scenario name, and optional version.
-    scenario_info: "dict | TimeSeriesIdentifiers"
+    scenario_info: "TimeSeriesIdentifiers"
 
-    def __init__(self, action: CallbackType | None, target=None, clone=False, **kwargs):
+    def __init__(
+        self,
+        action: CallbackType | None,
+        target: str | None = None,
+        clone: bool | dict = False,
+        set_as_default: bool = False,
+        **kwargs,
+    ):
         try:
             # Store platform and scenario info by parsing the `target` URL
-            self.platform_info, self.scenario_info = parse_url(target)
+            self.platform_info, self.scenario_info = parse_url(target or "")
         except (AttributeError, ValueError):
             if clone is not False:
                 raise TypeError("target= must be supplied for clone=True")
             self.platform_info = dict()
-            self.scenario_info = dict()
+            self.scenario_info = dict()  # type: ignore [typeddict-item]
 
         # Store the callback and options
         self.action = action
         self.clone = clone
+        self.set_as_default = set_as_default
         self.kwargs = kwargs
 
-    def __call__(self, context: Context, scenario: Scenario | None = None) -> Scenario:
+    def __call__(
+        self, context: "Context", scenario: "Scenario | None" = None
+    ) -> "Scenario":
         """Execute the workflow step."""
+        config: "Config" = context.core
         if scenario is None:
             # No base scenario
             if self.action:
                 raise RuntimeError(
                     f"Step with action {self.action!r} requires a base scenario"
                 )
-            # Use Context to retrieve the identified scenario
-            context.platform_info.update(self.platform_info)
-            context.scenario_info.update(self.scenario_info)
-            s = context.get_scenario()
+            # Use core Config to retrieve the identified scenario
+            config.platform_info.update(self.platform_info)
+            config.scenario_info.update(self.scenario_info)
+            s = config.get_scenario()
             log.info(f"Loaded ixmp://{s.platform.name}/{s.url}")
         else:
             # Modify the context to identify destination scenario; possibly nothing
-            context.dest_scenario.update(self.scenario_info)
+            config.dest_scenario.update(self.scenario_info)
             s = scenario
             log.info(f"Step runs on ixmp://{s.platform.name}/{s.url}")
 
-        if context.dest_scenario:
-            log.info(f"  with context.dest_scenario={context.dest_scenario}")
+        if config.dest_scenario:
+            log.info(f"  with context.dest_scenario={config.dest_scenario}")
 
         if self.clone is not False:
             # Clone to target model/scenario name
-            log.info("Clone to {model}/{scenario}".format(**self.scenario_info))
-            clone_kw = dict(self.scenario_info)  # Create a copy and discard type info
+            clone_kw = self.scenario_info | dict(platform=s.platform)
+
+            if self.platform_info.get("name", "") != s.platform.name:
+                # Clone to a different platform
+                clone_kw.update(platform=config.get_platform(**self.platform_info))
+
             # If clone contains keyword arguments, e.g. shift_first_model_year, use them
             # NB user code should give clone = dict(keep_solution=True) if desired
             clone_kw.update(
@@ -107,35 +135,48 @@ class WorkflowStep:
                 if isinstance(self.clone, dict)
                 else dict(keep_solution=False)
             )
+
+            p = cast("Platform", clone_kw["platform"])
+            log.info(
+                f"Clone to ixmp://{p.name}/{clone_kw['model']}/{clone_kw['scenario']}"
+            )
+
             s = s.clone(**clone_kw)
 
-        if not self.action:
-            return s
+        # Run the action/callback/function, if any
+        if self.action:
+            log.info(f"Execute {self.action!r}")
 
-        log.info(f"Execute {self.action!r}")
+            # Modify context to identify the target scenario
+            config.set_scenario(s)
 
-        # Modify context to identify the target scenario
-        context.set_scenario(s)
+            try:
+                # Invoke the callback
+                result = self.action(context, s, **self.kwargs)
+            except Exception:  # pragma: no cover
+                s.platform.close_db()  # Avoid locking the scenario
+                raise
 
-        try:
-            # Invoke the callback
-            result = self.action(context, s, **self.kwargs)
-        except Exception:  # pragma: no cover
-            s.platform.close_db()  # Avoid locking the scenario
-            raise
+            if result:
+                # action() returned a scenario, possibly the same one. Use this for
+                # set_as_default() and the return value
+                s = result
+            else:
+                log.info("…nothing returned")
 
-        if result is None:
-            log.info(f"…nothing returned, workflow will continue with {s.url}")
-            result = s
+            log.info(f"Workflow continues with {s.url}")
 
-        return result
+        if self.set_as_default:
+            s.set_as_default()
+
+        return s
 
     def __repr__(self):
-        action = f"{self.action.__name__}()" if self.action else "load"
+        action = f"Step {self.action.__name__}()" if self.action else "Load"
         dest = ""
         if self.scenario_info:
             dest = " -> {model}/{scenario}".format(**self.scenario_info)
-        return f"<Step {action}{dest}>"
+        return f"<{action}{dest}>"
 
 
 class Workflow(Computer):
@@ -147,7 +188,7 @@ class Workflow(Computer):
         Context object with settings common to the entire workflow.
     """
 
-    def __init__(self, context: Context):
+    def __init__(self, context: "Context") -> None:
         super().__init__()
         self.add_single("context", context)
 
@@ -196,17 +237,17 @@ class Workflow(Computer):
         # Add to the Computer; return the name of the added step
         return str(self.add_single(name, step, "context", base, strict=True))
 
-    def run(self, name_or_names: str | list[str]):
-        """Run all workflow steps necessary to produce `name_or_names`.
+    def run(self, name: str) -> Any:
+        """Run all workflow steps necessary to produce `name`.
 
         Parameters
         ----------
-        name_or_names: str or list of str
-            Identifier(s) of steps to run.
+        name: str
+            Identifier of step to run.
         """
-        return self.get(name_or_names)
+        return self.get(name)
 
-    def truncate(self, name: str):
+    def truncate(self, name: str) -> None:
         """Truncate the workflow at the step `name`.
 
         The step `name` is replaced with a new :class:`WorkflowStep` that simply loads
@@ -306,8 +347,8 @@ def make_click_command(wf_callback: str, name: str, slug: str, **kwargs) -> "Com
 
     help_arg = f"""Run the {name} workflow up to step TARGET.
 
-    Unless --go is given, the workflow is only displayed.
-    --from is interpreted as a regular expression.
+    Unless --go is given, the workflow is only displayed, and a visualization written
+    to a file. --from is interpreted as a regular expression.
     """
 
     @click.command(name="run", help=help_arg, **kwargs)
@@ -317,28 +358,35 @@ def make_click_command(wf_callback: str, name: str, slug: str, **kwargs) -> "Com
     )
     @click.argument("target_step", metavar="TARGET", required=False)
     @click.pass_obj
-    def _func(context, go, truncate_step, target_step, **kwargs):
-        from importlib import import_module
-
+    def _func(
+        context: "Context",
+        /,
+        go: bool,
+        truncate_step: str | None,
+        target_step: str | None,
+        **kwargs,
+    ):
         from message_ix_models.util import show_versions
+        from message_ix_models.util.importlib import import_from_fqn
 
         # Import the module and retrieve the callback function
-        module_name, callback_name = wf_callback.rsplit(".", maxsplit=1)
-        module = import_module(module_name)
-        callback = getattr(module, callback_name)
+        callback = import_from_fqn(wf_callback)
 
         # Generate the workflow
         wf = callback(context, **kwargs)
 
         # Truncate the workflow
-        try:
+        if truncate_step is not None:
             expr = re.compile(truncate_step.replace("\\", ""))
-        except AttributeError:
-            pass  # truncate_step is None
-        else:
+            N_truncate = 0
             for step in filter(expr.fullmatch, wf.keys()):
-                log.info(f"Truncate workflow at {step!r}")
                 wf.truncate(step)
+                N_truncate += 1
+            log.info(
+                f"Truncate workflow at {N_truncate} point"
+                + ("s" if N_truncate != 1 else "")
+                + f" matching {truncate_step!r}"
+            )
 
         # Identify the target step
         if target_step:
@@ -367,13 +415,15 @@ def make_click_command(wf_callback: str, name: str, slug: str, **kwargs) -> "Com
         log.debug(f"…with package versions:\n{show_versions()}")
 
         if not go:
-            path = context.get_local_path(f"{slug}-workflow.svg")
-            wf.visualize(
-                str(path),
-                # key=target_step,  # DEBUG Uncomment to show only a subset of steps
-                rankdir="LR",
-            )
-            log.info(f"Workflow diagram written to {path}")
+            from message_ix_models.util.graphviz import HAS_GRAPHVIZ
+
+            if HAS_GRAPHVIZ:
+                path = context.get_local_path(f"{slug}-workflow.svg")
+                log.info(f"Write workflow diagram to {path}")
+                # If target_step is given, show only this step
+                wf.visualize(path, key=target_step, rankdir="LR")
+            else:
+                log.info("Graphviz executable(s) or Python package not available")
             return
 
         wf.run(target_step)
@@ -381,6 +431,6 @@ def make_click_command(wf_callback: str, name: str, slug: str, **kwargs) -> "Com
     return _func
 
 
-def solve(context, scenario, **kwargs):
+def solve(context: "Context", scenario: "Scenario", **kwargs) -> "Scenario":
     scenario.solve(**kwargs)
     return scenario

@@ -2,7 +2,7 @@ import logging
 from collections import defaultdict
 from functools import lru_cache
 from itertools import product
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 from warnings import warn
 
 import pandas as pd
@@ -13,6 +13,8 @@ from sdmx.model.v21 import Code
 from message_ix_models import Context
 from message_ix_models.model.structure import get_codes
 from message_ix_models.util import load_package_data, package_data_path
+
+from .config import Config
 
 log = logging.getLogger(__name__)
 
@@ -29,7 +31,7 @@ METADATA = [
 
 # Conversion factors used in the water module
 
-MONTHLY_CONVERSION = (
+MONTHLY_CONVERSION: float = (
     (30 * registry.day / registry.month).to_base_units().magnitude
 )  # MCM/day to MCM/month
 # Convert USD/(m³/day) to USD/MCM: m³/day * 365 days/year / 1e6 m³/MCM
@@ -45,6 +47,151 @@ kWh_m3_TO_GWa_MCM = registry("kWh/m^3").to("GWa/m^3").magnitude * 1e6
 m3_GJ_TO_MCM_GWa = registry("m^3/GJ").to("m^3/GWa").magnitude / 1e6
 # MCM not standard so have to remember to divide by 1e6 each time.
 
+#: Region-name -> MESSAGEix node ID overrides, for regions whose basin
+#: delineation REGION column doesn't already match a node ID. Shared by
+#: every module that needs a basin's parent region node (network.py,
+#: irrigation.py, the crops/ package) so the mapping can't silently drift
+#: between per-module copies.
+REGION_NODE_MAP = {"PAKISTAN": "R12_PAK"}
+
+
+def region_node_map(context: "Context | None" = None) -> dict[str, str]:
+    """Delineation REGION -> model node, for regions whose node name differs.
+
+    ``context.region_node_map`` overrides the Indus default, so another
+    basin can name its own national energy node (e.g. ``{"EGYPT": "R12_EGY"}``).
+    """
+    return dict(getattr(context, "region_node_map", None) or REGION_NODE_MAP)
+
+
+#: Region codes of the global models, whose nodes are named ``<code>_<REGION>``.
+GLOBAL_CODES = ("R11", "R12", "R14", "R32", "RCP")
+
+
+def is_basin_node_set(context: "Context") -> bool:
+    """True for river-basin node sets (IRB, IRBP, ...), False for global and country
+    models. Behaviour introduced for the Indus models is limited to the former, so
+    that the existing regions (R11, R12, ZMB, ...) build as before.
+    """
+    return (
+        Config.from_context(context).type_reg != "country"
+        and getattr(context, "regions", None) not in GLOBAL_CODES
+    )
+
+
+def parent_region_node(region: pd.Series, context: "Context") -> pd.Series:
+    """MESSAGEix node of each delineation ``REGION`` in `region`.
+
+    - Country models: the country node, ``context.water.map_ISO_c[context.regions]``.
+    - Global models (:data:`GLOBAL_CODES`): ``AFR`` -> ``R12_AFR``.
+    - River-basin node sets (IRB, IRBP, ...): the name itself, except for those in
+      :func:`region_node_map` (``PAKISTAN`` -> ``R12_PAK``).
+    """
+    if Config.from_context(context).type_reg == "country":
+        return pd.Series(Config.from_context(context).map_ISO_c[context.regions], index=region.index)
+    if context.regions in GLOBAL_CODES:
+        return f"{context.regions}_" + region.astype(str)
+    return region.replace(region_node_map(context))
+
+
+def basin_mode(bcu_name: pd.Series, context: "Context") -> pd.Series:
+    """Mode of each basin: ``M1|AFR``, or ``M1_PAKISTAN`` in a river-basin node set."""
+    name = bcu_name.astype(str)
+    if is_basin_node_set(context):
+        name = name.str.replace("|", "_", regex=False)
+    return "M" + name
+
+
+def read_cooling_cost_shares(context: "Context") -> pd.DataFrame:
+    """Read ``cooltech_cost_and_shares_*.csv`` for this run.
+
+    Global models read ``..._ssp_msg_<regions>.csv``. Other models read the
+    global country file ``..._country.csv``; if a basin-specific
+    ``..._country_<regions>.csv`` exists, its ``mix_<ISO>`` values replace the
+    country file's for every (parent technology, ISO) whose shares in the basin
+    file sum to > 0 (a column that is all zero for a parent means "no data" and
+    keeps the country value). Until 2026-12 the basin file was never read.
+    """
+    if Config.from_context(context).type_reg == "global":
+        return pd.read_csv(
+            package_data_path(
+                "water", "ppl_cooling_tech", f"cooltech_cost_and_shares_ssp_msg_{context.regions}.csv"
+            )
+        )
+    base = pd.read_csv(
+        package_data_path("water", "ppl_cooling_tech", "cooltech_cost_and_shares_country.csv")
+    )
+    path = package_data_path(
+        "water", "ppl_cooling_tech", f"cooltech_cost_and_shares_country_{context.regions}.csv"
+    )
+    if not path.exists():
+        return base
+    over = pd.read_csv(path)
+    keys = ["utype", "cooling"]
+    mix = [c for c in over.columns if c.startswith("mix_") and c in base.columns]
+    base = base.set_index(keys)
+    over = over.set_index(keys)[mix]
+    n = 0
+    for utype, grp in over.groupby(level="utype"):
+        for col in mix:
+            if grp[col].sum() > 0 and utype in base.index.get_level_values("utype"):
+                base.loc[utype, col] = 0.0
+                idx = [i for i in grp.index if i in base.index]
+                base.loc[idx, col] = grp.loc[idx, col].values
+                n += 1
+    log.info(f"Cooling shares: {path.name} overrides {n} (technology, country) mixes")
+    return base.copy().reset_index()
+
+
+#: Region codes that are river-basin node sets (``type_reg == "basin"``):
+#: basin units of several countries linked to a global (R12) energy model.
+#: Add a code here when a new basin delineation is created.
+BASIN_CODES = ("IRB", "IRBP")
+
+
+def is_basin_code(regions: str | None) -> bool:
+    """True if ``regions`` names a river-basin node set (see :data:`BASIN_CODES`)."""
+    return regions in BASIN_CODES
+
+
+def region_type(regions: str | None) -> Literal["basin", "country", "global"]:
+    """Type of the node codelist ``regions``; see :attr:`.water.Config.type_reg`."""
+    if regions in GLOBAL_CODES:
+        return "global"
+    return "basin" if is_basin_code(regions) else "country"
+
+
+def energy_region_code(context: "Context") -> str:
+    """Prefix of the energy model's node names (``R12`` in ``R12_GLB``).
+
+    For a basin node set this is the prefix of the national energy node in
+    :func:`region_node_map` (``R12_PAK`` -> ``R12``), not the basin code;
+    otherwise it is ``context.regions``.
+    """
+    regions = getattr(context, "regions", None)
+    if Config.from_context(context).type_reg == "basin" or is_basin_code(regions):
+        nodes = [n for n in region_node_map(context).values() if "_" in str(n)]
+        return str(nodes[0]).split("_", 1)[0] if nodes else "R12"
+    return regions
+
+
+def basin_region_map(context: Context) -> pd.DataFrame:
+    """Return a BCU_name-indexed frame with each basin's parent region node.
+
+    Shared by any module that needs to look up which MESSAGEix region node
+    a basin belongs to (e.g. to source basin-local electricity from the
+    right region).
+    """
+    path = package_data_path(
+        "water", "delineation", f"basins_by_region_simpl_{context.regions}.csv"
+    )
+    df_node = pd.read_csv(path, dtype={"BCU_name": str})
+    valid_basins = Config.from_context(context).valid_basins
+    if valid_basins:
+        df_node = df_node[df_node["BCU_name"].isin(valid_basins)]
+    df_node = df_node.assign(region=parent_region_node(df_node["REGION"], context))
+    return df_node.set_index("BCU_name")
+
 
 def read_config(context: Context | None = None):
     """Read the water model configuration / metadata from file.
@@ -59,7 +206,7 @@ def read_config(context: Context | None = None):
 
     context = context or Context.get_instance(-1)
 
-    # if context.nexus_set == 'nexus':
+    # if Config.from_context(context).nexus_set == 'nexus':
     if "water set" in context:
         # Already loaded
         return context
@@ -89,8 +236,8 @@ def filter_basins_by_region(
 
     1. **Automatic selection** — either ``"first_k"`` (head *n* per region) or
        ``"stress"`` (diversity-sampled across the demand/supply ratio spectrum),
-       controlled by ``context.basin_selection``.
-    2. **filter_list augmentation** — if ``context.filter_list`` is set, those
+       controlled by ``context.water.basin_selection``.
+    2. **filter_list augmentation** — if ``context.water.filter_list`` is set, those
        basins are *added* to the automatic set (union, not replacement).
 
     Parameters
@@ -117,19 +264,18 @@ def filter_basins_by_region(
     if not context:
         context = Context.get_instance(-1)
 
-    # Check if reduced basin filtering is enabled
-    reduced_basin = getattr(context, "reduced_basin", False)
+    cfg = Config.from_context(context)
 
-    if not reduced_basin:
+    if not cfg.reduced_basin:
         # No filtering, return original dataframe
         log.info("Basin filtering disabled, returning all basins")
         return df_basins
 
     # Basin filtering is enabled — run automatic selection, then augment with
     # filter_list if provided.
-    filter_list = getattr(context, "filter_list", None)
-    num_basins = getattr(context, "num_basins", None)
-    basin_selection = getattr(context, "basin_selection", "first_k")
+    filter_list = cfg.filter_list
+    num_basins = cfg.num_basins
+    basin_selection = cfg.basin_selection
 
     if num_basins is None:
         log.info(f"num_basins not set, using default n_per_region={n_per_region}")
@@ -468,3 +614,29 @@ def get_vintage_and_active_years(
     result = yv_ya[valid_mask].reset_index(drop=True)
 
     return result
+
+
+#: Whether historical capacities built from a historical flow (MCM/yr withdrawn,
+#: MCM/yr of link capacity) are divided by the vintage period's length, per
+#: basin code. MESSAGE reads ``historical_new_capacity`` as capacity added *per
+#: year* of the vintage period, so one period-total written as is gives
+#: duration_period (5) times the real capacity: IRBP v3 canals could carry up to
+#: 3x their historical withdrawal (2026-12-27). IRB keeps the old values until it
+#: is re-solved as "IRB revised". ``context.historical_capacity_per_year`` overrides.
+HIST_CAP_PER_YEAR_DEFAULT = {"IRBP": True}
+
+
+def historical_capacity_per_year(context) -> bool:
+    value = getattr(context, "historical_capacity_per_year", None)
+    if value is None:
+        value = HIST_CAP_PER_YEAR_DEFAULT.get(str(getattr(context, "regions", "")), False)
+    return bool(value)
+
+
+def vintage_duration(years, year_vtg: int) -> int:
+    """Length (years) of the period ending in ``year_vtg`` given the model's
+    ``year`` set; 1 if ``year_vtg`` is the first year or not in the set."""
+    ys = sorted(int(y) for y in years)
+    if year_vtg not in ys or ys.index(year_vtg) == 0:
+        return 1
+    return year_vtg - ys[ys.index(year_vtg) - 1]

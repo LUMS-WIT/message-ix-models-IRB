@@ -15,7 +15,7 @@ concurrency:
 
 env:
   gams-version: 48.7.0
-  python-version: "3.14"
+  python-version: "3.15"
   upstream: main
 
 jobs:
@@ -25,13 +25,13 @@ jobs:
 
     steps:
     - name: Cache test data
-      uses: actions/cache@v5
+      uses: actions/cache@v6
       with:
         path: message-local-data
         key: ubuntu-latest
 
     - name: Check out message-ix-models
-      uses: actions/checkout@v6
+      uses: actions/checkout@v7
       with:
         lfs: true
 
@@ -83,6 +83,6 @@ jobs:
       shell: bash
 
     - name: Upload test coverage to Codecov.io
-      uses: codecov/codecov-action@v5
+      uses: codecov/codecov-action@v7
       with:
         token: ${{ secrets.CODECOV_TOKEN }} # required

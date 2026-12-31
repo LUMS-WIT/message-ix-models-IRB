@@ -5,6 +5,7 @@ from message_ix_models import ScenarioInfo, testing
 from message_ix_models.model.structure import get_codes
 from message_ix_models.model.water.build import cat_tec_cooling, get_spec, map_basin
 from message_ix_models.model.water.build import main as build
+from message_ix_models.model.water.config import Config
 
 
 @pytest.mark.xfail(reason="Temporary, for #106")
@@ -16,15 +17,16 @@ def test_build(request, test_context):
     # TODO If all water functions require these keys, set this up in a central location
     # or via default value
     # Ensure test_context has all necessary keys for build()
-    test_context.nexus_set = "nexus"
-    test_context.type_reg = "global"
-    test_context.time = "year"
+    cfg = Config.from_context(test_context)
+    cfg.nexus_set = "nexus"
+    cfg.type_reg = "global"
+    cfg.time = ["year"]
     nodes = get_codes(f"node/{test_context.regions}")
     nodes = list(map(str, nodes[nodes.index("World")].child))
     map_ISO_c = {test_context.regions: nodes[0]}
-    test_context.map_ISO_c = map_ISO_c
-    test_context.RCP = "6p0"
-    test_context.REL = "med"
+    cfg.map_ISO_c = map_ISO_c
+    cfg.RCP = "6p0"
+    cfg.REL = "med"
     test_context["water build info"] = ScenarioInfo(scenario_obj=scenario)
 
     # Code runs on the bare RES
@@ -80,9 +82,10 @@ def parametrize_for_cat_tec(request, context):
 @pytest.mark.parametrize("nexus_set", ["nexus", "cooling"])
 def test_get_spec(request, test_context, nexus_set):
     # Ensure test_context has all necessary keys for get_spec()
-    test_context.nexus_set = nexus_set
+    cfg = Config.from_context(test_context)
+    cfg.nexus_set = nexus_set
     test_context.model.regions = "R12"
-    test_context.type_reg = "global"
+    cfg.type_reg = "global"
 
     test_context = parametrize_for_cat_tec(request, test_context)
 
@@ -99,6 +102,22 @@ def test_get_spec(request, test_context, nexus_set):
     # Contents are read correctly
     assert "water_supply" in spec["remove"].set["level"]
     assert "water_supply" in spec["add"].set["level"]
+
+    if nexus_set == "nexus":
+        # Regression check: get_spec() must register food_demand.py's
+        # var_cost unit ("USD/kt") on spec["add"].set["unit"] whenever
+        # food_import_<crop> technologies are introduced -- apply_spec()
+        # only ever adds units listed there to the Platform before calling
+        # the data callback (model/build.py's apply_spec()), and this was
+        # previously missed entirely: a real build committed var_cost data
+        # in this unit without ever registering it, and failed with
+        # "ValueError: The unit 'USD/kt' does not exist in the database!"
+        # the first time add_par_data() tried to add it.
+        food_import_techs = [
+            t for t in spec["add"].set["technology"] if str(t).startswith("food_import_")
+        ]
+        if food_import_techs:
+            assert "USD/kt" in spec["add"].set["unit"]
 
 
 def test_cat_tec_cooling(request, test_context):

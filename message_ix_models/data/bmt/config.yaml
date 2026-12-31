@@ -1,0 +1,28 @@
+# BMT workflow configuration
+
+# Top-level keys: model_name, buildings, macro, transport, …
+# apply_bmt_config sets context.bmt (full dict), context.buildings, context.macro,
+# and context.transport (MESSAGEix-Transport Config from the transport section).
+
+model_name: "MESSAGEix-GLOBIOM-GAINS 2.1-BMT-R12"
+
+buildings:
+  # An ID from CL_SCENARIO_CIRCEULAR, e.g. "R" for "Reference"
+  code: "R"
+  data_paths:
+      # Input file names under private_data_path("buildings")
+      prices: "input_prices_R12.csv"
+      sturm_r: "resid_sturm_aligned_R.csv"
+      sturm_c: "comm_sturm_aligned_R.csv"
+      demand_static: "resid_comm_glance_aligned_R.csv"
+  # Whether to include materials (steel, cement, aluminum) in the buildings spec
+  with_materials: False
+
+macro: "macro_calibration_input_SSP2_bmt.xlsx"
+
+transport:
+  # Scenario code id from the transport SDMX codelist
+  code: "SSP2" # or "M SSP2"
+
+# materials: {}
+# others: {}

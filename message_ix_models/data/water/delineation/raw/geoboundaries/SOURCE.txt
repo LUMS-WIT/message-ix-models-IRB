@@ -1,0 +1,4 @@
+geoBoundaries gbOpen, Pakistan, ADM1 (7 provinces/territories, 2019) and ADM2 (126 districts, 2019), simplified geometry.
+Downloaded 2026-11-26 from https://www.geoboundaries.org/api/current/gbOpen/PAK/ADM1/ and .../ADM2/
+Licence: CC BY 4.0 (cite: Runfola et al. 2020, geoBoundaries, PLoS ONE 15(4): e0231866).
+Placeholder for the JustAdapt 110 harmonised districts; replace when that file is available.

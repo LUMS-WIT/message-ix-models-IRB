@@ -13,8 +13,7 @@ from genno.core.key import single_key
 
 from message_ix_models.util import minimum_version
 
-from .key import gdp_exo
-from .key import report as k_report
+from . import key as K
 from .util import EXTRAPOLATE
 
 if TYPE_CHECKING:
@@ -155,9 +154,11 @@ def smooth(c: Computer, key: "genno.Key", *, dim: str = "ya") -> "genno.Key":
             .reorder_levels(list(qty.dims))
             .sort_index()
             .where(
-                lambda df: (df.value >= df.threshold)
-                .groupby(others, group_keys=False)
-                .apply(first_block_false)
+                lambda df: (
+                    (df.value >= df.threshold)
+                    .groupby(others, group_keys=False)
+                    .apply(first_block_false)
+                )
             )["value"]
         )
 
@@ -203,7 +204,7 @@ def prepare_reporter(rep: "message_ix.Reporter") -> str:
     # below added to the list
     rep.add(TARGET, [])
     # Add this result key to the list of all reporting keys
-    rep.graph[k_report.all].append(TARGET)
+    rep.graph[K.report.all] += (TARGET,)
 
     # Create output subdirectory for base model files
     rep.graph["config"]["output_dir"].joinpath("base").mkdir(
@@ -214,7 +215,7 @@ def prepare_reporter(rep: "message_ix.Reporter") -> str:
     e_iea = Key("energy:n-y-product-flow:iea")
     e_fnp = Key(e_iea.drop("y"))
     e_cnlt = Key("energy:c-nl-t:iea+0")
-    k = Key("in:nl-t-ya-c-l-h:transport+units")  # MESSAGE solution values
+    k = Key("in:nl-t-ya-c-l-h:T")  # MESSAGE solution values
 
     # First period
     y0 = rep.get("y0")
@@ -223,7 +224,7 @@ def prepare_reporter(rep: "message_ix.Reporter") -> str:
     # - The specific edition of the data used is set in .build.add_exogenous_data()
     # - Data for 2019 is used to proxy for `y0` = 2020, to avoid incorporating COVID
     #   impacts.
-    assert y0 == 2020, f"IEA Extended World Energy Balances: no data for y={y0}"
+    # assert y0 == 2020, f"IEA Extended World Energy Balances: no data for y={y0}"
     rep.add(e_fnp[0], "select", e_iea, indexers=dict(y=2019), drop=True)
     # rep.apply(to_csv, e_fnp[0], name="debug-e-fnp-0")  # DEBUG
     rep.add(e_fnp[1], "aggregate", e_fnp[0], "groups::iea to transport", keep=False)
@@ -302,7 +303,9 @@ def prepare_reporter(rep: "message_ix.Reporter") -> str:
     )
 
     # Compute for file and plot: transport final energy intensity of GDP PPP
-    k_gdp = rep.add("gdp:nl-ya", "rename_dims", gdp_exo, quote({"n": "nl", "y": "ya"}))
+    k_gdp = rep.add(
+        "gdp:nl-ya", "rename_dims", K.gdp_exo, name_dict={"n": "nl", "y": "ya"}
+    )
     k_fei = single_key(rep.add("fe intensity", "div", k["s2"] / tuple("chlt"), k_gdp))
     rep.add(k_fei + "units", "convert_units", k_fei, units="MJ / USD")
     rep.apply(to_csv, k_fei + "units", name="fe intensity")

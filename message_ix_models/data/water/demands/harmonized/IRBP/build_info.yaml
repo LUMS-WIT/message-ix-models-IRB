@@ -1,0 +1,7 @@
+# Written by build_demands_IRBP.py; the multisector-pak workflow checks ssp against nexus.ssp.
+# File names stay ssp2_* whatever the SSP.
+ssp: SSP2
+lpcd_pakistan_urban: 160.0
+lpcd_pakistan_rural: 160.0
+lpcd_foreign_urban: 84.0
+lpcd_foreign_rural: 84.0
