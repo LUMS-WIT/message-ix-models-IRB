@@ -8,6 +8,9 @@ and derived models including single-country models and `variants with greater se
 All are built using the `MESSAGEix framework <https://docs.messageix.org>`_
 and underlying `ix modeling platform (ixmp) <https://docs.messageix.org/ixmp/>`_.
 
+.. important:: This version of :mod:`message_ix_models` also contains models of **Pakistan and the Indus basin**.
+   Start with the :doc:`Pakistan guide <pakistan/index>`.
+
 Among other tasks, these tools allow modelers to:
 
 - retrieve input data from various upstream sources,
@@ -118,6 +121,7 @@ Other submodules are documented on their respective pages:
 
    buildings/index
    material/index
+   pakistan/index
    transport/index
    water/index
 
