@@ -87,6 +87,16 @@ irrigation_floor_target:
   IRBP:
     PAKISTAN: {irrigation_sw_diversion: 116734, irrigation_gw_diversion: 55000}
 
+# Split of the canal (sw) floor between provinces; the total stays as above.
+# Published canal head withdrawals, PBS Table 7 (WAPDA Water Management
+# Directorate), mean 2015-16..2021-22 without 2020-21 (Sindh misprinted):
+# PB 59.7, SD 54.3, KP 9.3, BA 3.6 km3/yr. This table counts KP's civil and
+# upper canals, as the KP nodes do; the IRSA table (KP ~1.4 MAF) does not.
+# Without it the satellite map (Cheema et al.) sets the split: KP 54 % too low,
+# BA 46 % too high. {} : old behaviour (2026-12-30).
+canal_floor_province_shares:
+  IRBP: {PB: 0.4701, SD: 0.4280, KP: 0.0735, BA: 0.0283}
+
 # SSP the food demand (crop_food_demand_<code>.csv) is built for. The source
 # table (indus_demands_new.csv) only has SSP2 crop demand, so a run with another
 # nexus.ssp stops at the SSP check (project/nest_pakistan/workflow.py).
@@ -99,6 +109,14 @@ food_demand_ssp: SSP2
 # (basin_msggdx_technologies.r, ~line 12575 and 12815). The food demand
 # (indus_demands_new.csv) is calibrated to it. false: GAEZ yield unscaled.
 annual_yield_from_crop_coef: true
+
+# Base-year yield correction, multiplies irrigated and rainfed yields of every
+# node; constant over time. Published / model national mean yield, Agricultural
+# Statistics of Pakistan 2023-24 (2019-20..2021-22) against run
+# LTS_nexus_IRBP_fix47_IRBP v2, 2025: wheat 2928/3745, maize 5888/3814,
+# sugarcane 68119/54341 kg/ha. {} : old behaviour (2026-12-30).
+crop_yield_calibration:
+  IRBP: {wheat: 0.782, maize: 1.544, sugarcane: 1.254}
 
 # Cropland limit (R model: crop_land is a full balance at level 'area' equal
 # to land_availability_map.csv x 1.2, with fallow_crop taking the rest;
