@@ -113,6 +113,7 @@ omit = [
   "message_ix_models/project/ssp/script/*",
   # The single existing test is far from enough
   "message_ix_models/report/legacy/*",
+  "message_ix_models/model/pakistan/energy/report/*",
   "message_ix_models/util/migrate.py",
   "message_ix_models/tools/bilateralize/workflow.py", # This is a workflow example
 ]
@@ -148,6 +149,7 @@ module = [
   "message_ix_models.model.material.data_util",
   "message_ix_models.model.material.util",
   # Legacy codes that may not be type hinted
+  "message_ix_models.model.pakistan.energy.*",
   "message_ix_models.report.legacy.*",
   "message_ix_models.tools.messagev",
   "message_ix_models.util.compat.message_data.*",
@@ -186,6 +188,7 @@ markers = [
 [tool.ruff]
 exclude = [
   "doc/_static/png_source_files/Land-use_emulator_figures.ipynb",
+  "message_ix_models/model/pakistan/energy/report/",
   "message_ix_models/model/material/report/Historical Power Sector Stock Reporting-.ipynb",
   "message_ix_models/report/legacy/",
   "message_ix_models/util/compat/message_data/",
@@ -201,6 +204,10 @@ select = ["C9", "E", "F", "I", "W"]
 # 12  .tools.wb.assign_income_groups()
 # 13  .util.sdmx.as_codes()
 mccabe.max-complexity = 11
+
+[tool.ruff.lint.per-file-ignores]
+# Moved from another repository; long lines are messages and tables
+"message_ix_models/model/pakistan/energy/**" = ["C901", "E501"]
 
 [tool.setuptools]
 packages = ["message_ix_models"]

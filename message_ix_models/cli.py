@@ -165,6 +165,7 @@ submodules = [
     "message_ix_models.model.material.cli",
     "message_ix_models.model.structure",
     "message_ix_models.model.transport.cli",
+    "message_ix_models.model.pakistan.cli",
     "message_ix_models.model.water.cli",
     "message_ix_models.project.circeular.cli",
     "message_ix_models.project.edits.cli",

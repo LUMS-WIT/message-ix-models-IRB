@@ -40,7 +40,8 @@ energy:
   scenario: LTS
   # Excel workbook with the full Pakistan energy model (sets + parameters).
   # Relative paths are resolved against the NEST-Pakistan repository given by
-  # `nest_repo`, or the current directory.
+  # `nest_repo`, or the current directory. If there is no such file, the copy in
+  # message_ix_models/data/pakistan/energy is used.
   # (The national energy model is the same for every basin code.)
   excel: NEST_IRB/Energy Model Script/MESSAGEix-Pakistan-CurPol.xlsx
   # SSP the workbook was built on (end-use growth and diffusion, transport
